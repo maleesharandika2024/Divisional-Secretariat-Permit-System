@@ -1,0 +1,194 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+}
+
+.header {
+  text-align: center;
+  color: white;
+  margin-bottom: 40px;
+  padding: 20px 0;
+}
+
+.header h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.header p {
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.main {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Filter Section */
+.filterSection {
+  background: white;
+  border-radius: 12px;
+  padding: 15px 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.statusFilters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.statusBtn {
+  padding: 8px 15px;
+  border: 2px solid #e8eef5;
+  background: white;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #687899;
+}
+
+.statusBtn:hover {
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.statusBtn.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: transparent;
+}
+
+/* Notifications List */
+.notificationsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notificationCard {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border-left: 4px solid #e8eef5;
+}
+
+.notificationCard.unread {
+  background-color: #f0f4ff;
+  border-left-color: #667eea;
+}
+
+.notificationCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.typeIcon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.typeIcon.typeApproval {
+  background-color: #e8f5e9;
+  color: #28a745;
+}
+
+.typeIcon.typeAlert {
+  background-color: #fff3e0;
+  color: #ff9800;
+}
+
+.typeIcon.typePayment {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.typeIcon.typeInfo {
+  background-color: #f3e5f5;
+  color: #9c27b0;
+}
+
+.typeIcon.typeDocument {
+  background-color: #fce4ec;
+  color: #e91e63;
+}
+
+.notificationContent {
+  flex: 1;
+}
+
+.notificationContent h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a2332;
+  margin: 0 0 5px 0;
+}
+
+.notificationContent p {
+  font-size: 13px;
+  color: #687899;
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+}
+
+.date {
+  font-size: 11px;
+  color: #999;
+}
+
+.markBtn {
+  padding: 6px 12px;
+  background-color: #e3f2fd;
+  color: #1976d2;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.markBtn:hover {
+  background-color: #1976d2;
+  color: white;
+}
+
+.noResults {
+  text-align: center;
+  padding: 60px 20px;
+  background: white;
+  border-radius: 12px;
+}
+
+.noResults p {
+  font-size: 16px;
+  color: #687899;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .notificationCard {
+    flex-direction: column;
+  }
+
+  .markBtn {
+    width: 100%;
+  }
+}

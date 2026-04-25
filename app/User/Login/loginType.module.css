@@ -1,0 +1,156 @@
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1f447d 0%, #2e7d32 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.content {
+  max-width: 900px;
+  width: 100%;
+  text-align: center;
+}
+
+.header {
+  margin-bottom: 50px;
+}
+
+.header h1 {
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  color: #fff;
+  margin-bottom: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  font-weight: 400;
+}
+
+.cardContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 40px 30px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+  border-color: #ffcf44;
+}
+
+.icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.card h2 {
+  font-size: 1.5rem;
+  color: #1a2332;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.card p {
+  color: #687899;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 25px;
+  min-height: 3rem;
+}
+
+.loginBtn {
+  background: linear-gradient(135deg, #1f447d 0%, #2e7d32 100%);
+  color: #fff;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+  max-width: 200px;
+}
+
+.loginBtn:hover {
+  background: linear-gradient(135deg, #2e7d32 0%, #1f447d 100%);
+  transform: scale(1.05);
+}
+
+.footer {
+  margin-top: 30px;
+}
+
+.footer p {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.footer a {
+  color: #ffcf44;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+  }
+
+  .header h1 {
+    font-size: 2.2rem;
+  }
+
+  .cardContainer {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .card {
+    padding: 30px 20px;
+  }
+
+  .icon {
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header h1 {
+    font-size: 1.8rem;
+  }
+
+  .card {
+    padding: 25px 15px;
+  }
+
+  .loginBtn {
+    padding: 12px 20px;
+    font-size: 0.9rem;
+  }
+}

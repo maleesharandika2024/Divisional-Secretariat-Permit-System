@@ -1,0 +1,56 @@
+/* Hero / Header Section */
+.contactHeader {
+  background: #0d47a1;
+  color: white;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+/* Content Sections */
+.container {
+  max-width: 1000px;
+  margin: -40px auto 40px;
+  padding: 0 20px;
+}
+
+.contentCard {
+  background: white;
+  padding: 50px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-bottom: 40px;
+}
+
+.contentCard h2 {
+  color: #0d47a1;
+  margin-bottom: 20px;
+  font-size: 28px;
+  border-left: 5px solid #00ff6a;
+  padding-left: 15px;
+}
+
+.contentCard p {
+  margin-bottom: 20px;
+  font-size: 16px;
+  color: #555;
+}
+
+/* Mission/Vision Grid */
+.missionGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.missionBox {
+  background: #f8f9fa;
+  padding: 30px;
+  border-radius: 8px;
+  border-top: 4px solid #1976d2;
+}
+
+.missionBox h3 {
+  color: #0d47a1;
+  margin-bottom: 15px;
+}

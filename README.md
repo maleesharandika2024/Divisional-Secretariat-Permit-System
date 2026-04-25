@@ -29,6 +29,42 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+---
+
+## Database (PostgreSQL / Neon)
+
+The application now uses PostgreSQL for persistent data. When the
+`NEON_DATABASE_URL` environment variable is defined the code will connect
+using the `pg` client; otherwise it will fall back to the original JSON
+file store.
+
+1. **Install dependency**
+
+   ```bash
+   cd divisional
+   npm install pg
+   ```
+
+2. **Set connection string**
+
+   Create a `.env.local` file (not checked into git) and add your Neon
+   connection URL:
+
+   ```text
+   NEON_DATABASE_URL="postgresql://..."
+   ```
+
+3. **Create tables**
+
+   Run the SQL statements in `db-schema.sql` against the database. The
+   file is located at the project root; you can execute it via the Neon
+   dashboard or `psql`.
+
+4. Restart the development server (`npm run dev`).
+
+Operations such as `getUsers`, `createApplication`, etc. are now
+`async` and will automatically use the database when available.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

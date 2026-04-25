@@ -1,0 +1,404 @@
+.mainContent {
+  padding: 30px;
+  background-color: #f5f7fa;
+  min-height: 100vh;
+}
+
+.headerArea {
+  margin-bottom: 30px;
+}
+
+.headerArea h1 {
+  font-size: 28px;
+  font-weight: 600;
+  color: #1a2a4e;
+  margin: 0;
+}
+
+.headerArea p {
+  font-size: 13px;
+  color: #666;
+  margin: 8px 0 0 0;
+}
+
+.appId {
+  color: #1976d2;
+  font-weight: 700;
+}
+
+.verificationGrid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 25px;
+}
+
+.mainSection {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sidePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 25px;
+}
+
+.card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a2a4e;
+  margin: 0 0 20px 0;
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.detailItem label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.detailItem p {
+  font-size: 14px;
+  color: #333;
+  margin: 0;
+  font-weight: 500;
+}
+
+.reason {
+  margin-top: 15px;
+}
+
+.reason label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.reason p {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.documentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.docItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.docItem:hover {
+  border-color: #1976d2;
+  background-color: #f9f9f9;
+}
+
+.docItem.selected {
+  border-color: #1976d2;
+  background-color: #e3f2fd;
+}
+
+.docIcon {
+  font-size: 20px;
+}
+
+.docInfo {
+  flex: 1;
+}
+
+.docName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+.docMeta {
+  font-size: 11px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.docStatus {
+  display: flex;
+  align-items: center;
+}
+
+.statusBadge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.statusBadge.verified {
+  background-color: #c8e6c9;
+  color: #2e7d32;
+}
+
+.statusBadge.reviewed {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.statusBadge.approved {
+  background-color: #c8e6c9;
+  color: #2e7d32;
+}
+
+.viewBtn {
+  padding: 6px 12px;
+  background-color: #e3f2fd;
+  color: #1976d2;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 10px;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.viewBtn:hover {
+  background-color: #bbdefb;
+  color: #0d47a1;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklistItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+}
+
+.checklistItem input {
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+}
+
+.decisionButtons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.decisionBtn {
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.decisionBtn:hover {
+  border-color: #1976d2;
+}
+
+.decisionBtn.approved {
+  border-color: #28a745;
+  background-color: #e8f5e9;
+  color: #2e7d32;
+}
+
+.decisionBtn.rejected {
+  border-color: #dc3545;
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.formGroup {
+  margin-bottom: 15px;
+}
+
+.formGroup label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.textarea {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: #1976d2;
+}
+
+.actionButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btnSubmit {
+  padding: 12px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnSubmit:hover:not(:disabled) {
+  background-color: #218838;
+}
+
+.btnSubmit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btnCancel {
+  padding: 10px;
+  background-color: transparent;
+  color: #666;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnCancel:hover {
+  border-color: #999;
+  background-color: #f9f9f9;
+}
+
+.auditInfo {
+  margin-top: 15px;
+  padding: 12px;
+  background-color: #fff3cd;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #856404;
+}
+
+.statItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 13px;
+}
+
+.statItem:last-child {
+  border-bottom: none;
+}
+
+.statItem span {
+  color: #666;
+}
+
+.statItem strong {
+  color: #1976d2;
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .verificationGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .detailsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .mainContent {
+    padding: 15px;
+  }
+
+  .headerArea h1 {
+    font-size: 22px;
+  }
+}
+.card h3 { color: #0d47a1; margin-bottom: 20px; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px; }
+.docItem { display: flex; justify-content: space-between; align-items: center; padding: 15px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 10px; }
+.docItem:hover { border-color: #1976d2; background: #f8fbff; }
+.docInfo { display: flex; align-items: center; gap: 15px; }
+.btnViewDoc { background: #1976d2; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; }
+.formGroup { margin-bottom: 15px; }
+/* Scoped label and textarea selectors */
+.formGroup label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  color: #555;
+}
+
+.formGroup textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  resize: vertical;
+}
+.btnGroup { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.btnApprove { background: #00ff6a; color: black; padding: 10px; border: none; border-radius: 6px; cursor: pointer; }
+.btnReject { background: #dc3545; color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; }

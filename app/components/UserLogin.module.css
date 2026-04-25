@@ -1,0 +1,126 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f7fa;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #274FB4;
+    color: white;
+    padding: 20px 40px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo img {
+    width: 70px;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+}
+
+.loginContainer {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.loginCard {
+    background: white;
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.loginCard h2 {
+    color: #0d47a1;
+    margin-bottom: 25px;
+}
+
+.formGroup {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.formGroup label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #333;
+}
+
+.formGroup input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+.loginBtn {
+    width: 100%;
+    background: #1976d2;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.loginBtn:hover {
+    background: #1565c0;
+}
+
+.forgotPw {
+    display: block;
+    margin-top: 15px;
+    font-size: 14px;
+    color: #1976d2;
+    text-decoration: none;
+}
+
+.registerLink {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    font-size: 14px;
+}
+
+.registerLink a {
+    color: #0d47a1;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.footer {
+    background: #0d47a1;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    font-size: 14px;
+}

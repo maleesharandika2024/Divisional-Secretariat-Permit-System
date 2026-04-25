@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "Tree Felling",
+    "description": "Request permission for cutting down trees"
+  },
+  {
+    "id": 2,
+    "name": "Animal Transport",
+    "description": "Obtain legal clearance for transporting livestock"
+  },
+  {
+    "id": 3,
+    "name": "Business Registration",
+    "description": "Register a new business name"
+  },
+  {
+    "id": 4,
+    "name": "Liquor Sales",
+    "description": "Apply for or renew permits regarding liquor sale"
+  },
+  {
+    "id": 5,
+    "name": "Mining Permit",
+    "description": "Permission for sand, soil, or mineral extraction"
+  },
+  {
+    "id": 6,
+    "name": "Gun Powder",
+    "description": "Permission for storage and use of gun powder"
+  }
+]

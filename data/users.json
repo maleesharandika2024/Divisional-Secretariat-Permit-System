@@ -1,0 +1,22 @@
+[
+  {
+    "id": "1771416527084",
+    "fullName": "maleesha",
+    "nic": "200212401739",
+    "email": "maleesharandika87@gmail.com",
+    "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "verified": false,
+    "status": "ACTIVE",
+    "createdAt": "2026-02-18T12:08:47.084Z"
+  },
+  {
+    "id": "1771483131144",
+    "fullName": "Maleesha Randika",
+    "nic": "200212401739",
+    "email": "maleesharandika89@gmail.com",
+    "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "verified": false,
+    "status": "ACTIVE",
+    "createdAt": "2026-02-19T06:38:51.144Z"
+  }
+]

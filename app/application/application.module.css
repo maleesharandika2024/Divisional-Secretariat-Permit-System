@@ -1,0 +1,124 @@
+.container {
+  max-width: 800px;
+  margin: 40px auto;
+  background: white;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.formHeader {
+  border-bottom: 2px solid #f0f0f0;
+  margin-bottom: 30px;
+  padding-bottom: 10px;
+}
+
+.formHeader h1 {
+  color: #0d47a1;
+  font-size: 24px;
+}
+
+.formHeader p {
+  color: #666;
+  margin-top: 5px;
+}
+
+.formSection {
+  margin-bottom: 30px;
+}
+
+.formSection h3 {
+  font-size: 18px;
+  color: #1976d2;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.gridRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px;
+}
+
+.formGroup label {
+  font-weight: bold;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.formGroup input, 
+.formGroup select, 
+.formGroup textarea {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+}
+
+.formGroup input:focus, 
+.formGroup select:focus, 
+.formGroup textarea:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 5px rgba(25, 118, 210, 0.2);
+}
+
+.formGroup input[type="file"] {
+  cursor: pointer;
+  padding: 8px;
+}.buttonGroup {
+  display: flex;
+  gap: 15px;
+  margin-top: 30px;
+  justify-content: center;
+}
+
+.btnSubmit {
+  background: #0d47a1;
+  color: white;
+  padding: 14px 30px;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.btnSubmit:hover {
+  background: #1976d2;
+}
+
+.btnCancel {
+  background: #e9ecef;
+  color: #333;
+  padding: 14px 30px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.btnCancel:hover {
+  background: #dee2e6;
+}
+
+@media (max-width: 600px) {
+  .gridRow {
+    grid-template-columns: 1fr;
+  }
+  
+  .buttonGroup {
+    flex-direction: column;
+  }
+}
