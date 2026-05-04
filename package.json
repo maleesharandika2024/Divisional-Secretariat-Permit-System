@@ -1,0 +1,9 @@
+{
+  "name": "divisional-outer",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix \"Divisional Secretariat Permit System/divisional\" run dev",
+    "start": "npm --prefix \"Divisional Secretariat Permit System/divisional\" run start",
+    "build": "npm --prefix \"Divisional Secretariat Permit System/divisional\" run build"
+  }
+}
