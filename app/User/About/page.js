@@ -40,7 +40,7 @@ export default function About() {
           <h2 style={{ border: 'none', padding: 0 }}>Need Assistance?</h2>
           <p>Our support team is available during office hours to help you with your digital applications.</p>
           <p><strong>Working Hours:</strong> Mon - Fri | 8:30 AM - 4:15 PM</p>
-          <a href="/contact" style={{ color: '#0d47a1', fontWeight: 'bold', textDecoration: 'none' }}>Contact Us</a>
+          <a href="/User/Contact" style={{ color: '#0d47a1', fontWeight: 'bold', textDecoration: 'none' }}>Contact Us</a>
         </div>
       </div>
 

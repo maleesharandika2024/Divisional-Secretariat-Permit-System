@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import Navbar from '@/app/components/Navbar';
-import Footer from '@/app/components/Footer';
+import Navbar from '../../components/Navbar';
+import Footer from '../../components/Footer';
 import { fetchApplication } from '@/lib/api';
 import styles from './detail.module.css';
 
@@ -52,7 +52,7 @@ export default function ApplicationDetail() {
 
   return (
     <div>
-      <Navbar />
+      <Navbar hideMainLinks />
 
       <div className={styles.container}>
         {error ? (

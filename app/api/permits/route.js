@@ -15,7 +15,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { name, description } = body;
+    const { name, description, category, required_documents, requiredDocuments, fee, is_active } = body;
 
     if (!name || !description) {
       return Response.json(
@@ -24,7 +24,14 @@ export async function POST(request) {
       );
     }
 
-    const permit = await createPermit({ name, description });
+    const permit = await createPermit({
+      name,
+      description,
+      category,
+      required_documents: required_documents || requiredDocuments || [],
+      fee,
+      is_active,
+    });
     return Response.json(
       { message: 'Permit created successfully', permit },
       { status: 201 }
@@ -40,7 +47,7 @@ export async function POST(request) {
 export async function PUT(request) {
   try {
     const body = await request.json();
-    const { id, name, description } = body;
+    const { id, name, description, category, required_documents, requiredDocuments, fee, is_active } = body;
 
     if (!id) {
       return Response.json(
@@ -52,6 +59,11 @@ export async function PUT(request) {
     const updates = {};
     if (name) updates.name = name;
     if (description) updates.description = description;
+    if (category !== undefined) updates.category = category;
+    if (required_documents !== undefined) updates.required_documents = required_documents;
+    if (requiredDocuments !== undefined) updates.required_documents = requiredDocuments;
+    if (fee !== undefined) updates.fee = fee;
+    if (is_active !== undefined) updates.is_active = is_active;
 
     const permit = await updatePermit(id, updates);
     if (!permit) {
@@ -85,7 +97,7 @@ export async function DELETE(request) {
       );
     }
 
-    const success = await deletePermit(parseInt(id));
+    const success = await deletePermit(id);
     if (!success) {
       return Response.json(
         { error: 'Permit not found' },

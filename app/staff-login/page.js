@@ -1,13 +1,27 @@
 'use client';
 
 import React, { useState } from 'react';
+import { parseJsonResponse } from '@/lib/api';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import {
+  FaEnvelope,
+  FaEyeSlash,
+  FaHome,
+  FaLock,
+  FaRegUser,
+  FaShieldAlt,
+  FaSignInAlt,
+  FaUser,
+} from 'react-icons/fa';
 import styles from './staffLogin.module.css';
 
 export default function StaffLogin() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('staff@example.com');
+  const [password, setPassword] = useState('password');
+  const [rememberMe, setRememberMe] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -17,20 +31,37 @@ export default function StaffLogin() {
     setLoading(true);
 
     try {
-      // For demo purposes, allow login with any credentials
-      // In production, this should validate against a backend API
-      if (email && password) {
-        const staffUser = {
-          id: Math.random().toString(),
-          email: email,
-          fullName: 'Staff Officer',
-          role: 'STAFF'
-        };
-
-        localStorage.setItem('user', JSON.stringify(staffUser));
-        router.push('/staff/add-application');
-      } else {
+      if (!email || !password) {
         setError('Please enter email and password');
+        setLoading(false);
+        return;
+      }
+      const res = await fetch('/api/staff/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password }),
+      });
+      let json;
+      try {
+        json = await parseJsonResponse(res);
+      } catch (e) {
+        setError(e.message || 'Login failed');
+        setLoading(false);
+        return;
+      }
+      if (!res.ok) {
+        setError(json.error || json.details || 'Login failed');
+      } else {
+        if (json.token) {
+          try {
+            document.cookie = `staff_token=${json.token}; path=/;`;
+          } catch (e) {
+            console.warn('Unable to set staff token cookie', e);
+          }
+        }
+        if (json.staff) localStorage.setItem('user', JSON.stringify(json.staff));
+        window.location.href = '/staff/dashboard';
       }
     } catch (err) {
       setError('Login failed. Please try again.');
@@ -41,54 +72,131 @@ export default function StaffLogin() {
   };
 
   return (
-    <div>
+    <div className={styles.page}>
       <header className={styles.navbar}>
-        <div className={styles.logo}>
-          <img src="/logo.avif" alt="Logo" />
-          <h2>Divisional Secretariat Permit System</h2>
-        </div>
+        <button className={styles.logo} type="button" onClick={() => router.push('/')}>
+          <Image src="/logo.avif" alt="Permit System Logo" width={58} height={58} />
+          <span>Divisional Secretariat Permit System</span>
+        </button>
+        <button className={styles.homeLink} type="button" onClick={() => router.push('/')}>
+          <FaHome /> Home
+        </button>
       </header>
 
-      <main className={styles.loginContainer}>
-        <div className={styles.loginCard}>
+      <main className={styles.main}>
+        <section className={styles.heroPanel}>
+          <div className={styles.heroText}>
+            <h1>Welcome Back!</h1>
+            <p>Please sign in to your account to access the Divisional Secretariat Permit System.</p>
+          </div>
+
+          <div className={styles.heroArt} aria-hidden="true">
+            <div className={styles.dots} />
+            <div className={styles.ring} />
+            <div className={styles.laptop}>
+              <div className={styles.profileCircle}>
+                <FaUser />
+              </div>
+              <span />
+              <span />
+              <button type="button">
+                <FaLock />
+              </button>
+            </div>
+            <div className={styles.securityShield}>
+              <FaLock />
+            </div>
+            <div className={styles.plant}>
+              <i />
+              <i />
+              <b />
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.loginCard}>
+          <div className={styles.loginIcon}>
+            <FaRegUser />
+          </div>
           <h2>Staff Login</h2>
+          <div className={styles.titleUnderline} />
+
+          <div className={styles.switchLinks}>
+            <button className={`${styles.switchBtn} ${styles.activeSwitch}`} type="button">
+              <FaRegUser /> Staff
+            </button>
+            <button className={styles.switchBtn} type="button" onClick={() => router.push('/admin-login')}>
+              <FaShieldAlt /> Admin
+            </button>
+          </div>
+
           {error && <div className={styles.errorMessage}>{error}</div>}
-          
+
           <form onSubmit={handleStaffLogin}>
             <div className={styles.formGroup}>
-              <label htmlFor="email">Email</label>
-              <input
-                type="email"
-                id="email"
-                placeholder="Enter your staff email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+              <label htmlFor="email">Email Address</label>
+              <div className={styles.inputWrapper}>
+                <span><FaEnvelope /></span>
+                <input
+                  type="email"
+                  id="email"
+                  placeholder="staff@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
             </div>
 
             <div className={styles.formGroup}>
               <label htmlFor="password">Password</label>
-              <input
-                type="password"
-                id="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <div className={styles.inputWrapper}>
+                <span><FaLock /></span>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  id="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className={styles.eyeButton}
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label="Toggle password visibility"
+                >
+                  <FaEyeSlash />
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.formOptions}>
+              <label className={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                />
+                <span>Remember me</span>
+              </label>
+              <button type="button" className={styles.forgotButton}>
+                Forgot Password?
+              </button>
             </div>
 
             <button type="submit" className={styles.loginBtn} disabled={loading}>
-              {loading ? 'Logging in...' : 'Staff Login'}
+              <FaSignInAlt />
+              {loading ? 'Logging in...' : 'Login'}
             </button>
           </form>
-
-          <div className={styles.footer}>
-            <p>© 2028 Divisional Secretariat Permit System. All Rights Reserved.</p>
-          </div>
-        </div>
+        </section>
       </main>
+
+      <footer className={styles.footer}>
+        <FaShieldAlt />
+        <span>© 2026 Divisional Secretariat Permit System. All rights reserved.</span>
+      </footer>
     </div>
   );
 }

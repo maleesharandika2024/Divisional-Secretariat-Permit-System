@@ -1,5 +1,3 @@
-'use client';
-
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import styles from './styles/home.module.css';
@@ -45,7 +43,7 @@ export default function Home() {
               built for citizens and businesses.
             </p>
             <div className={styles.heroActions}>
-              <Link href="/User/select-permit" className={`${styles.button} ${styles.primaryBtn}`}>
+              <Link href="/User/register" className={`${styles.button} ${styles.primaryBtn}`}>
                 Apply Now
               </Link>
               <Link href="/User/my-applications" className={`${styles.button} ${styles.secondaryBtn}`}>
@@ -74,7 +72,7 @@ export default function Home() {
                 <div className={styles.cardIcon}>{permit.id}</div>
                 <h3>{permit.title}</h3>
                 <p>{permit.description}</p>
-                <Link href="/User/select-permit" className={styles.cardButton}>
+                <Link href="/User/register" className={styles.cardButton}>
                   Apply Now
                 </Link>
               </div>
@@ -118,7 +116,7 @@ export default function Home() {
               Register or login, choose your permit type, submit documents, and receive updates instantly.
               Our system keeps your application moving with clear steps and fast communication.
             </p>
-            <Link href="/User/select-permit" className={`${styles.button} ${styles.ctaBtn}`}>
+            <Link href="/User/register" className={`${styles.button} ${styles.ctaBtn}`}>
               Begin Application
             </Link>
           </div>

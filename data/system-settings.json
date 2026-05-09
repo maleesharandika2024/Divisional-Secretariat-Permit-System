@@ -1,0 +1,17 @@
+{
+  "systemName": "Divisional Secretariat Permit System",
+  "supportEmail": "support@permits.gov.lk",
+  "phoneNumber": "+94 11 2 123456",
+  "timezone": "Asia/Colombo",
+  "language": "English",
+  "dateFormat": "DD/MM/YYYY",
+  "autoBackupEnabled": true,
+  "backupFrequency": "Daily",
+  "notificationsEnabled": true,
+  "emailNotifications": true,
+  "smsNotifications": false,
+  "applicationFee": 5000,
+  "inspectionFee": 2000,
+  "renewalFee": 3000,
+  "lateFee": 1000
+}

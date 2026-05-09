@@ -1,5 +1,5 @@
 import { findUserByEmail, updateUser } from '@/lib/db';
-import { generateToken } from '@/lib/auth';
+import { sendOTP } from '@/lib/email';
 
 export async function POST(request) {
   try {
@@ -8,19 +8,25 @@ export async function POST(request) {
       return Response.json({ error: 'Email is required' }, { status: 400 });
     }
 
-    const user = findUserByEmail(email);
+    const user = await findUserByEmail(email);
     // Always return success to avoid leaking which emails exist
     if (!user) {
       return Response.json({ success: true, message: 'If the email exists we sent reset instructions.' }, { status: 200 });
     }
 
-    const token = generateToken();
-    const expiry = Date.now() + 1000 * 60 * 60; // 1 hour
+    const otp = Math.floor(100000 + Math.random() * 900000); // Generate 6-digit OTP
+    const expiry = Date.now() + 1000 * 60 * 10; // 10 minutes
 
-    updateUser(user.id, { resetToken: token, resetTokenExpiry: expiry });
+    await updateUser(user.id, { otp: String(otp), otp_expiry: expiry });
 
-    // In a real app we'd email the token. For dev return token in response.
-    return Response.json({ success: true, message: 'Reset token generated', token }, { status: 200 });
+    // Send OTP via email
+    const emailResult = await sendOTP(email, otp);
+
+    return Response.json({
+      success: true,
+      message: emailResult?.note ? 'Email is not configured. Use the development OTP shown below.' : 'OTP sent to email',
+      devOtp: emailResult?.note ? String(otp) : undefined,
+    }, { status: 200 });
   } catch (err) {
     console.error('Forgot password error', err);
     return Response.json({ error: 'Failed to process request' }, { status: 500 });

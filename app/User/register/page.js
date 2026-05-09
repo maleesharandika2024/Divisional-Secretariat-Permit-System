@@ -2,6 +2,19 @@
 
 import React, { useState } from "react";
 import styles from "./register.module.css";
+import {
+  FaCheck,
+  FaEnvelope,
+  FaEye,
+  FaGoogle,
+  FaIdCard,
+  FaInfoCircle,
+  FaLock,
+  FaPhone,
+  FaShieldAlt,
+  FaUser,
+  FaUserPlus,
+} from "react-icons/fa";
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -72,20 +85,18 @@ const Register = () => {
     setIsLoading(true);
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await response.json();
 
-      // Store user info
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          fullName: formData.fullName,
-          email: formData.email,
-          phone: formData.phone,
-          nic: formData.nic,
-        })
-      );
+      if (!response.ok) {
+        throw new Error(data.error || "Registration failed");
+      }
 
+      localStorage.setItem("user", JSON.stringify(data.user));
       setSuccess(true);
       setFormData({
         fullName: "",
@@ -97,12 +108,11 @@ const Register = () => {
         agreeToTerms: false,
       });
 
-      // Redirect to login after 2 seconds
       setTimeout(() => {
-        window.location.href = "/user-login";
-      }, 2000);
+        window.location.href = "/User/select-permit";
+      }, 1500);
     } catch (err) {
-      setError("Registration failed. Please try again.");
+      setError(err.message || "Registration failed. Please try again.");
       setIsLoading(false);
     }
   };
@@ -111,212 +121,247 @@ const Register = () => {
     window.location.href = "/user-login";
   };
 
+  const handleGoogleRegister = () => {
+    window.location.href = "/api/auth/google";
+  };
+
   return (
     <div className={styles.container}>
-      <div className={styles.registerBox}>
-        <div className={styles.registerHeader}>
-          <h1>Create Account</h1>
-          <p>Join our permit management system</p>
-        </div>
-
-        {success && (
-          <div className={styles.successAlert}>
-            ✓ Registration successful! Redirecting to login...
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className={styles.form}>
-          {error && <div className={styles.errorAlert}>{error}</div>}
-
-          <div className={styles.formGrid}>
-            <div className={styles.formGroup}>
-              <label htmlFor="fullName">Full Name*</label>
-              <input
-                type="text"
-                id="fullName"
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
-                placeholder="Enter your full name"
-                className={styles.input}
-                disabled={isLoading}
-              />
+      <section className={styles.registerPanel}>
+        <div className={styles.registerCard}>
+          <div className={styles.brand}>
+            <div className={styles.brandIcon}>
+              <FaShieldAlt />
             </div>
-
-            <div className={styles.formGroup}>
-              <label htmlFor="email">Email Address*</label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="Enter your email"
-                className={styles.input}
-                disabled={isLoading}
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label htmlFor="phone">Phone Number*</label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="Enter your phone number"
-                className={styles.input}
-                disabled={isLoading}
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label htmlFor="nic">NIC Number*</label>
-              <input
-                type="text"
-                id="nic"
-                name="nic"
-                value={formData.nic}
-                onChange={handleChange}
-                placeholder="Enter your NIC (e.g., 123456789V)"
-                className={styles.input}
-                disabled={isLoading}
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label htmlFor="password">Password*</label>
-              <div className={styles.passwordWrapper}>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  id="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Enter your password (min 6 characters)"
-                  className={styles.input}
-                  disabled={isLoading}
-                />
-                <button
-                  type="button"
-                  className={styles.showPasswordBtn}
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? "Hide" : "Show"}
-                </button>
-              </div>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label htmlFor="confirmPassword">Confirm Password*</label>
-              <div className={styles.passwordWrapper}>
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="Confirm your password"
-                  className={styles.input}
-                  disabled={isLoading}
-                />
-                <button
-                  type="button"
-                  className={styles.showPasswordBtn}
-                  onClick={() =>
-                    setShowConfirmPassword(!showConfirmPassword)
-                  }
-                >
-                  {showConfirmPassword ? "Hide" : "Show"}
-                </button>
-              </div>
+            <div>
+              <h1>Permit System</h1>
+              <p>Online Permit Management</p>
             </div>
           </div>
 
-          <div className={styles.termsCheckbox}>
-            <input
-              type="checkbox"
-              id="agreeToTerms"
-              name="agreeToTerms"
-              checked={formData.agreeToTerms}
-              onChange={handleChange}
-              disabled={isLoading}
-            />
-            <label htmlFor="agreeToTerms">
-              I agree to the terms and conditions*
+          <div className={styles.registerHeader}>
+            <h2>Create Account</h2>
+            <p>Join our permit management system and simplify your applications</p>
+          </div>
+
+          {success && (
+            <div className={styles.successAlert}>
+              <FaCheck /> Registration successful! Opening your account...
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className={styles.form}>
+            {error && <div className={styles.errorAlert}>{error}</div>}
+
+            <div className={styles.formGrid}>
+              <div className={styles.formGroup}>
+                <label htmlFor="fullName">Full Name <span>*</span></label>
+                <div className={styles.inputWrapper}>
+                  <FaUser />
+                  <input
+                    type="text"
+                    id="fullName"
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    placeholder="Enter your full name"
+                    className={styles.input}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label htmlFor="email">Email Address <span>*</span></label>
+                <div className={styles.inputWrapper}>
+                  <FaEnvelope />
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Enter your email address"
+                    className={styles.input}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label htmlFor="phone">Phone Number <span>*</span></label>
+                <div className={styles.inputWrapper}>
+                  <FaPhone />
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="Enter your phone number"
+                    className={styles.input}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label htmlFor="nic">NIC Number <span>*</span></label>
+                <div className={styles.inputWrapper}>
+                  <FaIdCard />
+                  <input
+                    type="text"
+                    id="nic"
+                    name="nic"
+                    value={formData.nic}
+                    onChange={handleChange}
+                    placeholder="Enter your NIC (e.g., 123456789V)"
+                    className={styles.input}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label htmlFor="password">Password <span>*</span></label>
+                <div className={styles.inputWrapper}>
+                  <FaLock />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    id="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="Enter your password"
+                    className={styles.input}
+                    disabled={isLoading}
+                  />
+                  <button
+                    type="button"
+                    className={styles.showPasswordBtn}
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label="Toggle password visibility"
+                  >
+                    <FaEye />
+                  </button>
+                </div>
+                <small><FaInfoCircle /> Must be at least 6 characters</small>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label htmlFor="confirmPassword">Confirm Password <span>*</span></label>
+                <div className={styles.inputWrapper}>
+                  <FaLock />
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="Confirm your password"
+                    className={styles.input}
+                    disabled={isLoading}
+                  />
+                  <button
+                    type="button"
+                    className={styles.showPasswordBtn}
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label="Toggle confirm password visibility"
+                  >
+                    <FaEye />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <label className={styles.termsCheckbox} htmlFor="agreeToTerms">
+              <input
+                type="checkbox"
+                id="agreeToTerms"
+                name="agreeToTerms"
+                checked={formData.agreeToTerms}
+                onChange={handleChange}
+                disabled={isLoading}
+              />
+              <span>I agree to the <a href="#">terms and conditions</a> <b>*</b></span>
             </label>
+
+            <button type="submit" className={styles.submitBtn} disabled={isLoading}>
+              <FaUserPlus />
+              {isLoading ? "Creating Account..." : "Create Account"}
+            </button>
+          </form>
+
+          <div className={styles.divider}>
+            <span>OR</span>
           </div>
 
-          <button
-            type="submit"
-            className={styles.submitBtn}
-            disabled={isLoading}
-          >
-            {isLoading ? "Creating Account..." : "Register"}
+          <button type="button" className={styles.googleButton} onClick={handleGoogleRegister}>
+            <FaGoogle />
+            Continue with Google
           </button>
-        </form>
 
-        <div className={styles.loginPrompt}>
-          <p>
-            Already have an account?{" "}
-            <button
-              type="button"
-              className={styles.loginLink}
-              onClick={handleLogin}
-            >
-              Login here
-            </button>
-          </p>
+          <div className={styles.loginPrompt}>
+            <p>
+              Already have an account?{" "}
+              <button type="button" className={styles.loginLink} onClick={handleLogin}>
+                Login here
+              </button>
+            </p>
+          </div>
         </div>
+      </section>
 
-        <div className={styles.infoBox}>
-          <p className={styles.infoTitle}>Required Information</p>
-          <ul className={styles.infoList}>
-            <li>Valid email address for account verification</li>
-            <li>Phone number for notifications and support</li>
-            <li>NIC for document verification</li>
-            <li>Secure password (min 6 characters)</li>
-          </ul>
-        </div>
-      </div>
+      <section className={styles.infoPanel}>
+        <div className={styles.infoContent}>
+          <div className={styles.heroArt} aria-hidden="true">
+            <div className={styles.clipboard}>
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className={styles.profileBubble}>
+              <FaUser />
+            </div>
+            <div className={styles.shieldCheck}>
+              <FaCheck />
+            </div>
+          </div>
 
-      <div className={styles.sidebar}>
-        <div className={styles.sidebarContent}>
-          <h2>Get Started</h2>
-          <p>Create an account to apply for permits</p>
+          <div className={styles.infoHeader}>
+            <h2>Get Started</h2>
+            <p>Create an account to apply for permits</p>
+          </div>
 
           <div className={styles.steps}>
-            <div className={styles.step}>
-              <span className={styles.stepNumber}>1</span>
-              <p>Register your account</p>
-            </div>
-            <div className={styles.step}>
-              <span className={styles.stepNumber}>2</span>
-              <p>Browse available permits</p>
-            </div>
-            <div className={styles.step}>
-              <span className={styles.stepNumber}>3</span>
-              <p>Submit applications</p>
-            </div>
-            <div className={styles.step}>
-              <span className={styles.stepNumber}>4</span>
-              <p>Track your status</p>
-            </div>
+            {[
+              ["Register your account", "Create your profile in a few easy steps"],
+              ["Browse available permits", "Explore and choose the right permit"],
+              ["Submit applications", "Fill in details and upload documents"],
+              ["Track your status", "Monitor your application in real-time"],
+            ].map(([title, text], index) => (
+              <div className={styles.step} key={title}>
+                <span className={styles.stepNumber}>{index + 1}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className={styles.benefits}>
-            <h3>Benefits</h3>
+            <h3>Why Register?</h3>
             <ul>
-              <li>✓ Fast and secure registration</li>
-              <li>✓ 24/7 access to your account</li>
-              <li>✓ Real-time application tracking</li>
-              <li>✓ Document management</li>
-              <li>✓ Email notifications</li>
+              <li><FaCheck /> Fast and secure registration</li>
+              <li><FaCheck /> 24/7 access to your account</li>
+              <li><FaCheck /> Real-time application tracking</li>
+              <li><FaCheck /> Document management</li>
+              <li><FaCheck /> Email notifications and updates</li>
             </ul>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

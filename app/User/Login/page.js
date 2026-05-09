@@ -41,7 +41,7 @@ const LoginType = () => {
             <div className={styles.icon}>
               🏢
             </div>
-            <h2>Staff Login</h2>
+            <h2>Staff/ Admin Login</h2>
             <p>Review applications, manage permits, and oversee operations</p>
             <button className={styles.loginBtn}>
               Login as Staff

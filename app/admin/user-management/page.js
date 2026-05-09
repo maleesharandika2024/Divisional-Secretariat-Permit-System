@@ -2,14 +2,48 @@
 import { useEffect, useState } from "react";
 import styles from "./userManagement.module.css";
 import AdminSidebar from "../../components/AdminSidebar";
+import {
+  FaEye,
+  FaFilter,
+  FaPause,
+  FaPlay,
+  FaSearch,
+  FaTrashAlt,
+  FaUserCheck,
+  FaUserSlash,
+  FaUsers,
+} from "react-icons/fa";
+
+const normalizeUser = (user) => ({
+  id: user.id,
+  fullName: user.fullName || user.full_name || user.name || user.email || 'Unknown User',
+  nic: user.nic || user.nicNumber || user.nic_number || 'N/A',
+  email: user.email || 'N/A',
+  phone: user.phone || 'N/A',
+  status: String(user.status || 'ACTIVE').toUpperCase() === 'SUSPENDED' ? 'SUSPENDED' : 'ACTIVE',
+  joinDate: user.joinDate || user.createdAt || user.created_at || new Date().toISOString(),
+  applications: user.applications || 0,
+  permits: user.permits || 0,
+  lastLogin: user.lastLogin || user.last_login || null,
+});
+
+const formatDate = (value) => {
+  if (!value) return 'N/A';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString('en-US');
+};
+
+const getInitials = (name) => String(name || 'U')
+  .split(' ')
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((part) => part[0])
+  .join('')
+  .toUpperCase();
 
 export default function UserManagement() {
-  const [users, setUsers] = useState([
-    { id: 1, fullName: 'John Silva', nic: '123456789V', email: 'john.silva@mail.com', phone: '0771234567', status: 'ACTIVE', joinDate: '2023-06-15', applications: 5, permits: 2, lastLogin: '2024-04-14', verified: true },
-    { id: 2, fullName: 'Maria fernand', nic: '234567890X', email: 'maria.f@mail.com', phone: '0772345678', status: 'ACTIVE', joinDate: '2023-09-22', applications: 8, permits: 3, lastLogin: '2024-04-13', verified: true },
-    { id: 3, fullName: 'Ravi Kumar', nic: '345678901Y', email: 'ravi.k@mail.com', phone: '0773456789', status: 'SUSPENDED', joinDate: '2023-03-05', applications: 2, permits: 0, lastLogin: '2024-02-15', verified: false },
-    { id: 4, fullName: 'Anna Williams', nic: '456789012Z', email: 'anna.w@mail.com', phone: '0774567890', status: 'ACTIVE', joinDate: '2023-11-10', applications: 3, permits: 1, lastLogin: '2024-04-14', verified: true },
-  ]);
+  const [users, setUsers] = useState([]);
 
   const [filter, setFilter] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
@@ -26,7 +60,7 @@ export default function UserManagement() {
       const res = await fetch('/api/users');
       const data = await res.json();
       if (data.users && Array.isArray(data.users)) {
-        setUsers(data.users);
+        setUsers(data.users.map(normalizeUser));
       }
     } catch (error) {
       console.error('Failed to fetch users:', error);
@@ -35,24 +69,45 @@ export default function UserManagement() {
     }
   };
 
-  const handleToggleStatus = (userId, currentStatus) => {
-    if (confirm(`Are you sure you want to ${currentStatus === 'ACTIVE' ? 'suspend' : 'activate'} this user?`)) {
-      setUsers(users.map(u => 
-        u.id === userId ? { ...u, status: currentStatus === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' } : u
-      ));
+  const handleToggleStatus = async (userId, currentStatus) => {
+    if (!confirm(`Are you sure you want to ${currentStatus === 'ACTIVE' ? 'suspend' : 'activate'} this user?`)) return;
+    const newStatus = currentStatus === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+    try {
+      const res = await fetch('/api/users', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: userId, status: newStatus }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update status');
+      const updated = data.user || null;
+      setUsers(prev => prev.map(u => u.id === userId ? (updated ? normalizeUser(updated) : { ...u, status: newStatus }) : u));
+    } catch (err) {
+      alert(err.message || 'Failed to update user status');
     }
   };
 
-  const handleDeleteUser = (userId) => {
-    if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
-      setUsers(users.filter(u => u.id !== userId));
+  const handleDeleteUser = async (userId) => {
+    if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) return;
+    try {
+      const res = await fetch('/api/users', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: userId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete user');
+      setUsers(prev => prev.filter(u => u.id !== userId));
+    } catch (err) {
+      alert(err.message || 'Failed to delete user');
     }
   };
 
   const filteredUsers = users.filter(u => {
-    const matchesSearch = u.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         u.nic.includes(searchTerm);
+    const query = searchTerm.toLowerCase();
+    const matchesSearch = String(u.fullName || '').toLowerCase().includes(query) ||
+                         String(u.email || '').toLowerCase().includes(query) ||
+                         String(u.nic || '').toLowerCase().includes(query);
     const matchesFilter = filter === 'All' ? true : u.status === filter;
     return matchesSearch && matchesFilter;
   });
@@ -61,7 +116,6 @@ export default function UserManagement() {
     total: users.length,
     active: users.filter(u => u.status === 'ACTIVE').length,
     suspended: users.filter(u => u.status === 'SUSPENDED').length,
-    verified: users.filter(u => u.verified).length,
   };
 
   return (
@@ -79,38 +133,48 @@ export default function UserManagement() {
         {/* Statistics */}
         <div className={styles.statsGrid}>
           <div className={styles.statCard}>
-            <strong>{stats.total}</strong>
-            <span>Total Users</span>
+            <span className={`${styles.statIcon} ${styles.totalIcon}`}><FaUsers /></span>
+            <div>
+              <strong>{stats.total}</strong>
+              <span>Total Users</span>
+            </div>
           </div>
           <div className={styles.statCard}>
-            <strong>{stats.active}</strong>
-            <span>Active</span>
+            <span className={`${styles.statIcon} ${styles.activeIcon}`}><FaUserCheck /></span>
+            <div>
+              <strong>{stats.active}</strong>
+              <span>Active</span>
+            </div>
           </div>
           <div className={styles.statCard}>
-            <strong>{stats.suspended}</strong>
-            <span>Suspended</span>
-          </div>
-          <div className={styles.statCard}>
-            <strong>{stats.verified}</strong>
-            <span>Verified</span>
+            <span className={`${styles.statIcon} ${styles.suspendedIcon}`}><FaUserSlash /></span>
+            <div>
+              <strong>{stats.suspended}</strong>
+              <span>Suspended</span>
+            </div>
           </div>
         </div>
 
         {/* Filters */}
         <div className={styles.filtersBar}>
-          <input 
-            type="text"
-            placeholder="Search by name, email, or NIC..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className={styles.searchInput}
-          />
-          <select value={filter} onChange={(e) => setFilter(e.target.value)} className={styles.filterSelect}>
-            <option value="All">All Status</option>
-            <option value="ACTIVE">Active</option>
-            <option value="SUSPENDED">Suspended</option>
-          </select>
-          <button className={styles.exportBtn}>📥 Export CSV</button>
+          <label className={styles.searchField}>
+            <FaSearch />
+            <input
+              type="text"
+              placeholder="Search by name, email, or NIC..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className={styles.searchInput}
+            />
+          </label>
+          <label className={styles.selectField}>
+            <FaFilter />
+            <select value={filter} onChange={(e) => setFilter(e.target.value)} className={styles.filterSelect}>
+              <option value="All">All Status</option>
+              <option value="ACTIVE">Active</option>
+              <option value="SUSPENDED">Suspended</option>
+            </select>
+          </label>
         </div>
 
         {/* Users Table */}
@@ -129,7 +193,7 @@ export default function UserManagement() {
                     <th>Phone</th>
                     <th>Join Date</th>
                     <th>Applications</th>
-                    <th>Verified</th>
+                    <th>Last Login</th>
                     <th>Status</th>
                     <th>Actions</th>
                   </tr>
@@ -139,21 +203,19 @@ export default function UserManagement() {
                     <tr key={user.id} className={user.status === 'SUSPENDED' ? styles.suspended : ''}>
                       <td>
                         <div className={styles.userInfo}>
-                          <div className={styles.avatar}>{user.fullName.split(' ').map(s => s[0]).join('')}</div>
+                          <div className={styles.avatar}>{getInitials(user.fullName)}</div>
                           <strong>{user.fullName}</strong>
                         </div>
                       </td>
                       <td>{user.nic}</td>
                       <td>{user.email}</td>
                       <td>{user.phone}</td>
-                      <td>{new Date(user.joinDate).toLocaleDateString()}</td>
+                      <td>{formatDate(user.joinDate)}</td>
                       <td>
                         <span className={styles.badge}>{user.applications || 0}</span>
                       </td>
                       <td>
-                        <span className={user.verified ? styles.verified : styles.unverified}>
-                          {user.verified ? '✓ Yes' : '✗ No'}
-                        </span>
+                        <span>{formatDate(user.lastLogin)}</span>
                       </td>
                       <td>
                         <span className={user.status === 'ACTIVE' ? styles.statusActive : styles.statusSuspended}>
@@ -161,19 +223,35 @@ export default function UserManagement() {
                         </span>
                       </td>
                       <td className={styles.actions}>
-                        <button className={styles.btnView} onClick={() => setSelectedUser(user)}>View</button>
+                        <button className={styles.btnView} onClick={() => setSelectedUser(user)}><FaEye /> View</button>
                         <button 
-                          className={styles.btnToggle}
+                          className={user.status === 'ACTIVE' ? styles.btnSuspend : styles.btnActivate}
                           onClick={() => handleToggleStatus(user.id, user.status)}
                         >
-                          {user.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                          {user.status === 'ACTIVE' ? <><FaPause /> Suspend</> : <><FaPlay /> Activate</>}
                         </button>
-                        <button className={styles.btnDelete} onClick={() => handleDeleteUser(user.id)}>Delete</button>
+                        <button className={styles.btnDelete} onClick={() => handleDeleteUser(user.id)}><FaTrashAlt /> Delete</button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              <div className={styles.tableFooter}>
+                <label className={styles.perPageSelect}>
+                  <select defaultValue="10">
+                    <option>10</option>
+                    <option>25</option>
+                    <option>50</option>
+                  </select>
+                  <span>per page</span>
+                </label>
+                <div className={styles.pagination}>
+                  <span>{filteredUsers.length ? `1-${filteredUsers.length} of ${filteredUsers.length}` : '0 of 0'}</span>
+                  <button type="button" disabled>{'<'}</button>
+                  <button type="button" className={styles.currentPage}>1</button>
+                  <button type="button" disabled>{'>'}</button>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -206,7 +284,7 @@ export default function UserManagement() {
                   </div>
                   <div className={styles.detailItem}>
                     <span>Join Date</span>
-                    <strong>{new Date(selectedUser.joinDate).toLocaleDateString()}</strong>
+                    <strong>{formatDate(selectedUser.joinDate)}</strong>
                   </div>
                   <div className={styles.detailItem}>
                     <span>Status</span>
@@ -222,11 +300,7 @@ export default function UserManagement() {
                   </div>
                   <div className={styles.detailItem}>
                     <span>Last Login</span>
-                    <strong>{new Date(selectedUser.lastLogin).toLocaleDateString()}</strong>
-                  </div>
-                  <div className={styles.detailItem}>
-                    <span>Email Verified</span>
-                    <strong>{selectedUser.verified ? 'Yes ✓' : 'No ✗'}</strong>
+                        <strong>{formatDate(selectedUser.lastLogin)}</strong>
                   </div>
                 </div>
               </div>

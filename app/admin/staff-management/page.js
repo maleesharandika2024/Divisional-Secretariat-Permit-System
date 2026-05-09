@@ -2,56 +2,180 @@
 import { useState, useEffect } from "react";
 import styles from "./staffManagement.module.css";
 import AdminSidebar from "../../components/AdminSidebar";
+import {
+  FaCalendarAlt,
+  FaCheckCircle,
+  FaCopy,
+  FaEdit,
+  FaFilter,
+  FaExternalLinkAlt,
+  FaPlus,
+  FaSearch,
+  FaSignInAlt,
+  FaTimesCircle,
+  FaTrashAlt,
+  FaUserCheck,
+  FaUserPlus,
+  FaUsers,
+} from 'react-icons/fa';
+
+const normalizeStatus = (status) => {
+  const value = String(status || 'Active').toLowerCase();
+  return value === 'inactive' ? 'Inactive' : 'Active';
+};
+
+const normalizeRole = (role) => {
+  const value = String(role || 'staff').toLowerCase();
+  if (value === 'admin') return 'admin';
+  if (value === 'manager') return 'manager';
+  if (value === 'supervisor') return 'supervisor';
+  if (value === 'inspector') return 'inspector';
+  if (value === 'officer') return 'officer';
+  return 'staff';
+};
 
 export default function StaffManagement() {
-  const [staffMembers, setStaffMembers] = useState([
-    { id: 1, name: 'K. Perera', email: 'k.perera@mail.com', nic: '123456789V', role: 'Inspector', status: 'Active', joinDate: '2023-06-15', performance: '96%', applications: 156 },
-    { id: 2, name: 'R. Silva', email: 'r.silva@mail.com', nic: '234567890X', role: 'Officer', status: 'Active', joinDate: '2023-08-22', performance: '92%', applications: 142 },
-    { id: 3, name: 'A. Kumar', email: 'a.kumar@mail.com', nic: '345678901Y', role: 'Supervisor', status: 'Active', joinDate: '2022-11-10', performance: '89%', applications: 138 },
-    { id: 4, name: 'M. Fernando', email: 'm.fernando@mail.com', nic: '456789012Z', role: 'Officer', status: 'Inactive', joinDate: '2023-03-05', performance: '85%', applications: 98 },
-  ]);
-
+  const [staffMembers, setStaffMembers] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterRole, setFilterRole] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');
+  const [staffAccess, setStaffAccess] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     nic: '',
-    role: 'Officer',
+    role: 'staff',
     password: '',
   });
 
+  useEffect(() => {
+    // fetch staff list from backend
+    (async () => {
+      try {
+        const res = await fetch('/api/staff');
+        const json = await res.json();
+        if (res.ok && Array.isArray(json.staff)) {
+          // normalize to client fields
+          const mapped = json.staff.map(s => ({
+            id: s.id,
+            name: s.name || s.full_name || s.fullName || s.email,
+            email: s.email,
+            role: normalizeRole(s.role),
+            status: normalizeStatus(s.status),
+            joinDate: s.createdAt || s.created_at || new Date().toISOString(),
+            applications: s.applications || 0,
+          }));
+          setStaffMembers(mapped);
+        }
+      } catch {
+        // ignore for now
+      }
+    })();
+  }, []);
+
   const handleAddStaff = (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email) return;
-    
-    const newStaff = {
-      id: Date.now(),
-      ...formData,
-      status: 'Active',
-      joinDate: new Date().toISOString().split('T')[0],
-      performance: '0%',
-      applications: 0,
-    };
-    
-    setStaffMembers([newStaff, ...staffMembers]);
-    setFormData({ name: '', email: '', nic: '', role: 'Officer', password: '' });
-    setShowForm(false);
-    alert('Staff member added successfully!');
+    if (!formData.name || !formData.email || !formData.password) return;
+    (async () => {
+      try {
+        const res = await fetch('/api/staff', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+        const json = await res.json();
+        if (!res.ok) return alert(json.error || 'Failed to add staff');
+        const s = json.staff;
+        const added = {
+          id: s.id,
+          name: s.name || s.full_name || s.email,
+          email: s.email,
+          role: normalizeRole(s.role),
+          status: normalizeStatus(s.status),
+          joinDate: s.createdAt || s.created_at || new Date().toISOString(),
+          applications: s.applications || 0,
+        };
+        setStaffMembers([added, ...staffMembers]);
+        setStaffAccess({
+          name: added.name,
+          email: added.email,
+          password: formData.password,
+        });
+        setFormData({ name: '', email: '', nic: '', role: 'staff', password: '' });
+        setShowForm(false);
+        alert('Staff member added successfully!');
+      } catch {
+        alert('Failed to add staff');
+      }
+    })();
+  };
+
+  const handleCopyCredentials = async () => {
+    if (!staffAccess) return;
+    const text = `Staff Login\nEmail: ${staffAccess.email}\nPassword: ${staffAccess.password}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('Staff login credentials copied.');
+    } catch {
+      alert(text);
+    }
+  };
+
+  const handleAccessStaffSide = async () => {
+    if (!staffAccess) return;
+    try {
+      const res = await fetch('/api/staff/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          email: staffAccess.email,
+          password: staffAccess.password,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || json.details || 'Staff login failed');
+      if (json.staff) localStorage.setItem('staff', JSON.stringify(json.staff));
+      window.location.href = '/staff/dashboard';
+    } catch (error) {
+      alert(error.message || 'Unable to access staff side with these credentials.');
+    }
   };
 
   const handleRemoveStaff = (id) => {
     if (confirm('Are you sure you want to remove this staff member?')) {
-      setStaffMembers(staffMembers.filter(s => s.id !== id));
+      (async () => {
+        try {
+          const res = await fetch(`/api/staff/${id}`, { method: 'DELETE' });
+          if (!res.ok) return alert('Failed to delete');
+          setStaffMembers(staffMembers.filter(s => s.id !== id));
+        } catch {
+          alert('Failed to delete');
+        }
+      })();
     }
   };
 
   const handleToggleStatus = (id) => {
-    setStaffMembers(staffMembers.map(s => 
-      s.id === id ? { ...s, status: s.status === 'Active' ? 'Inactive' : 'Active' } : s
-    ));
+    const target = staffMembers.find(s => s.id === id);
+    if (!target) return;
+    const newStatus = target.status === 'Active' ? 'Inactive' : 'Active';
+    (async () => {
+      try {
+        const res = await fetch(`/api/staff/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus }),
+        });
+        if (!res.ok) return alert('Failed to update status');
+        const json = await res.json();
+        const s = json.staff;
+        setStaffMembers(staffMembers.map(st => st.id === id ? { ...st, status: normalizeStatus(s.status || newStatus) } : st));
+      } catch {
+        alert('Failed to update status');
+      }
+    })();
   };
 
   const filteredStaff = staffMembers.filter(s => {
@@ -66,31 +190,38 @@ export default function StaffManagement() {
     total: staffMembers.length,
     active: staffMembers.filter(s => s.status === 'Active').length,
     inactive: staffMembers.filter(s => s.status === 'Inactive').length,
-    avgPerformance: Math.round(staffMembers.reduce((sum, s) => sum + parseInt(s.performance), 0) / staffMembers.length),
   };
 
   return (
     <div className={styles.wrapper}>
       <AdminSidebar active="Staff Management" />
+  
       <main className={styles.mainContent}>
-        {/* Header */}
         <div className={styles.pageHeader}>
           <div>
             <h1>Staff Management</h1>
             <p>Manage staff members, roles, and permissions</p>
           </div>
           <button className={styles.addBtn} onClick={() => setShowForm(!showForm)}>
-            + Add Staff Member
+            <FaPlus />
+            Add Staff Member
           </button>
         </div>
 
-        {/* Statistics */}
-        <div className={styles.statsGrid}>
-          <div className={styles.statCard}><strong>{stats.total}</strong><span>Total Staff</span></div>
-          <div className={styles.statCard}><strong>{stats.active}</strong><span>Active</span></div>
-          <div className={styles.statCard}><strong>{stats.inactive}</strong><span>Inactive</span></div>
-          <div className={styles.statCard}><strong>{stats.avgPerformance}%</strong><span>Avg Performance</span></div>
-        </div>
+      <div className={styles.statsGrid}>
+          <div className={styles.statCard}>
+            <span className={styles.statIcon}><FaUsers /></span>
+            <div><strong>{stats.total}</strong><span>Total Staff</span></div>
+          </div>
+          <div className={styles.statCard}>
+            <span className={`${styles.statIcon} ${styles.activeIcon}`}><FaCheckCircle /></span>
+            <div><strong>{stats.active}</strong><span>Active</span></div>
+          </div>
+          <div className={styles.statCard}>
+            <span className={`${styles.statIcon} ${styles.inactiveIcon}`}><FaTimesCircle /></span>
+            <div><strong>{stats.inactive}</strong><span>Inactive</span></div>
+          </div>
+      </div>
 
         {/* Add Form */}
         {showForm && (
@@ -127,10 +258,12 @@ export default function StaffManagement() {
                 <div className={styles.formGroup}>
                   <label>Role *</label>
                   <select value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})}>
-                    <option>Officer</option>
-                    <option>Inspector</option>
-                    <option>Supervisor</option>
-                    <option>Manager</option>
+                    <option value="staff">staff</option>
+                    <option value="admin">admin</option>
+                    <option value="officer">officer</option>
+                    <option value="inspector">inspector</option>
+                    <option value="supervisor">supervisor</option>
+                    <option value="manager">manager</option>
                   </select>
                 </div>
                 <div className={styles.formGroup}>
@@ -151,27 +284,72 @@ export default function StaffManagement() {
           </div>
         )}
 
+        {staffAccess && (
+          <div className={styles.accessCard}>
+            <div>
+              <span className={styles.accessLabel}>Staff access ready</span>
+              <h3>{staffAccess.name}</h3>
+              <p>This staff member can now use these details to access the staff side.</p>
+              <div className={styles.credentialGrid}>
+                <div>
+                  <span>Email</span>
+                  <strong>{staffAccess.email}</strong>
+                </div>
+                <div>
+                  <span>Temporary Password</span>
+                  <strong>{staffAccess.password}</strong>
+                </div>
+              </div>
+            </div>
+            <div className={styles.accessActions}>
+              <button type="button" className={styles.copyBtn} onClick={handleCopyCredentials}>
+                <FaCopy />
+                Copy Credentials
+              </button>
+              <button type="button" className={styles.loginPageBtn} onClick={() => window.open('/staff-login', '_blank')}>
+                <FaExternalLinkAlt />
+                Open Staff Login
+              </button>
+              <button type="button" className={styles.accessBtn} onClick={handleAccessStaffSide}>
+                <FaSignInAlt />
+                Access Staff Side
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Filters */}
         <div className={styles.filtersBar}>
-          <input 
-            type="text" 
-            placeholder="Search by name or email..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className={styles.searchInput}
-          />
-          <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)} className={styles.filterSelect}>
-            <option value="All">All Roles</option>
-            <option value="Officer">Officer</option>
-            <option value="Inspector">Inspector</option>
-            <option value="Supervisor">Supervisor</option>
-            <option value="Manager">Manager</option>
-          </select>
-          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className={styles.filterSelect}>
-            <option value="All">All Status</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
+          <div className={styles.searchBox}>
+            <FaSearch />
+            <input 
+              type="text" 
+              placeholder="Search by name or email..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className={styles.searchInput}
+            />
+          </div>
+          <div className={styles.selectWrap}>
+            <FaUserCheck />
+            <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)} className={styles.filterSelect}>
+              <option value="All">All Roles</option>
+              <option value="admin">admin</option>
+              <option value="staff">staff</option>
+              <option value="officer">officer</option>
+              <option value="inspector">inspector</option>
+              <option value="supervisor">supervisor</option>
+              <option value="manager">manager</option>
+            </select>
+          </div>
+          <div className={styles.selectWrap}>
+            <FaFilter />
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className={styles.filterSelect}>
+              <option value="All">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
         </div>
 
         {/* Staff Table */}
@@ -185,7 +363,6 @@ export default function StaffManagement() {
                   <th>Email</th>
                   <th>Role</th>
                   <th>Join Date</th>
-                  <th>Performance</th>
                   <th>Applications</th>
                   <th>Status</th>
                   <th>Actions</th>
@@ -194,32 +371,39 @@ export default function StaffManagement() {
               <tbody>
                 {filteredStaff.map(staff => (
                   <tr key={staff.id} className={staff.status === 'Inactive' ? styles.inactive : ''}>
-                    <td><strong>{staff.name}</strong></td>
+                    <td>
+                      <div className={styles.nameCell}>
+                        <span className={styles.avatar}>{staff.name?.charAt(0)?.toUpperCase() || 'S'}</span>
+                        <strong>{staff.name}</strong>
+                      </div>
+                    </td>
                     <td>{staff.email}</td>
                     <td><span className={styles.roleBadge}>{staff.role}</span></td>
-                    <td>{new Date(staff.joinDate).toLocaleDateString()}</td>
-                    <td><span className={styles.performance}>{staff.performance}</span></td>
-                    <td><strong>{staff.applications}</strong></td>
+                    <td><span className={styles.dateCell}><FaCalendarAlt /> {new Date(staff.joinDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></td>
+                    <td><span className={styles.appCount}>{staff.applications}</span></td>
                     <td>
                       <span className={staff.status === 'Active' ? styles.statusActive : styles.statusInactive}>
+                        <span />
                         {staff.status}
                       </span>
                     </td>
                     <td className={styles.actions}>
-                      <button className={styles.btnEdit}>Edit</button>
+                      <button className={styles.btnEdit}><FaEdit /> Edit</button>
                       <button 
                         className={styles.btnToggle}
                         onClick={() => handleToggleStatus(staff.id)}
                       >
+                        <FaUserPlus />
                         {staff.status === 'Active' ? 'Deactivate' : 'Activate'}
                       </button>
-                      <button className={styles.btnDelete} onClick={() => handleRemoveStaff(staff.id)}>Remove</button>
+                      <button className={styles.btnDelete} onClick={() => handleRemoveStaff(staff.id)}><FaTrashAlt /> Remove</button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          
         </div>
       </main>
     </div>

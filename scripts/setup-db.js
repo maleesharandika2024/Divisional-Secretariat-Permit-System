@@ -21,12 +21,19 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT DEFAULT 'citizen',
   status TEXT DEFAULT 'active',
   verified BOOLEAN DEFAULT false,
+  otp TEXT,
+  otp_expiry BIGINT,
   reset_token TEXT,
   reset_token_expiry BIGINT,
   last_contact TIMESTAMP,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE
 );
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS otp TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expiry BIGINT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expiry BIGINT;
 
 -- Staff/Admin users table
 CREATE TABLE IF NOT EXISTS staff (
@@ -47,7 +54,7 @@ CREATE TABLE IF NOT EXISTS staff (
 -- Permits table
 CREATE TABLE IF NOT EXISTS permits (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  name TEXT NOT NULL,
+  name TEXT UNIQUE NOT NULL,
   description TEXT,
   category TEXT,
   required_documents JSONB,
@@ -171,7 +178,7 @@ async function setupDatabase() {
     permits.rows.forEach(p => console.log(`  - ${p.name} (Rs. ${p.fee})`));
     
   } catch (error) {
-    console.error('Error setting up database:', error.message);
+    console.error('Error setting up database:', error.stack || error);
   } finally {
     await pool.end();
   }

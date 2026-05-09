@@ -157,9 +157,6 @@
   background-color: #f9f9f9;
 }
 
-.applicationsTable tbody tr.highPriority {
-  background-color: #fff5f5;
-}
 
 .applicationsTable td {
   padding: 14px 16px;
@@ -187,13 +184,7 @@
   margin-top: 4px;
 }
 
-.priorityBadge {
-  display: inline-block;
-  padding: 6px 12px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 700;
-}
+/* Priority feature removed */
 
 .paymentVerified {
   display: inline-block;

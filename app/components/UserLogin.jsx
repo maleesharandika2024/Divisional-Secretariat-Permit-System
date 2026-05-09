@@ -53,7 +53,7 @@ const UserLogin = () => {
           </form>
 
           <div className={styles.registerLink}>
-            Don't have an account? <a href="/User/Register">Register here</a>
+            Don't have an account? <a href="/User/register">Register here</a>
           </div>
         </div>
       </main>

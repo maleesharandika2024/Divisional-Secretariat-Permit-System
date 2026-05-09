@@ -1,32 +1,83 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import styles from './StaffSidebar.module.css';
+import {
+  FaChartBar,
+  FaCheckCircle,
+  FaClock,
+  FaClipboardList,
+  FaFileAlt,
+  FaMoneyBill,
+  FaSignOutAlt,
+  FaThLarge,
+  FaUsers,
+} from 'react-icons/fa';
 
-export default function StaffSidebar({ active = 'dashboard' }) {
+const menuItems = [
+  { key: 'dashboard', label: 'Dashboard', href: '/staff/dashboard', icon: FaThLarge },
+  { key: 'all-applications', label: 'All Applications', href: '/staff/all-applications', icon: FaClipboardList },
+  { key: 'approved', label: 'Approved Permits', href: '/staff/approved', icon: FaCheckCircle },
+  { key: 'reports', label: 'Reports', href: '/staff/report', icon: FaChartBar },
+  { key: 'pending', label: 'Pending Application', href: '/staff/pending', icon: FaClock },
+  { key: 'docs', label: 'Document Verification', href: '/staff/document-verification', icon: FaFileAlt },
+  { key: 'payments', label: 'Payment', href: '/staff/payments', icon: FaMoneyBill },
+];
+
+export default function StaffSidebar({ active }) {
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleLogout = () => {
-    localStorage.removeItem('user');
-    router.push('/');
+    // call backend logout and redirect
+    (async () => {
+      try {
+        await fetch('/api/staff/auth/logout', { method: 'POST' });
+      } catch {
+        // ignore
+      }
+      localStorage.removeItem('user');
+      localStorage.removeItem('staff');
+      router.push('/staff-login');
+    })();
   };
 
   return (
     <aside className={styles.sidebar}>
-      <h2>Staff Portal</h2>
-      <ul>
-        <li className={active === 'manage' ? styles.active : ''}><Link href="/staff/add-application">Manage Permits</Link></li>
-        <li className={active === 'approved' ? styles.active : ''}><Link href="/staff/approved">Approved Permits</Link></li>
-        <li className={active === 'reports' ? styles.active : ''}><Link href="/staff/report">Reports</Link></li>
-        <li className={active === 'pending' ? styles.active : ''}><Link href="/staff/pending">Pending Application</Link></li>
-        <li className={active === 'docs' ? styles.active : ''}><Link href="/staff/document-verification">Document Verification</Link></li>
-        <li className={active === 'inspection' ? styles.active : ''}><Link href="/staff/field-inspection">Field Inspection</Link></li>
-        <li className={active === 'payments' ? styles.active : ''}><Link href="/staff/payments">Payment</Link></li>
-        <li style={{ marginTop: '30px' }}>
-          <button type="button" className={styles.logoutBtn} onClick={handleLogout}>Logout</button>
-        </li>
-      </ul>
+      <div className={styles.brand}>
+        <span className={styles.brandIcon}>
+          <FaUsers />
+        </span>
+        <h2>Staff Portal</h2>
+      </div>
+
+      <nav className={styles.nav} aria-label="Staff navigation">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = active ? active === item.key : pathname === item.href;
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`${styles.navItem} ${isActive ? styles.active : ''}`}
+            >
+              <span className={styles.itemIcon}>
+                <Icon />
+              </span>
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
+        <span className={styles.logoutIcon}>
+          <FaSignOutAlt />
+        </span>
+        <span>Logout</span>
+      </button>
     </aside>
   );
 }

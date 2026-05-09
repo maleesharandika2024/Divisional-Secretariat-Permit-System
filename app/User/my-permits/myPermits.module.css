@@ -1,257 +1,443 @@
 .container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 20px;
+  margin-left: 260px;
+  padding: 26px 34px 36px;
+  color: #091536;
+  background:
+    radial-gradient(circle at 88% 7%, rgba(91, 76, 230, 0.17) 0 2px, transparent 3px),
+    linear-gradient(120deg, #f8fbff 0%, #f2f6ff 54%, #f8f4ff 100%);
+  background-size: 18px 18px, 100% 100%;
 }
 
 .header {
-  text-align: center;
-  color: white;
-  margin-bottom: 40px;
-  padding: 20px 0;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-bottom: 24px;
+}
+
+.headerIcon {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #5b4ce6;
+  background: #ede9ff;
+  border: 4px solid #fff;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.09), inset 0 0 0 1px rgba(91, 76, 230, 0.1);
+  font-size: 32px;
 }
 
 .header h1 {
-  font-size: 32px;
-  font-weight: 700;
-  margin-bottom: 8px;
+  margin: 0 0 6px;
+  color: #071334;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 800;
 }
 
 .header p {
-  font-size: 16px;
-  opacity: 0.9;
+  margin: 0;
+  color: #53638b;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .main {
-  max-width: 1000px;
+  max-width: 1080px;
   margin: 0 auto;
 }
 
-/* Filter Section */
+.filterSection,
+.permitCard {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e4eaf3;
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+}
+
 .filterSection {
-  background: white;
-  border-radius: 12px;
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 10px;
   padding: 20px;
-  margin-bottom: 30px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .statusFilters {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 15px;
+  gap: 12px;
 }
 
 .statusBtn {
-  padding: 8px 15px;
-  border: 2px solid #e8eef5;
-  background: white;
-  border-radius: 6px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 20px;
+  color: #40527d;
+  background: #fff;
+  border: 1px solid #dce5f2;
+  border-radius: 7px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 800;
   cursor: pointer;
-  transition: all 0.3s ease;
-  color: #687899;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .statusBtn:hover {
-  border-color: #667eea;
-  color: #667eea;
+  border-color: #9fb3ee;
+  box-shadow: 0 10px 20px rgba(30, 91, 216, 0.08);
+  transform: translateY(-1px);
 }
 
 .statusBtn.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  color: #fff;
+  background: linear-gradient(135deg, #4b41e6 0%, #5b4ce6 100%);
   border-color: transparent;
 }
 
-.resultCount {
-  font-size: 13px;
-  color: #687899;
-  margin: 0;
+.filterDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.04);
 }
 
-/* Permits List */
+.greenDot {
+  background: #27b55b;
+}
+
+.orangeDot {
+  background: #ff9d1f;
+}
+
+.redDot {
+  background: #ff4761;
+}
+
+.resultCount {
+  margin: 0;
+  color: #4d6091;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .permitsList {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 10px;
 }
 
 .permitCard {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 28px;
 }
 
 .cardHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 2px solid #f0f0f0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 22px;
+}
+
+.permitIcon {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 30px;
+}
+
+.activeIcon {
+  color: #27a957;
+  background: #e4f8eb;
+}
+
+.warningIcon {
+  color: #3274e7;
+  background: #eaf2ff;
+}
+
+.expiredIcon {
+  color: #e84b65;
+  background: #fde8ee;
 }
 
 .permitInfo h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: #1a2332;
-  margin: 0 0 5px 0;
+  margin: 0 0 8px;
+  color: #0d244d;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 800;
 }
 
 .permitNumber {
-  font-size: 12px;
-  color: #687899;
   margin: 0;
+  color: #4d6091;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .status {
-  padding: 8px 15px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 700;
+  min-width: 88px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 800;
   text-transform: uppercase;
 }
 
-.status.statusActive {
-  background-color: #e8f5e9;
-  color: #28a745;
+.statusActive {
+  color: #20a052;
+  background: #e9faef;
+  border: 1px solid #bdecc9;
 }
 
-.status.statusExpiring {
-  background-color: #fff3e0;
-  color: #ff9800;
+.statusExpiring {
+  color: #e47b0b;
+  background: #fff4df;
+  border: 1px solid #ffd392;
 }
 
-.status.statusExpired {
-  background-color: #ffebee;
-  color: #dc3545;
+.statusExpired {
+  color: #f03248;
+  background: #fff0f2;
+  border: 1px solid #ffc7cf;
 }
 
-/* Permit Details */
 .permitDetails {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-  margin-bottom: 20px;
-  padding: 15px;
-  background-color: #f8f9fa;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-bottom: 18px;
+  padding: 18px 0;
+  background: #fbfdff;
+  border: 1px solid #e2e8f2;
   border-radius: 8px;
 }
 
 .detail {
+  min-height: 54px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 26px;
+  border-right: 1px solid #e2e8f2;
 }
 
-.detail .label {
+.detail:last-child {
+  border-right: none;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #4d6091;
   font-size: 12px;
-  color: #687899;
-  font-weight: 600;
+  font-weight: 800;
 }
 
-.detail .value {
+.label svg {
+  color: #5b4ce6;
+}
+
+.value {
+  color: #071334;
   font-size: 13px;
-  font-weight: 700;
-  color: #1a2332;
+  font-weight: 800;
 }
 
-/* Progress Bar */
+.expiredText {
+  color: #f03248;
+}
+
 .progressBar {
   width: 100%;
   height: 8px;
-  background-color: #e8eef5;
-  border-radius: 4px;
   overflow: hidden;
-  margin-bottom: 15px;
+  margin-bottom: 16px;
+  background: #dfe6f2;
+  border-radius: 999px;
 }
 
 .progress {
   height: 100%;
-  background: linear-gradient(90deg, #667eea, #764ba2);
-  border-radius: 4px;
+  background: linear-gradient(90deg, #4b41e6 0%, #7a35c9 100%);
+  border-radius: 999px;
   transition: width 0.3s ease;
 }
 
-/* Conditions */
 .conditions {
-  padding: 12px;
-  background-color: #fff9e6;
-  border-left: 4px solid #ff9800;
-  border-radius: 6px;
-  margin-bottom: 15px;
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  color: #e47b0b;
+  background: #fffaf0;
+  border: 1px solid #ffc66d;
+  border-left: 4px solid #ff8a00;
+  border-radius: 7px;
 }
 
 .conditions strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #071334;
   font-size: 13px;
-  color: #1a2332;
 }
 
 .conditions p {
+  margin: 0;
+  color: #40527d;
   font-size: 13px;
-  color: #687899;
-  margin: 5px 0 0 0;
+  font-weight: 600;
 }
 
-/* Actions */
 .actions {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 14px;
 }
 
 .downloadBtn,
 .viewBtn,
 .renewBtn {
-  padding: 10px 15px;
-  border: none;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 18px;
   border-radius: 6px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 800;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .downloadBtn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-.downloadBtn:hover {
-  transform: scale(1.02);
+  color: #fff;
+  background: linear-gradient(135deg, #4b41e6 0%, #5b4ce6 100%);
+  border: none;
+  box-shadow: 0 10px 20px rgba(76, 65, 230, 0.2);
 }
 
 .viewBtn {
-  background-color: #e3f2fd;
-  color: #1976d2;
-}
-
-.viewBtn:hover {
-  background-color: #1976d2;
-  color: white;
+  color: #0d5ee8;
+  background: #eaf3ff;
+  border: 1px solid #cbdcff;
 }
 
 .renewBtn {
-  background-color: #e8f5e9;
-  color: #28a745;
+  color: #18a443;
+  background: #e9faef;
+  border: 1px solid #bdecc9;
 }
 
+.downloadBtn:hover,
+.viewBtn:hover,
 .renewBtn:hover {
-  background-color: #28a745;
-  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
 }
 
-/* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
+  .main {
+    max-width: none;
+  }
+
   .permitDetails {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail:nth-child(2) {
+    border-right: none;
+  }
+
+  .detail:nth-child(-n + 2) {
+    border-bottom: 1px solid #e2e8f2;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    margin-left: 0;
+    padding: 22px 16px 28px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .headerIcon {
+    width: 72px;
+    height: 72px;
+    font-size: 29px;
+  }
+
+  .header h1 {
+    font-size: 30px;
+  }
+
+  .statusBtn {
+    flex: 1 1 140px;
+  }
+
+  .permitCard {
+    padding: 20px;
+  }
+
+  .cardHeader {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .status {
+    grid-column: 1 / -1;
+    width: fit-content;
+  }
+
+  .permitDetails {
+    grid-template-columns: 1fr;
+  }
+
+  .detail,
+  .detail:nth-child(2),
+  .detail:nth-child(-n + 2) {
+    border-right: none;
+    border-bottom: 1px solid #e2e8f2;
+    margin: 0;
+    padding: 14px 20px;
+  }
+
+  .detail:last-child {
+    border-bottom: none;
   }
 
   .actions {
     flex-direction: column;
+  }
+
+  .downloadBtn,
+  .viewBtn,
+  .renewBtn {
+    width: 100%;
   }
 }

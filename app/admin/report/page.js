@@ -1,237 +1,300 @@
-"use client"
-import { useEffect, useState } from "react";
+"use client";
+
+import { useMemo, useState } from "react";
 import styles from "./report.module.css";
 import AdminSidebar from "../../components/AdminSidebar";
+import {
+  FaBell,
+  FaCalendarAlt,
+  FaCheck,
+  FaChevronDown,
+  FaChevronRight,
+  FaClock,
+  FaDownload,
+  FaFileAlt,
+  FaFilter,
+  FaHome,
+  FaRegFileAlt,
+  FaTimes,
+  FaArrowUp,
+  FaArrowDown,
+} from "react-icons/fa";
+
+const permitRows = [
+  { type: "Construction Permit", total: 468, approved: 341, pending: 85, rejected: 42, rate: "72.9%", tone: "orange" },
+  { type: "Business Permit", total: 321, approved: 231, pending: 65, rejected: 25, rate: "72.0%", tone: "blue" },
+  { type: "Event Permit", total: 189, approved: 146, pending: 30, rejected: 13, rate: "77.2%", tone: "indigo" },
+  { type: "Signage Permit", total: 143, approved: 96, pending: 28, rejected: 19, rate: "67.1%", tone: "indigo" },
+  { type: "Other Permits", total: 127, approved: 82, pending: 37, rejected: 8, rate: "64.6%", tone: "gray" },
+];
+
+const recentReports = [
+  ["Monthly Permit Summary - May 2024", "Permit Report", "May 31, 2024"],
+  ["User Activity Report - May 2024", "User Report", "May 31, 2024"],
+  ["Staff Performance Report - May 2024", "Staff Report", "May 30, 2024"],
+  ["Permit Status Report - May 2024", "Permit Report", "May 30, 2024"],
+  ["Daily Activity Log - May 30, 2024", "Activity Log", "May 30, 2024"],
+];
+
+const bars = [
+  ["Construction Permit", 468, 100],
+  ["Business Permit", 321, 69],
+  ["Event Permit", 189, 40],
+  ["Signage Permit", 143, 31],
+  ["Other Permits", 127, 27],
+];
 
 export default function AdminReports() {
-  const [applications, setApplications] = useState([]);
-  const [users, setUsers] = useState([]);
-  const [permits, setPermits] = useState([]);
-  const [reportType, setReportType] = useState('revenue');
-  const [dateFrom, setDateFrom] = useState('2024-01-01');
-  const [dateTo, setDateTo] = useState('2024-04-15');
-  const [loading, setLoading] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [dateRange, setDateRange] = useState("May 1, 2024 - May 31, 2024");
+  const [permitType, setPermitType] = useState("All");
+  const [status, setStatus] = useState("All");
+  const [reportType, setReportType] = useState("All");
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  const filteredRows = useMemo(() => {
+    return permitRows.filter((row) => permitType === "All" || row.type === permitType);
+  }, [permitType]);
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const [appsRes, usersRes, permitsRes] = await Promise.all([
-        fetch('/api/applications'),
-        fetch('/api/users'),
-        fetch('/api/permits')
-      ]);
-      const appsData = await appsRes.json();
-      const usersData = await usersRes.json();
-      const permitsData = await permitsRes.json();
-      setApplications(appsData.applications && Array.isArray(appsData.applications) ? appsData.applications : []);
-      setUsers(usersData.users && Array.isArray(usersData.users) ? usersData.users : []);
-      setPermits(permitsData.permits && Array.isArray(permitsData.permits) ? permitsData.permits : []);
-    } catch (error) {
-      console.error('Failed to fetch data:', error);
-    } finally {
-      setLoading(false);
-    }
+  const visibleRows = useMemo(() => {
+    return filteredRows.map((row) => {
+      const total = status === "Approved" ? row.approved : status === "Pending" ? row.pending : status === "Rejected" ? row.rejected : row.total;
+      return { ...row, visibleTotal: total };
+    }).filter((row) => row.visibleTotal > 0);
+  }, [filteredRows, status]);
+
+  const totals = useMemo(() => {
+    const total = filteredRows.reduce((sum, row) => sum + row.total, 0);
+    const approved = filteredRows.reduce((sum, row) => sum + row.approved, 0);
+    const pending = filteredRows.reduce((sum, row) => sum + row.pending, 0);
+    const rejected = filteredRows.reduce((sum, row) => sum + row.rejected, 0);
+    const completion = total ? ((approved / total) * 100).toFixed(1) : "0.0";
+    return { total, approved, pending, rejected, completion };
+  }, [filteredRows]);
+
+  const filteredReports = useMemo(() => {
+    return recentReports.filter(([, type]) => reportType === "All" || type === reportType);
+  }, [reportType]);
+
+  const maxVisibleTotal = Math.max(...visibleRows.map((row) => row.visibleTotal), 1);
+  const approvedPct = totals.total ? (totals.approved / totals.total) * 100 : 0;
+  const pendingPct = totals.total ? (totals.pending / totals.total) * 100 : 0;
+  const rejectedPct = Math.max(0, 100 - approvedPct - pendingPct);
+  const donutStyle = {
+    background: `conic-gradient(#54c77f 0 ${approvedPct}%, #ffac22 ${approvedPct}% ${approvedPct + pendingPct}%, #ff4b4b ${approvedPct + pendingPct}% 100%)`,
   };
-
-  // Calculate statistics
-  const stats = {
-    totalApplications: applications.length,
-    pending: applications.filter(a => a.status === 'PENDING').length,
-    approved: applications.filter(a => a.status === 'APPROVED').length,
-    rejected: applications.filter(a => a.status === 'REJECTED').length,
-    totalUsers: users.length,
-    activeUsers: users.filter(u => u.status === 'ACTIVE').length,
-    totalPermits: permits.length,
-    revenue: 254800,
-    avgProcessingTime: 3.2,
-  };
-
-  const permitStats = [
-    { name: 'Tree Felling', applications: 45, approved: 38, revenue: 85000 },
-    { name: 'Land Development', applications: 52, approved: 46, revenue: 95000 },
-    { name: 'Water Usage', applications: 38, approved: 34, revenue: 52000 },
-    { name: 'Mining', applications: 28, approved: 22, revenue: 22800 },
+  const kpis = [
+    { label: "Total Permits", value: totals.total.toLocaleString(), icon: FaFileAlt, tone: "blue", delta: "12.5%", direction: "up" },
+    { label: "Approved Permits", value: totals.approved.toLocaleString(), icon: FaCheck, tone: "green", delta: "15.3%", direction: "up" },
+    { label: "Pending Permits", value: totals.pending.toLocaleString(), icon: FaClock, tone: "orange", delta: "4.8%", direction: "down" },
+    { label: "Rejected Permits", value: totals.rejected.toLocaleString(), icon: FaTimes, tone: "red", delta: "8.2%", direction: "down" },
+    { label: "Completion Rate", value: `${totals.completion}%`, icon: FaRegFileAlt, tone: "purple", delta: "6.4%", direction: "up" },
   ];
+
+  const resetFilters = () => {
+    setDateRange("May 1, 2024 - May 31, 2024");
+    setPermitType("All");
+    setStatus("All");
+    setReportType("All");
+  };
 
   return (
     <div className={styles.wrapper}>
-      <AdminSidebar active="Reports" />
+      <AdminSidebar active="reports" />
       <main className={styles.mainContent}>
-        {/* Header */}
-        <div className={styles.pageHeader}>
-          <div>
-            <h1>Reports & Analytics</h1>
-            <p>Comprehensive system statistics and analytics</p>
+        <header className={styles.topbar}>
+          <div className={styles.titleGroup}>
+            
+            <h1>Reports &amp; Analytics</h1>
           </div>
-        </div>
-
-        {/* Report Controls */}
-        <div className={styles.controls}>
-          <div className={styles.controlGroup}>
-            <label>Report Type</label>
-            <select value={reportType} onChange={(e) => setReportType(e.target.value)} className={styles.select}>
-              <option value="revenue">Revenue Analysis</option>
-              <option value="applications">Applications Report</option>
-              <option value="users">User Statistics</option>
-              <option value="permits">Permit Categories</option>
-              <option value="performance">Performance Metrics</option>
+          <div className={styles.toolbar}>
+            <select className={styles.dateButton} value={dateRange} onChange={(event) => setDateRange(event.target.value)} aria-label="Date range">
+              <option>May 1, 2024 - May 31, 2024</option>
+              <option>May 1, 2024 - May 15, 2024</option>
+              <option>May 16, 2024 - May 31, 2024</option>
+              <option>April 1, 2024 - April 30, 2024</option>
             </select>
+            <button className={`${styles.toolButton} ${filtersOpen ? styles.activeToolButton : ""}`} onClick={() => setFiltersOpen((open) => !open)}><FaFilter /> Filters</button>
+            <button className={styles.toolButton}><FaDownload /> Export</button>
+           
           </div>
-          <div className={styles.controlGroup}>
-            <label>From Date</label>
-            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={styles.input} />
-          </div>
-          <div className={styles.controlGroup}>
-            <label>To Date</label>
-            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={styles.input} />
-          </div>
-          <button className={styles.generateBtn}>Generate Report</button>
-          <button className={styles.exportBtn}>📥 Export PDF</button>
-        </div>
+        </header>
 
-        {/* Summary Cards */}
-        <div className={styles.summaryGrid}>
-          <div className={styles.summaryCard}>
-            <h4>Total Applications</h4>
-            <p className={styles.value}>{stats.totalApplications}</p>
-            <span className={styles.subtitle}>All time</span>
-          </div>
-          <div className={styles.summaryCard}>
-            <h4>Total Revenue</h4>
-            <p className={styles.value}>LKR {(stats.revenue / 1000).toFixed(0)}K</p>
-            <span className={styles.subtitle}>This month</span>
-          </div>
-          <div className={styles.summaryCard}>
-            <h4>Active Users</h4>
-            <p className={styles.value}>{stats.activeUsers}</p>
-            <span className={styles.subtitle}>From {stats.totalUsers}</span>
-          </div>
-          <div className={styles.summaryCard}>
-            <h4>Avg Processing Time</h4>
-            <p className={styles.value}>{stats.avgProcessingTime}</p>
-            <span className={styles.subtitle}>Days</span>
-          </div>
-        </div>
+        {filtersOpen && (
+          <section className={styles.filterPanel}>
+            <label>
+              Permit Type
+              <select value={permitType} onChange={(event) => setPermitType(event.target.value)}>
+                <option>All</option>
+                {permitRows.map((row) => <option key={row.type}>{row.type}</option>)}
+              </select>
+            </label>
+            <label>
+              Status
+              <select value={status} onChange={(event) => setStatus(event.target.value)}>
+                <option>All</option>
+                <option>Approved</option>
+                <option>Pending</option>
+                <option>Rejected</option>
+              </select>
+            </label>
+            <label>
+              Recent Report Type
+              <select value={reportType} onChange={(event) => setReportType(event.target.value)}>
+                <option>All</option>
+                <option>Permit Report</option>
+                <option>User Report</option>
+                <option>Staff Report</option>
+                <option>Activity Log</option>
+              </select>
+            </label>
+            <div className={styles.filterActions}>
+              <button type="button" onClick={resetFilters}>Reset</button>
+              <button type="button" onClick={() => setFiltersOpen(false)}>Apply</button>
+            </div>
+          </section>
+        )}
 
-        {/* Application Status Report */}
-        <div className={styles.card}>
-          <h3>Application Status Summary</h3>
-          <div className={styles.statusGrid}>
-            <div className={styles.statusCard}>
-              <div className={styles.statusHeader}>Total Applications</div>
-              <div className={styles.statusValue}>{stats.totalApplications}</div>
-              <div className={styles.progressBar}>
-                <div className={styles.progressFull}></div>
-              </div>
-            </div>
-            <div className={styles.statusCard}>
-              <div className={styles.statusHeader}>Pending</div>
-              <div className={styles.statusValue} style={{ color: '#ffc107' }}>{stats.pending}</div>
-              <div className={styles.progressBar}>
-                <div className={styles.progressPartial} style={{ width: `${(stats.pending / stats.totalApplications) * 100}%`, backgroundColor: '#ffc107' }}></div>
-              </div>
-            </div>
-            <div className={styles.statusCard}>
-              <div className={styles.statusHeader}>Approved</div>
-              <div className={styles.statusValue} style={{ color: '#28a745' }}>{stats.approved}</div>
-              <div className={styles.progressBar}>
-                <div className={styles.progressPartial} style={{ width: `${(stats.approved / stats.totalApplications) * 100}%`, backgroundColor: '#28a745' }}></div>
-              </div>
-            </div>
-            <div className={styles.statusCard}>
-              <div className={styles.statusHeader}>Rejected</div>
-              <div className={styles.statusValue} style={{ color: '#dc3545' }}>{stats.rejected}</div>
-              <div className={styles.progressBar}>
-                <div className={styles.progressPartial} style={{ width: `${(stats.rejected / stats.totalApplications) * 100}%`, backgroundColor: '#dc3545' }}></div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <section className={styles.kpiGrid}>
+          {kpis.map((item) => {
+            const Icon = item.icon;
+            const DeltaIcon = item.direction === "up" ? FaArrowUp : FaArrowDown;
+            return (
+              <article className={styles.kpiCard} key={item.label}>
+                <div className={`${styles.kpiIcon} ${styles[item.tone]}`}><Icon /></div>
+                <div>
+                  <p>{item.label}</p>
+                  <strong>{item.value}</strong>
+                  <span className={item.direction === "up" ? styles.positive : styles.negative}>
+                    <DeltaIcon /> {item.delta} <small>from last month</small>
+                  </span>
+                </div>
+              </article>
+            );
+          })}
+        </section>
 
-        {/* Permit Statistics */}
-        <div className={styles.card}>
-          <h3>Permit Category Statistics</h3>
-          <div className={styles.tableWrapper}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Permit Type</th>
-                  <th>Applications</th>
-                  <th>Approved</th>
-                  <th>Approval Rate</th>
-                  <th>Revenue (LKR)</th>
-                </tr>
-              </thead>
+        <section className={styles.analyticsGrid}>
+          <article className={`${styles.panel} ${styles.trendPanel}`}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Permit Trend</h2>
+                <p>Total permits over time</p>
+              </div>
+              <button className={styles.smallSelect}>Weekly <FaChevronDown /></button>
+            </div>
+            <div className={styles.lineChart}>
+              <svg viewBox="0 0 620 250" preserveAspectRatio="none" aria-label="Permit trend line chart">
+                <defs>
+                  <linearGradient id="trendFill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stopColor="#2563eb" stopOpacity="0.2" />
+                    <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {[40, 90, 140, 190].map((y) => <line key={y} x1="38" x2="606" y1={y} y2={y} className={styles.gridLine} />)}
+                <polyline points="54,170 172,145 290,102 408,82 544,120 544,210 54,210" fill="url(#trendFill)" />
+                <polyline points="54,170 172,145 290,102 408,82 544,120" fill="none" className={styles.trendLine} />
+                {[
+                  [54, 170, "180"],
+                  [172, 145, "220"],
+                  [290, 102, "280"],
+                  [408, 82, "310"],
+                  [544, 120, "258"],
+                ].map(([x, y, label]) => (
+                  <g key={label}>
+                    <circle cx={x} cy={y} r="5" className={styles.point} />
+                    <text x={x} y={y - 18} textAnchor="middle" className={styles.chartLabel}>{label}</text>
+                  </g>
+                ))}
+              </svg>
+              <div className={styles.xLabels}><span>May 1-7</span><span>May 8-14</span><span>May 15-21</span><span>May 22-28</span><span>May 29-31</span></div>
+            </div>
+          </article>
+
+          <article className={`${styles.panel} ${styles.donutPanel}`}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Permit Status Distribution</h2>
+                <p>Distribution by status</p>
+              </div>
+            </div>
+            <div className={styles.donutWrap}>
+              <div className={styles.donut} style={donutStyle}><span>{totals.total.toLocaleString()}</span><small>Total</small></div>
+              <div className={styles.legend}>
+                <p><i className={styles.dotGreen}></i>Approved <strong>{totals.approved.toLocaleString()} ({approvedPct.toFixed(1)}%)</strong></p>
+                <p><i className={styles.dotOrange}></i>Pending <strong>{totals.pending.toLocaleString()} ({pendingPct.toFixed(1)}%)</strong></p>
+                <p><i className={styles.dotRed}></i>Rejected <strong>{totals.rejected.toLocaleString()} ({rejectedPct.toFixed(1)}%)</strong></p>
+              </div>
+            </div>
+          </article>
+
+          <article className={`${styles.panel} ${styles.barPanel}`}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Permits by Type</h2>
+                <p>Top permit types by count</p>
+              </div>
+            </div>
+            <div className={styles.barChart}>
+              {visibleRows.map((row) => (
+                <div className={styles.barRow} key={row.type}>
+                  <span>{row.type}</span>
+                  <div><b style={{ width: `${Math.round((row.visibleTotal / maxVisibleTotal) * 100)}%` }}></b></div>
+                  <em>{row.visibleTotal}</em>
+                </div>
+              ))}
+            </div>
+          </article>
+        </section>
+
+        <section className={styles.tableGrid}>
+          <article className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <h2>Permit Reports</h2>
+              <button className={styles.viewAll}>View All</button>
+            </div>
+            <table className={styles.reportTable}>
+              <thead><tr><th>Permit Type</th><th>Total</th><th>Approved</th><th>Pending</th><th>Rejected</th><th>Approval Rate</th></tr></thead>
               <tbody>
-                {permitStats.map((permit, idx) => (
-                  <tr key={idx}>
-                    <td><strong>{permit.name}</strong></td>
-                    <td>{permit.applications}</td>
-                    <td>{permit.approved}</td>
-                    <td>
-                      <div className={styles.rateBar}>
-                        <div className={styles.rateFill} style={{ width: `${(permit.approved / permit.applications) * 100}%` }}></div>
-                        <span>{Math.round((permit.approved / permit.applications) * 100)}%</span>
-                      </div>
-                    </td>
-                    <td>LKR {permit.revenue.toLocaleString()}</td>
+                {visibleRows.map((row) => (
+                  <tr key={row.type}>
+                    <td><span className={`${styles.fileBadge} ${styles[row.tone]}`}><FaRegFileAlt /></span>{row.type}</td>
+                    <td>{row.visibleTotal}</td>
+                    <td className={styles.approvedText}>{row.approved}</td>
+                    <td className={styles.pendingText}>{row.pending}</td>
+                    <td className={styles.rejectedText}>{row.rejected}</td>
+                    <td><span className={styles.rate}>{row.rate}<i style={{ width: row.rate }}></i></span></td>
                   </tr>
+                ))}
+                <tr className={styles.totalRow}><td>Total</td><td>{totals.total.toLocaleString()}</td><td>{totals.approved.toLocaleString()}</td><td>{totals.pending.toLocaleString()}</td><td>{totals.rejected.toLocaleString()}</td><td>{totals.completion}%</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <h2>Recent Reports</h2>
+              <button className={styles.viewAll}>View All <FaChevronRight /></button>
+            </div>
+            <table className={styles.recentTable}>
+              <thead><tr><th>Report Name</th><th>Type</th><th>Generated On</th><th>Action</th></tr></thead>
+              <tbody>
+                {filteredReports.map(([name, type, date]) => (
+                  <tr key={name}><td>{name}</td><td>{type}</td><td>{date}</td><td><button aria-label={`Download ${name}`}><FaDownload /></button></td></tr>
                 ))}
               </tbody>
             </table>
-          </div>
-        </div>
+          </article>
+        </section>
 
-        {/* Key Metrics */}
-        <div className={styles.metricsGrid}>
-          <div className={styles.card}>
-            <h3>System Performance</h3>
-            <div className={styles.metricsList}>
-              <div className={styles.metricItem}>
-                <span>Average Processing Time</span>
-                <strong>{stats.avgProcessingTime} days</strong>
-              </div>
-              <div className={styles.metricItem}>
-                <span>Application Success Rate</span>
-                <strong>{Math.round((stats.approved / stats.totalApplications) * 100)}%</strong>
-              </div>
-              <div className={styles.metricItem}>
-                <span>Total Revenue</span>
-                <strong>LKR {stats.revenue.toLocaleString()}</strong>
-              </div>
-              <div className={styles.metricItem}>
-                <span>Avg Revenue per Application</span>
-                <strong>LKR {Math.round(stats.revenue / stats.totalApplications).toLocaleString()}</strong>
-              </div>
-            </div>
+        <section className={styles.insightsPanel}>
+          <h2>Insights &amp; Analytics</h2>
+          <div className={styles.insightsGrid}>
+            <article className={styles.insightGreen}><FaArrowUp /><div><strong>Highest Growth</strong><span>Construction Permits</span><small>18.6% vs last month</small></div></article>
+            <article className={styles.insightBlue}><FaClock /><div><strong>Most Pending</strong><span>Business Permits</span><small>65 pending</small></div></article>
+            <article className={styles.insightGold}><FaHome /><div><strong>Best Performance</strong><span>Event Permits</span><small>77.2% approval rate</small></div></article>
+            <article className={styles.insightRed}><FaArrowDown /><div><strong>Needs Attention</strong><span>Signage Permits</span><small>67.1% approval rate</small></div></article>
           </div>
-
-          <div className={styles.card}>
-            <h3>User Demographics</h3>
-            <div className={styles.metricsList}>
-              <div className={styles.metricItem}>
-                <span>Total Registered Users</span>
-                <strong>{stats.totalUsers}</strong>
-              </div>
-              <div className={styles.metricItem}>
-                <span>Active Users</span>
-                <strong>{stats.activeUsers}</strong>
-              </div>
-              <div className={styles.metricItem}>
-                <span>User Retention Rate</span>
-                <strong>{Math.round((stats.activeUsers / stats.totalUsers) * 100)}%</strong>
-              </div>
-              <div className={styles.metricItem}>
-                <span>Avg Applications per User</span>
-                <strong>{Math.round(stats.totalApplications / stats.totalUsers)}</strong>
-              </div>
-            </div>
-          </div>
-        </div>
+        </section>
       </main>
     </div>
   );

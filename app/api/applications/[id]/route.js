@@ -1,4 +1,24 @@
-import { getApplicationById, updateApplication } from '@/lib/db';
+import { getApplicationById, updateApplication, findUserById } from '@/lib/db';
+
+const enrichApplication = async (application) => {
+  if (!application) return null;
+
+  const userId = application.userId || application.user_id;
+  if (!userId) return application;
+
+  try {
+    const user = await findUserById(userId);
+    if (!user) return application;
+
+    return {
+      ...application,
+      applicantName: user.fullName || user.full_name || user.name || user.email || null,
+      applicantNic: user.nic || user.nicNumber || user.nic_number || null,
+    };
+  } catch {
+    return application;
+  }
+};
 
 export async function GET(request, { params }) {
   try {
@@ -11,7 +31,7 @@ export async function GET(request, { params }) {
       );
     }
 
-    const application = getApplicationById(id);
+    const application = await getApplicationById(id);
     if (!application) {
       return Response.json(
         { error: 'Application not found' },
@@ -19,7 +39,7 @@ export async function GET(request, { params }) {
       );
     }
 
-    return Response.json({ application }, { status: 200 });
+    return Response.json({ data: await enrichApplication(application) }, { status: 200 });
   } catch (error) {
     return Response.json(
       { error: 'Failed to fetch application', details: error.message },
@@ -40,7 +60,7 @@ export async function PATCH(request, { params }) {
       );
     }
 
-    const application = updateApplication(id, body);
+    const application = await updateApplication(id, body);
     if (!application) {
       return Response.json(
         { error: 'Application not found' },
@@ -49,7 +69,7 @@ export async function PATCH(request, { params }) {
     }
 
     return Response.json(
-      { message: 'Application updated successfully', application },
+      { message: 'Application updated successfully', data: application },
       { status: 200 }
     );
   } catch (error) {

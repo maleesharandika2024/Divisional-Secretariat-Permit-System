@@ -1,17 +1,36 @@
-import { getApplicationsByUserId, createApplication, getApplications, updateApplication } from '@/lib/db';
+import { getApplicationsByUserId, createApplication, getApplications, updateApplication, findUserById } from '@/lib/db';
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
+    const status = searchParams.get('status');
 
     if (userId) {
       const applications = await getApplicationsByUserId(userId);
       return Response.json({ data: applications }, { status: 200 });
     } else {
-      // Admin: get all applications
+      // Admin / staff: get all applications and include applicant details
       const applications = await getApplications();
-      return Response.json({ data: applications }, { status: 200 });
+      const filteredApplications = status
+        ? applications.filter((app) => String(app.status || '').toUpperCase() === status.toUpperCase())
+        : applications;
+      // enrich with applicant name and nic when available
+      const enriched = await Promise.all(filteredApplications.map(async (app) => {
+        try {
+          const uid = app.userId || app.user_id;
+          if (!uid) return app;
+          const user = await findUserById(uid);
+          return {
+            ...app,
+            applicantName: user ? (user.fullName || user.name || user.email) : null,
+            applicantNic: user ? (user.nic || null) : null,
+          };
+        } catch {
+          return app;
+        }
+      }));
+      return Response.json({ data: enriched }, { status: 200 });
     }
   } catch (error) {
     return Response.json(
@@ -24,7 +43,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { userId, permitType, location, description, documents } = body;
+    const { userId, permitType, permitId, location, description, documents } = body;
 
     if (!userId || !permitType || !location) {
       return Response.json(
@@ -36,13 +55,14 @@ export async function POST(request) {
     const application = await createApplication({
       userId,
       permitType,
+      permitId,
       location,
       description: description || '',
       documents: documents || [],
     });
 
     return Response.json(
-      { message: 'Application created successfully', application },
+      { message: 'Application created successfully', data: application },
       { status: 201 }
     );
   } catch (error) {
@@ -74,7 +94,7 @@ export async function PUT(request) {
     }
 
     return Response.json(
-      { message: 'Application status updated successfully', application },
+      { message: 'Application status updated successfully', data: application },
       { status: 200 }
     );
   } catch (error) {

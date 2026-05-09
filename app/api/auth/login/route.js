@@ -1,6 +1,16 @@
 import { findUserByEmail } from '@/lib/db';
 import { verifyPassword } from '@/lib/auth';
 
+const isRegisteredUser = (user) => {
+  const role = String(user?.role || '').trim().toLowerCase();
+  const hasRegistrationName = Boolean(user?.fullName || user?.full_name || user?.name);
+  const hasRegistrationNic = Boolean(user?.nic || user?.nicNumber || user?.nic_number);
+
+  return Boolean(user?.email && user?.password && hasRegistrationName && hasRegistrationNic) &&
+    role !== 'admin' &&
+    role !== 'staff';
+};
+
 export async function POST(request) {
   try {
     const body = await request.json();
@@ -13,8 +23,16 @@ export async function POST(request) {
       );
     }
 
-    const user = findUserByEmail(email);
+    const user = await findUserByEmail(email);
+
     if (!user) {
+      return Response.json(
+        { error: 'Invalid email or password' },
+        { status: 401 }
+      );
+    }
+
+    if (!isRegisteredUser(user)) {
       return Response.json(
         { error: 'Invalid email or password' },
         { status: 401 }
@@ -28,7 +46,7 @@ export async function POST(request) {
       );
     }
 
-    if (user.status !== 'ACTIVE') {
+    if (user.status && String(user.status).toUpperCase() !== 'ACTIVE') {
       return Response.json(
         { error: 'Account is inactive' },
         { status: 403 }
@@ -36,7 +54,8 @@ export async function POST(request) {
     }
 
     // Remove password from response
-    const { password: _, ...userWithoutPassword } = user;
+    const userWithoutPassword = { ...user };
+    delete userWithoutPassword.password;
 
     // In a real app, you'd create a session/token here
     return Response.json(

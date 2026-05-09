@@ -15,18 +15,19 @@ export async function POST(request) {
     }
 
     const users = await getUsers();
-    const user = users.find(u => u.resetToken === token);
+    const user = users.find(u => (u.resetToken || u.reset_token) === token);
     if (!user) {
       return Response.json({ error: 'Invalid or expired token' }, { status: 400 });
     }
 
-    if (!user.resetTokenExpiry || Date.now() > user.resetTokenExpiry) {
+    const tokenExpiry = user.resetTokenExpiry || user.reset_token_expiry;
+    if (!tokenExpiry || Date.now() > Number(tokenExpiry)) {
       return Response.json({ error: 'Token expired' }, { status: 400 });
     }
 
     // Update password and clear reset token
     const hashed = hashPassword(password);
-    await updateUser(user.id, { password: hashed, resetToken: null, resetTokenExpiry: null });
+    await updateUser(user.id, { password: hashed, reset_token: null, reset_token_expiry: null });
 
     return Response.json({ success: true, message: 'Password has been reset' }, { status: 200 });
   } catch (err) {

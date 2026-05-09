@@ -1,0 +1,20 @@
+[
+  {
+    "id": "1",
+    "email": "admin@example.com",
+    "name": "Administrator",
+    "password": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
+    "role": "admin",
+    "status": "active",
+    "createdAt": "2026-04-30T00:00:00.000Z"
+  },
+  {
+    "id": "2",
+    "email": "staff@example.com",
+    "name": "Officer Admin",
+    "password": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
+    "role": "staff",
+    "status": "active",
+    "createdAt": "2026-04-30T00:00:00.000Z"
+  }
+]

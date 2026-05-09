@@ -45,11 +45,29 @@ export default function Report(){
   };
 
   const handleGenerateReport = () => {
-    console.log('Generating report:', { reportType, fromDate, toDate });
+    (async () => {
+      try {
+        // For now generate client-side based on sample data; in future call server report API
+        alert('Report generated (client-side sample)');
+      } catch (e) {
+        console.error(e);
+      }
+    })();
   };
 
   const handleExport = () => {
-    console.log('Exporting data...');
+    try {
+      const rows = reportType === 'revenue' ? reportData.revenue : reportData.applications;
+      if (!rows || rows.length === 0) { alert('No data'); return; }
+      const csv = [Object.keys(rows[0]).join(','), ...rows.map(r => Object.values(r).map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `report_${reportType}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { console.error(e); alert('Export failed'); }
   };
 
   return (

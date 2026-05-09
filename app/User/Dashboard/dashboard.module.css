@@ -1,0 +1,381 @@
+.container {
+  min-height: 100vh;
+  margin-left: 260px;
+  padding: 28px 34px 34px;
+  color: #102750;
+  background:
+    linear-gradient(135deg, rgba(23, 104, 216, 0.94) 0 260px, transparent 261px),
+    #f7f9fd;
+}
+
+.hero {
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: #fff;
+}
+
+.eyebrow {
+  display: inline-flex;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+  opacity: 0.9;
+}
+
+.hero h1 {
+  max-width: 720px;
+  margin: 0 0 8px;
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.hero p {
+  max-width: 620px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.primaryAction {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 0 20px;
+  color: #164fc8;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.statCard,
+.panel,
+.sidePanel {
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #e2e8f2;
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+}
+
+.statCard {
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+}
+
+.statIcon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: #1e5bd8;
+  background: #edf2ff;
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.statCard p {
+  margin: 0 0 2px;
+  color: #687899;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.statCard strong {
+  display: block;
+  color: #102750;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.75fr);
+  gap: 20px;
+}
+
+.panel,
+.sidePanel {
+  padding: 24px;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e2e8f2;
+}
+
+.panelHeader h2,
+.profileSummary h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.panelHeader p,
+.profileSummary p {
+  margin: 4px 0 0;
+  color: #687899;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.panelHeader button,
+.profileSummary button,
+.emptyState button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  color: #174fc7;
+  background: #f8fbff;
+  border: 1px solid #bfcef0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.applicationList {
+  display: flex;
+  flex-direction: column;
+}
+
+.applicationItem {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #e9eef6;
+}
+
+.applicationItem:last-child {
+  border-bottom: none;
+}
+
+.applicationItem h3 {
+  margin: 0 0 5px;
+  color: #102750;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.applicationItem p {
+  margin: 0;
+  color: #687899;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.statusApproved {
+  color: #18a443;
+  background: #e9faef;
+}
+
+.statusPending {
+  color: #d68400;
+  background: #fff6df;
+}
+
+.statusInReview {
+  color: #1768d8;
+  background: #e9f1ff;
+}
+
+.statusRejected {
+  color: #d23131;
+  background: #fff1f1;
+}
+
+.emptyState {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  color: #687899;
+  text-align: center;
+}
+
+.emptyState svg {
+  color: #a9b8d4;
+  font-size: 36px;
+}
+
+.emptyState p {
+  margin: 0;
+  font-weight: 800;
+}
+
+.sidePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.profileSummary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e2e8f2;
+}
+
+.profileSummary > span {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: #1e5bd8;
+  background: #edf2ff;
+  border-radius: 50%;
+}
+
+.profileSummary button {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.quickActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quickActions button {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 14px;
+  color: #102750;
+  background: #f8fbff;
+  border: 1px solid #e2e8f2;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.quickActions button svg:last-child {
+  margin-left: auto;
+  color: #8ba0c7;
+}
+
+.reviewBox {
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  color: #d23131;
+  background: #fff5f5;
+  border: 1px solid #ffcaca;
+  border-radius: 10px;
+}
+
+.reviewBox p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.reviewBox strong {
+  display: block;
+  color: #102750;
+  font-size: 24px;
+  line-height: 1;
+}
+
+@media (max-width: 1100px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    margin-left: 0;
+    padding: 20px 16px 28px;
+    background:
+      linear-gradient(135deg, rgba(23, 104, 216, 0.94) 0 360px, transparent 361px),
+      #f7f9fd;
+  }
+
+  .hero {
+    min-height: 250px;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+
+  .primaryAction {
+    width: 100%;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel,
+  .sidePanel,
+  .statCard {
+    padding: 18px;
+  }
+
+  .panelHeader,
+  .applicationItem {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

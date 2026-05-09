@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './pending.module.css';
 
@@ -9,14 +9,35 @@ export default function PendingPermits(){
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const applications = [
-    { id: 'APP-3201', date: 'Apr 10, 2026', applicant: 'R. Perera', nic: '12345678901V', category: 'Tree Felling', priority: 'High', payment: 'Pending', days: 2 },
-    { id: 'APP-3195', date: 'Apr 8, 2026', applicant: 'A. Fernando', nic: '98765432109V', category: 'Land Development', priority: 'Medium', payment: 'Verified', days: 4 },
-    { id: 'APP-3187', date: 'Apr 5, 2026', applicant: 'K. Silva', nic: '55544433221V', category: 'Water Usage', priority: 'High', payment: 'Verified', days: 7 },
-    { id: 'APP-3179', date: 'Apr 3, 2026', applicant: 'M. Gunasekera', nic: '11122233344V', category: 'Mining', priority: 'Low', payment: 'Pending', days: 9 },
-    { id: 'APP-3168', date: 'Mar 31, 2026', applicant: 'S. Nimal', nic: '77788899911V', category: 'Industrial', priority: 'Medium', payment: 'Verified', days: 12 },
-    { id: 'APP-3155', date: 'Mar 28, 2026', applicant: 'H. Jayawardena', nic: '44455566677V', category: 'Tree Felling', priority: 'Low', payment: 'Verified', days: 15 },
-  ];
+  const [applications, setApplications] = useState([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchApps = async () => {
+      try {
+        const res = await fetch('/api/applications');
+        if (!res.ok) throw new Error('Failed to fetch applications');
+        const json = await res.json();
+        const rows = json.data || [];
+        if (!mounted) return;
+        const pendingRows = rows.filter((r) => String(r.status || 'PENDING').toUpperCase() === 'PENDING');
+        const mapped = pendingRows.map(r => ({
+          id: r.id || r.id,
+          date: r.createdAt || r.created_at || (r.createdAt ? new Date(r.createdAt).toLocaleDateString() : ''),
+          applicant: r.applicantName || r.user_full_name || r.fullName || r.name || 'Unknown',
+          nic: r.applicantNic || r.nic || r.user_nic || '',
+          category: r.permit_type || r.permitType || '—',
+          payment: (r.status || '').toUpperCase() === 'APPROVED' ? 'Verified' : 'Pending',
+          status: r.status || 'PENDING'
+        }));
+        setApplications(mapped);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    fetchApps();
+    return () => { mounted = false; };
+  }, []);
 
   const filteredApps = applications.filter(app => {
     const matchesTab = activeTab === 'all' || 
@@ -30,17 +51,20 @@ export default function PendingPermits(){
   const awaitingCount = applications.filter(a => a.payment === 'Pending').length;
   const verifiedCount = applications.filter(a => a.payment === 'Verified').length;
 
-  const getPriorityColor = (priority) => {
-    switch(priority) {
-      case 'High': return '#dc3545';
-      case 'Medium': return '#ffc107';
-      case 'Low': return '#28a745';
-      default: return '#6c757d';
-    }
-  };
+  
 
-  const handleAssign = (id) => {
-    router.push(`/staff/document-verification?appId=${id}`);
+  const handleAssign = async (id) => {
+    try {
+      await fetch(`/api/applications/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'IN_REVIEW' }),
+      });
+    } catch (error) {
+      console.error('Failed to mark application in review', error);
+    } finally {
+      router.push(`/staff/document-verification?appId=${id}`);
+    }
   };
 
   return (
@@ -50,7 +74,25 @@ export default function PendingPermits(){
           <h1>Pending Applications</h1>
           <p>Queue: {applications.length} Applications</p>
         </div>
-        <button className={styles.exportBtn}>📥 Export Report</button>
+        <button className={styles.exportBtn} onClick={async () => {
+          try {
+            const res = await fetch('/api/applications');
+            if (!res.ok) throw new Error('Export failed');
+            const json = await res.json();
+            const rows = json.data || json || [];
+            const csv = [Object.keys(rows[0] || {}).join(','), ...rows.map(r => Object.values(r).map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'applications_export.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+          } catch (e) {
+            console.error(e);
+            alert('Export failed');
+          }
+        }}>📥 Export Report</button>
       </div>
 
       <div className={styles.statusGrid}>
@@ -104,15 +146,15 @@ export default function PendingPermits(){
               <th>Date Received</th>
               <th>Applicant</th>
               <th>Category</th>
-              <th>Priority</th>
+          
               <th>Payment Status</th>
-              <th>Days Pending</th>
+          
               <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {filteredApps.map((app, idx) => (
-              <tr key={idx} className={app.priority === 'High' ? styles.highPriority : ''}>
+              <tr key={idx}>
                 <td className={styles.appId}><strong>{app.id}</strong></td>
                 <td>{app.date}</td>
                 <td>
@@ -122,17 +164,13 @@ export default function PendingPermits(){
                   </div>
                 </td>
                 <td>{app.category}</td>
-                <td>
-                  <span className={styles.priorityBadge} style={{backgroundColor: getPriorityColor(app.priority), color: 'white'}}>
-                    {app.priority}
-                  </span>
-                </td>
+                
                 <td>
                   <span className={app.payment === 'Verified' ? styles.paymentVerified : styles.paymentPending}>
                     {app.payment}
                   </span>
                 </td>
-                <td><strong>{app.days}</strong></td>
+                
                 <td>
                   <button 
                     className={styles.actionBtn}

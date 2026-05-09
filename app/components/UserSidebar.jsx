@@ -1,64 +1,86 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
-import styles from './UserSidebar.module.css';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import {
+  FaBell,
+  FaChevronDown,
+  FaClipboardList,
+  FaCreditCard,
+  FaChartPie,
+  FaFileAlt,
+  FaSignOutAlt,
+  FaUser,
+} from 'react-icons/fa';
+import styles from './UserSidebar.module.css';
 
 export default function UserSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [showMenu, setShowMenu] = useState(false);
 
-  const isActive = (path) => pathname === path;
+  const menuItems = [
+    { name: 'Dashboard', path: '/User/Dashboard', icon: FaChartPie },
+    { name: 'My Applications', path: '/User/my-applications', icon: FaClipboardList, badge: 'Live' },
+    { name: 'My Permits', path: '/User/my-permits', icon: FaFileAlt },
+    { name: 'My Payments', path: '/User/payments', icon: FaCreditCard },
+    { name: 'Notifications', path: '/User/notifications', icon: FaBell },
+    { name: 'My Profile', path: '/User/Profile', icon: FaUser },
+  ];
 
   const handleLogout = () => {
     localStorage.removeItem('user');
     router.push('/User/Login');
   };
 
-  const menuItems = [
-    { name: 'My Applications', path: '/User/my-applications', icon: '📝' },
-    { name: 'My Permits', path: '/User/my-permits', icon: '✓' },
-    { name: 'My Payments', path: '/User/payments', icon: '💳' },
-    { name: 'Notifications', path: '/User/notifications', icon: '🔔' },
-    { name: 'My Profile', path: '/User/Profile', icon: '👤' },
-  ];
-
   return (
     <aside className={styles.sidebar}>
       <div className={styles.sidebarHeader}>
-        <h3>Menu</h3>
-        <button 
-          className={styles.toggleBtn} 
-          onClick={() => setShowMenu(!showMenu)}
+        
+
+        <button
+          className={`${styles.toggleBtn} ${showMenu ? styles.expanded : ''}`}
+          onClick={() => setShowMenu((value) => !value)}
+          aria-label="Toggle user menu"
         >
-          ☰
+          <FaChevronDown />
         </button>
       </div>
 
+      
+
       <nav className={`${styles.nav} ${showMenu ? styles.open : ''}`}>
         <ul className={styles.menuList}>
-          {menuItems.map((item) => (
-            <li key={item.path}>
-              <Link
-                href={item.path}
-                className={`${styles.menuItem} ${isActive(item.path) ? styles.active : ''}`}
-              >
-                <span className={styles.icon}>{item.icon}</span>
-                <span className={styles.label}>{item.name}</span>
-              </Link>
-            </li>
-          ))}
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.path;
+
+            return (
+              <li key={item.path}>
+                <Link
+                  href={item.path}
+                  className={`${styles.menuItem} ${active ? styles.active : ''}`}
+                >
+                  <span className={styles.icon}>
+                    <Icon />
+                  </span>
+                  <span className={styles.label}>{item.name}</span>
+                  {item.badge && <span className={styles.badge}>{item.badge}</span>}
+                  {item.count && <span className={styles.count}>{item.count}</span>}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </nav>
 
+     
+
       <div className={styles.sidebarFooter}>
-        <button 
-          className={styles.logoutBtn}
-          onClick={handleLogout}
-        >
-          🚪 Logout
+        <button className={styles.logoutBtn} onClick={handleLogout}>
+          <FaSignOutAlt />
+          <span>Logout</span>
         </button>
       </div>
     </aside>

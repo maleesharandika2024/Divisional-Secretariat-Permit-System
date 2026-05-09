@@ -1,55 +1,102 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import styles from './docver.module.css';
+import { fetchApplication } from '@/lib/api';
+
+const parseDocuments = (documents) => {
+  if (Array.isArray(documents)) return documents;
+  if (typeof documents !== 'string') return [];
+
+  try {
+    const parsed = JSON.parse(documents);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
 
 export default function DocumentVerification(){
   const router = useRouter();
   const searchParams = useSearchParams();
-  const appId = searchParams?.get('appId') || 'APP-20452';
+  const appId = searchParams?.get('appId') || null;
 
   const [decision, setDecision] = useState('Approve');
   const [comments, setComments] = useState('');
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [applicationData, setApplicationData] = useState(null);
+  const [documents, setDocuments] = useState([]);
+  const [checklist, setChecklist] = useState([]);
+  const [error, setError] = useState(null);
 
-  const applicationData = {
-    id: appId,
-    applicant: 'Aruna Shantha',
-    nic: '19851234456V',
-    permitType: 'Tree Felling (Domestic)',
-    location: 'No 45, Temple Road, Colombo 07',
-    reason: 'Tree is leaning dangerously towards the neighbor\'s roof.',
-    submittedDate: 'Apr 8, 2026',
-    category: 'Environmental',
-  };
-
-  const documents = [
-    { name: 'ID Copy.pdf', size: '2.4 MB', uploadedDate: 'Apr 8, 2026', status: 'Verified' },
-    { name: 'Property Deed.pdf', size: '1.8 MB', uploadedDate: 'Apr 8, 2026', status: 'Verified' },
-    { name: 'Site Photos.zip', size: '15.2 MB', uploadedDate: 'Apr 8, 2026', status: 'Reviewed' },
-    { name: 'Arborist Report.pdf', size: '3.1 MB', uploadedDate: 'Apr 9, 2026', status: 'Approved' },
-  ];
-
-  const checklist = [
-    { item: 'Valid National Identity Card', completed: true },
-    { item: 'Property Ownership Document', completed: true },
-    { item: 'Detailed Location Map', completed: true },
-    { item: 'Professional Assessment', completed: true },
-    { item: 'Payment Receipt', completed: false },
-  ];
+  useEffect(() => {
+    if (!appId) return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetchApplication(appId);
+        const app = res && res.data ? res.data : null;
+        if (cancelled) return;
+        if (!app) {
+          setError('Application not found');
+          return;
+        }
+        const uploadedDocuments = parseDocuments(app.documents);
+        setApplicationData({
+          id: app.id,
+          applicant: app.applicantName || app.userName || app.userId || app.user_id || 'Applicant',
+          nic: app.applicantNic || app.nic || app.nicNumber || '',
+          permitType: app.permitType || app.permit_type || app.permitName || '',
+          location: app.location || '',
+          reason: app.description || app.reason || '',
+          submittedDate: app.createdAt || app.created_at || null,
+          category: app.category || null,
+        });
+        setDocuments(uploadedDocuments);
+        setChecklist([
+          { item: 'Valid National Identity Card', completed: !!(app.applicantNic || app.nic) },
+          { item: 'Property Ownership Document', completed: uploadedDocuments.length > 0 },
+          { item: 'Detailed Location Map', completed: true },
+          { item: 'Professional Assessment', completed: true },
+          { item: 'Payment Receipt', completed: !!app.fee }
+        ]);
+      } catch (e) {
+        console.error(e);
+        if (!cancelled) setError('Failed to load application');
+      }
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [appId]);
 
   const handleApprove = async () => {
     setLoading(true);
     try {
-      // API call would go here
-      console.log('Application approved:', appId);
-      setTimeout(() => {
-        router.push('/staff/pending');
-      }, 1000);
+      const res = await fetch('/api/staff/documents', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ applicationId: appId, action: 'approve', notes: comments }),
+        credentials: 'include'
+      });
+      // try to parse body for better error messages
+      let body = null;
+      try { body = await res.json(); } catch { body = await res.text().catch(() => null); }
+      if (!res.ok) {
+        if (res.status === 401) {
+          // staff not authenticated -> redirect to staff login
+          router.push('/staff-login');
+          return;
+        }
+        const msg = (body && (body.error || body.message)) ? (body.error || body.message) : `Request failed with status ${res.status}`;
+        throw new Error(msg);
+      }
+      router.push('/staff/approved');
     } catch (err) {
       console.error('Error:', err);
+      setError(err.message || String(err));
+      alert('Failed: ' + (err.message || String(err)));
     } finally {
       setLoading(false);
     }
@@ -62,13 +109,27 @@ export default function DocumentVerification(){
     }
     setLoading(true);
     try {
-      // API call would go here
-      console.log('Application rejected:', appId, comments);
-      setTimeout(() => {
-        router.push('/staff/pending');
-      }, 1000);
+      const res = await fetch('/api/staff/documents', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ applicationId: appId, action: 'reject', notes: comments }),
+        credentials: 'include'
+      });
+      let body = null;
+      try { body = await res.json(); } catch { body = await res.text().catch(() => null); }
+      if (!res.ok) {
+        if (res.status === 401) {
+          router.push('/staff-login');
+          return;
+        }
+        const msg = (body && (body.error || body.message)) ? (body.error || body.message) : `Request failed with status ${res.status}`;
+        throw new Error(msg);
+      }
+      router.push('/staff/pending');
     } catch (err) {
       console.error('Error:', err);
+      setError(err.message || String(err));
+      alert('Failed: ' + (err.message || String(err)));
     } finally {
       setLoading(false);
     }
@@ -78,7 +139,11 @@ export default function DocumentVerification(){
     <main className={styles.mainContent}>
       <div className={styles.headerArea}>
         <h1>Verify Application: <span className={styles.appId}>{appId}</span></h1>
-        <p>Applicant: <strong>{applicationData.applicant}</strong> | NIC: <strong>{applicationData.nic}</strong></p>
+        <p>
+          Applicant: <strong>{applicationData ? applicationData.applicant : '—'}</strong>
+          {' '}| NIC: <strong>{applicationData ? applicationData.nic || '—' : '—'}</strong>
+        </p>
+        {error && <div style={{ color: 'red', marginTop: 8 }}>{error}</div>}
       </div>
 
       <div className={styles.verificationGrid}>
@@ -89,24 +154,24 @@ export default function DocumentVerification(){
             <div className={styles.detailsGrid}>
               <div className={styles.detailItem}>
                 <label>Permit Type</label>
-                <p>{applicationData.permitType}</p>
+                <p>{applicationData ? applicationData.permitType || '—' : '—'}</p>
               </div>
               <div className={styles.detailItem}>
                 <label>Category</label>
-                <p>{applicationData.category}</p>
+                <p>{applicationData ? applicationData.category || '—' : '—'}</p>
               </div>
               <div className={styles.detailItem}>
                 <label>Location</label>
-                <p>{applicationData.location}</p>
+                <p>{applicationData ? applicationData.location || '—' : '—'}</p>
               </div>
               <div className={styles.detailItem}>
                 <label>Submitted Date</label>
-                <p>{applicationData.submittedDate}</p>
+                <p>{applicationData && applicationData.submittedDate ? new Date(applicationData.submittedDate).toLocaleDateString() : '—'}</p>
               </div>
             </div>
             <div className={styles.reason}>
               <label>Reason for Request</label>
-              <p>{applicationData.reason}</p>
+              <p>{applicationData ? applicationData.reason || '—' : '—'}</p>
             </div>
           </div>
 
@@ -114,7 +179,7 @@ export default function DocumentVerification(){
           <div className={styles.card}>
             <h3>📄 Uploaded Documents</h3>
             <div className={styles.documentsList}>
-              {documents.map((doc, idx) => (
+              {documents.length > 0 ? documents.map((doc, idx) => (
                 <div 
                   key={idx} 
                   className={`${styles.docItem} ${selectedDoc === idx ? styles.selected : ''}`}
@@ -122,17 +187,17 @@ export default function DocumentVerification(){
                 >
                   <div className={styles.docIcon}>📄</div>
                   <div className={styles.docInfo}>
-                    <div className={styles.docName}>{doc.name}</div>
-                    <div className={styles.docMeta}>{doc.size} • {doc.uploadedDate}</div>
+                    <div className={styles.docName}>{doc.name || `Document ${idx + 1}`}</div>
+                    <div className={styles.docMeta}>{doc.size || ''} {doc.uploadedDate ? `• ${doc.uploadedDate}` : ''}</div>
                   </div>
                   <div className={styles.docStatus}>
-                    <span className={`${styles.statusBadge} ${styles[doc.status.toLowerCase().replace(' ', '')]}`}>
-                      {doc.status}
+                    <span className={`${styles.statusBadge} ${styles[(doc.status || 'unknown').toLowerCase().replace(' ', '')]}`}>
+                      {doc.status || 'Uploaded'}
                     </span>
                   </div>
                   <button className={styles.viewBtn}>View</button>
                 </div>
-              ))}
+              )) : <p>No documents uploaded</p>}
             </div>
           </div>
 
@@ -187,7 +252,7 @@ export default function DocumentVerification(){
             <div className={styles.actionButtons}>
               <button 
                 className={styles.btnSubmit}
-                onClick={handleApprove}
+                onClick={() => decision === 'Approve' ? handleApprove() : handleReject()}
                 disabled={loading}
               >
                 {loading ? 'Processing...' : '✓ Submit Decision'}

@@ -1,24 +1,42 @@
 .sidebar {
-  width: 280px;
-  background: white;
-  border-right: 1px solid #e8eef5;
+  width: 260px;
+  background: #0d47a1;
+  color: white;
+  min-height: 100vh;
+  padding: 20px;
   position: fixed;
-  left: 0;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.sidebarHeader {
-  padding: 20px;
-  border-bottom: 2px solid #f0f0f0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.sidebar h2 {
+  font-size: 20px;
+  margin-bottom: 30px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  margin-bottom: 12px;
+}
+
+.sidebar ul li a {
+  color: white;
+  text-decoration: none;
+  display: block;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.sidebar ul li a:hover {
+  background: #1976d2;
+}
+
+.active a {
+  background: #1976d2;
 }
 
 .sidebarHeader h3 {
@@ -26,6 +44,8 @@
   font-weight: 700;
   color: #1a2332;
   margin: 0;
+  display: flex;
+  align-items: center;
 }
 
 .toggleBtn {
@@ -81,12 +101,6 @@
 .label {
   flex: 1;
 }
-
-.sidebarFooter {
-  padding: 15px 20px;
-  border-top: 2px solid #f0f0f0;
-}
-
 .logoutBtn {
   width: 100%;
   padding: 10px 15px;

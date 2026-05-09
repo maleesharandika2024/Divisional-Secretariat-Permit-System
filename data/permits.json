@@ -28,5 +28,35 @@
     "id": 6,
     "name": "Gun Powder",
     "description": "Permission for storage and use of gun powder"
+  },
+  {
+    "id": 1777704045010,
+    "name": "Permit Application Form",
+    "description": "Category: Tree Felling. Fields: 3"
+  },
+  {
+    "id": 1777705813669,
+    "name": "Permit Application Form",
+    "description": "Category: Tree Felling. Fields: 3"
+  },
+  {
+    "id": 1777706120404,
+    "name": "Permit Application Form",
+    "description": "Category: Tree Felling. Fields: 2"
+  },
+  {
+    "id": 1777742168337,
+    "name": "Permit Application Form",
+    "description": "Category: Mining. Fields: 3"
+  },
+  {
+    "id": 1777742185567,
+    "name": "Permit Application Form",
+    "description": "Category: Mining. Fields: 3"
+  },
+  {
+    "id": 1777743576713,
+    "name": "Water Usage Permit",
+    "description": "Category: Water Usage. Fields: 2"
   }
 ]

@@ -4,7 +4,7 @@ import { hashPassword, validateEmail, validateNIC } from '@/lib/auth';
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { fullName, nic, email, password, confirmPassword } = body;
+    const { fullName, nic, email, phone, password, confirmPassword } = body;
 
     // Validation
     if (!fullName || !nic || !email || !password) {
@@ -43,7 +43,7 @@ export async function POST(request) {
     }
 
     // Check if user exists
-    const existingUser = findUserByEmail(email);
+    const existingUser = await findUserByEmail(email);
     if (existingUser) {
       return Response.json(
         { error: 'Email already registered' },
@@ -52,17 +52,20 @@ export async function POST(request) {
     }
 
     // Create user
-    const user = createUser({
+    const user = await createUser({
       fullName,
       nic,
       email,
+      phone,
       password: hashPassword(password),
       verified: false,
+      role: 'citizen',
       status: 'ACTIVE',
     });
 
     // Remove password from response
-    const { password: _, ...userWithoutPassword } = user;
+    const userWithoutPassword = { ...user };
+    delete userWithoutPassword.password;
 
     return Response.json(
       {

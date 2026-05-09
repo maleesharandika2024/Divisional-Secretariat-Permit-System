@@ -1,35 +1,103 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Navbar from '@/app/components/Navbar';
-import Footer from '@/app/components/Footer';
+import { Suspense, useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import { submitApplication } from '@/lib/api';
 import styles from './application.module.css';
 
-export default function Application() {
+const fallbackFields = [
+  { id: 'location', label: 'Location/Area', type: 'text', required: true },
+  { id: 'description', label: 'Description of Request', type: 'textarea', required: false },
+  { id: 'nic-copy', label: 'Upload NIC Copy', type: 'file', required: false },
+  { id: 'supporting-evidence', label: 'Supporting Evidence', type: 'file', required: false },
+];
+
+const normalizeFields = (fields) => {
+  if (!Array.isArray(fields) || fields.length === 0) return fallbackFields;
+
+  return fields.map((field, index) => ({
+    id: field.id || `${field.label || 'field'}-${index}`,
+    label: field.label || `Field ${index + 1}`,
+    type: field.type || 'text',
+    required: field.required !== false,
+  }));
+};
+
+const getFieldKey = (field) => String(field.id || field.label);
+
+function ApplicationContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const permitId = searchParams.get('permitId');
   const [user, setUser] = useState(null);
+  const [selectedPermit, setSelectedPermit] = useState(null);
+  const [applicationFields, setApplicationFields] = useState(fallbackFields);
+  const [formValues, setFormValues] = useState({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    permitType: '',
-    location: '',
-    description: '',
-  });
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
     if (!userData) {
       router.push('/login');
-    } else {
-      setUser(JSON.parse(userData));
+      return;
     }
+
+    setUser(JSON.parse(userData));
   }, [router]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  useEffect(() => {
+    const loadSelectedPermit = async () => {
+      let permit = null;
+
+      try {
+        const storedPermit = localStorage.getItem('selected_permit');
+        if (storedPermit) {
+          const parsed = JSON.parse(storedPermit);
+          if (!permitId || String(parsed.id) === String(permitId)) {
+            permit = parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to read selected permit', err);
+      }
+
+      try {
+        const response = await fetch('/api/permits');
+        const data = await response.json();
+        const permits = Array.isArray(data.permits) ? data.permits : [];
+        const found = permits.find((item) => String(item.id) === String(permitId));
+
+        if (found) {
+          permit = {
+            id: found.id,
+            title: found.name || found.title,
+            description: found.description,
+            category: found.category,
+            fields: normalizeFields(found.required_documents),
+          };
+        }
+      } catch (err) {
+        console.warn('Failed to load permits', err);
+      }
+
+      if (permit) {
+        const fields = normalizeFields(permit.fields || permit.required_documents);
+        setSelectedPermit({ ...permit, fields });
+        setApplicationFields(fields);
+      } else {
+        setSelectedPermit(null);
+        setApplicationFields(fallbackFields);
+      }
+    };
+
+    loadSelectedPermit();
+  }, [permitId]);
+
+  const handleChange = (field, value) => {
+    setFormValues((prev) => ({ ...prev, [getFieldKey(field)]: value }));
   };
 
   const handleSubmit = async (e) => {
@@ -43,123 +111,198 @@ export default function Application() {
         return;
       }
 
+      const responses = applicationFields.map((field) => ({
+        label: field.label,
+        type: field.type,
+        value: formValues[getFieldKey(field)] || '',
+      }));
+
+      const locationField = responses.find((field) =>
+        /location|address|property|area/i.test(field.label)
+      );
+
       const result = await submitApplication({
         userId: user.id,
-        permitType: formData.permitType,
-        location: formData.location,
-        description: formData.description,
+        permitId: selectedPermit?.id || permitId || null,
+        permitType: selectedPermit?.title || selectedPermit?.category || 'General Permit',
+        location: locationField?.value || 'Not specified',
+        description: JSON.stringify(responses),
+        documents: responses.filter((field) => field.type === 'file' && field.value),
       });
 
       if (result.error) {
         setError(result.error);
       } else {
-        // Redirect to applications page
-        router.push('/my-applications');
+        router.push('/User/my-applications');
       }
     } catch (err) {
+      console.error('submitApplication error', err);
       setError('Failed to submit application. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  const clearForm = () => {
+    setFormValues({});
+  };
+
+  const renderField = (field) => {
+    const key = getFieldKey(field);
+    const placeholder = `Enter ${field.label.toLowerCase()}`;
+    const commonProps = {
+      id: key,
+      name: key,
+      required: field.required,
+    };
+
+    if (field.type === 'textarea') {
+      return (
+        <textarea
+          {...commonProps}
+          rows="5"
+          placeholder={placeholder}
+          value={formValues[key] || ''}
+          onChange={(event) => handleChange(field, event.target.value)}
+        />
+      );
+    }
+
+    if (field.type === 'select') {
+      return (
+        <select
+          {...commonProps}
+          value={formValues[key] || ''}
+          onChange={(event) => handleChange(field, event.target.value)}
+        >
+          <option value="">Select {field.label.toLowerCase()}</option>
+          <option value="Option 1">Option 1</option>
+          <option value="Option 2">Option 2</option>
+          <option value="Option 3">Option 3</option>
+        </select>
+      );
+    }
+
+    if (field.type === 'checkbox') {
+      return (
+        <label className={styles.choiceField}>
+          <input
+            {...commonProps}
+            type="checkbox"
+            checked={Boolean(formValues[key])}
+            onChange={(event) => handleChange(field, event.target.checked ? 'Yes' : '')}
+          />
+          {field.label}
+        </label>
+      );
+    }
+
+    if (field.type === 'radio') {
+      return (
+        <label className={styles.choiceField}>
+          <input
+            {...commonProps}
+            type="radio"
+            value="Selected"
+            checked={formValues[key] === 'Selected'}
+            onChange={(event) => handleChange(field, event.target.value)}
+          />
+          {field.label}
+        </label>
+      );
+    }
+
+    if (field.type === 'file') {
+      return (
+        <input
+          {...commonProps}
+          type="file"
+          accept=".pdf,image/*"
+          onChange={(event) => {
+            const file = event.target.files && event.target.files[0];
+            handleChange(field, file ? file.name : '');
+          }}
+        />
+      );
+    }
+
+    return (
+      <input
+        {...commonProps}
+        type={field.type === 'number' ? 'number' : field.type}
+        placeholder={placeholder}
+        value={formValues[key] || ''}
+        onChange={(event) => handleChange(field, event.target.value)}
+      />
+    );
+  };
+
   if (!user) return null;
 
   return (
     <div>
-      <Navbar />
+      <Navbar hideMainLinks />
 
       <div className={styles.container}>
         <div className={styles.formHeader}>
-          <h1>General Permit Application Form</h1>
-          <p>Please ensure all details are accurate before submission.</p>
+          <h1>{selectedPermit?.title || 'General Permit Application Form'}</h1>
+          <p>{selectedPermit?.description || 'Please ensure all details are accurate before submission.'}</p>
         </div>
 
-        {error && <div style={{ color: '#dc3545', marginBottom: '15px', padding: '10px', background: '#f8d7da', borderRadius: '5px' }}>{error}</div>}
+        {error && <div className={styles.errorMessage}>{error}</div>}
 
         <form onSubmit={handleSubmit}>
-          {/* Section 1: Applicant Information */}
           <div className={styles.formSection}>
             <h3>1. Applicant Information</h3>
             <div className={styles.gridRow}>
               <div className={styles.formGroup}>
                 <label>Full Name</label>
-                <input type="text" value={user.fullName} disabled style={{ background: '#f0f0f0' }} />
+                <input type="text" value={user.fullName ?? ''} disabled />
               </div>
               <div className={styles.formGroup}>
                 <label>NIC Number</label>
-                <input type="text" value={user.nic} disabled style={{ background: '#f0f0f0' }} />
+                <input type="text" value={user.nic ?? ''} disabled />
               </div>
             </div>
             <div className={styles.gridRow}>
               <div className={styles.formGroup}>
                 <label>Email Address</label>
-                <input type="email" value={user.email} disabled style={{ background: '#f0f0f0' }} />
+                <input type="email" value={user.email ?? ''} disabled />
               </div>
             </div>
           </div>
 
-          {/* Section 2: Application Details */}
           <div className={styles.formSection}>
             <h3>2. Application Details</h3>
-            <div className={styles.gridRow}>
-              <div className={styles.formGroup}>
-                <label htmlFor="permitType">Permit Type</label>
-                <select 
-                  id="permitType" 
-                  name="permitType"
-                  value={formData.permitType}
-                  onChange={handleChange}
-                  required
+            <div className={styles.dynamicGrid}>
+              {applicationFields.map((field) => (
+                <div
+                  className={`${styles.formGroup} ${field.type === 'textarea' || field.type === 'file' ? styles.fullWidth : ''}`}
+                  key={getFieldKey(field)}
                 >
-                  <option value="">Select a permit type</option>
-                  <option value="tree">Tree Felling</option>
-                  <option value="animal">Animal Transport</option>
-                  <option value="business">Business Registration</option>
-                  <option value="liquor">Liquor Sales</option>
-                  <option value="mining">Mining Permit</option>
-                  <option value="powder">Gun Powder</option>
-                </select>
-              </div>
-              <div className={styles.formGroup}>
-                <label htmlFor="location">Location/Area</label>
-                <input 
-                  type="text" 
-                  id="location"
-                  name="location"
-                  placeholder="Enter location"
-                  value={formData.location}
-                  onChange={handleChange}
-                  required 
-                />
-              </div>
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="description">Description of Request</label>
-              <textarea 
-                id="description"
-                name="description"
-                rows="5"
-                placeholder="Describe your permit request"
-                value={formData.description}
-                onChange={handleChange}
-              ></textarea>
+                  {field.type !== 'checkbox' && field.type !== 'radio' && (
+                    <label htmlFor={getFieldKey(field)}>
+                      {field.label}{field.required && <span className={styles.required}> *</span>}
+                    </label>
+                  )}
+                  {renderField(field)}
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Buttons */}
           <div className={styles.buttonGroup}>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className={styles.btnSubmit}
               disabled={loading}
             >
               {loading ? 'Submitting...' : 'Submit Application'}
             </button>
-            <button 
-              type="reset" 
+            <button
+              type="reset"
               className={styles.btnCancel}
-              onClick={() => setFormData({ permitType: '', location: '', description: '' })}
+              onClick={clearForm}
             >
               Clear Form
             </button>
@@ -169,5 +312,13 @@ export default function Application() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function Application() {
+  return (
+    <Suspense fallback={null}>
+      <ApplicationContent />
+    </Suspense>
   );
 }

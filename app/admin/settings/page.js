@@ -1,7 +1,7 @@
 "use client"
 import styles from "./settings.module.css";
 import AdminSidebar from "../../components/AdminSidebar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function AdminSettings() {
   const [activeTab, setActiveTab] = useState('system');
@@ -23,35 +23,146 @@ export default function AdminSettings() {
     lateFee: 1000,
   });
 
-  const [admins, setAdmins] = useState([
-    { id: 1, name: 'Admin User', email: 'admin@mail.com', role: 'System Administrator', status: 'Active', lastLogin: '2024-04-14' },
-    { id: 2, name: 'Manager User', email: 'manager@mail.com', role: 'Permit Manager', status: 'Active', lastLogin: '2024-04-13' },
-  ]);
+  const [admins, setAdmins] = useState([]);
+  const [newAdmin, setNewAdmin] = useState({ name: '', email: '', role: 'System Administrator', password: '' });
+  const [adminAccess, setAdminAccess] = useState(null);
+  const [loadingAdmins, setLoadingAdmins] = useState(false);
 
-  const [newAdmin, setNewAdmin] = useState({ name: '', email: '', role: 'Permit Manager', password: '' });
+  const normalizeAdmin = (admin) => ({
+    id: admin.id,
+    name: admin.name || admin.full_name || admin.fullName || admin.email,
+    email: admin.email,
+    role: admin.designation || admin.role || 'System Administrator',
+    status: String(admin.status || 'active').toLowerCase() === 'inactive' ? 'Inactive' : 'Active',
+    lastLogin: admin.lastLogin || admin.last_login || 'N/A',
+  });
+
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const res = await fetch('/api/settings');
+        const json = await res.json();
+        if (res.ok && json.settings) {
+          setSettings((current) => ({ ...current, ...json.settings }));
+        }
+      } catch (error) {
+        console.error('Failed to load system settings', error);
+      }
+    };
+
+    const loadAdmins = async () => {
+      setLoadingAdmins(true);
+      try {
+        const res = await fetch('/api/staff');
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Failed to load administrators');
+        const adminRows = (json.staff || [])
+          .filter((member) => String(member.role || '').toLowerCase() === 'admin')
+          .map(normalizeAdmin);
+        setAdmins(adminRows);
+      } catch (error) {
+        console.error('Failed to load administrators', error);
+      } finally {
+        setLoadingAdmins(false);
+      }
+    };
+
+    loadSettings();
+    loadAdmins();
+  }, []);
 
   const handleSettingChange = (field, value) => {
     setSettings(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleAddAdmin = (e) => {
+  const handleSaveSettings = async () => {
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || json.details || 'Failed to save settings');
+      setSettings((current) => ({ ...current, ...json.settings }));
+      alert('System settings saved. Footer contact details updated.');
+    } catch (error) {
+      alert(error.message || 'Failed to save system settings');
+    }
+  };
+
+  const handleAddAdmin = async (e) => {
     e.preventDefault();
     if (!newAdmin.name || !newAdmin.email || !newAdmin.password) return;
-    
-    setAdmins([...admins, {
-      id: Date.now(),
-      ...newAdmin,
-      status: 'Active',
-      lastLogin: new Date().toISOString().split('T')[0]
-    }]);
-    
-    setNewAdmin({ name: '', email: '', role: 'Permit Manager', password: '' });
-    alert('Admin account created successfully!');
+
+    try {
+      const res = await fetch('/api/staff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newAdmin.name,
+          email: newAdmin.email,
+          password: newAdmin.password,
+          role: 'admin',
+          department: 'Administration',
+          designation: newAdmin.role,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || json.details || 'Failed to create administrator');
+
+      const added = normalizeAdmin(json.staff);
+      setAdmins((prev) => [added, ...prev.filter((admin) => admin.id !== added.id)]);
+      setAdminAccess({
+        name: added.name,
+        email: added.email,
+        password: newAdmin.password,
+      });
+      setNewAdmin({ name: '', email: '', role: 'System Administrator', password: '' });
+      alert('Administrator account created successfully!');
+    } catch (error) {
+      alert(error.message || 'Failed to create administrator account');
+    }
   };
 
   const handleRemoveAdmin = (id) => {
     if (confirm('Are you sure you want to remove this admin?')) {
       setAdmins(admins.filter(a => a.id !== id));
+    }
+  };
+
+  const handleCopyAdminCredentials = async () => {
+    if (!adminAccess) return;
+    const text = `Administrator Login\nEmail: ${adminAccess.email}\nPassword: ${adminAccess.password}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('Administrator login credentials copied.');
+    } catch {
+      alert(text);
+    }
+  };
+
+  const handleAccessAdminSide = async () => {
+    if (!adminAccess) return;
+    try {
+      const res = await fetch('/api/staff/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          email: adminAccess.email,
+          password: adminAccess.password,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || json.details || 'Admin login failed');
+      if (String(json.staff?.role || '').toLowerCase() !== 'admin') {
+        throw new Error('This account is not an administrator account');
+      }
+      localStorage.setItem('staff', JSON.stringify(json.staff));
+      window.location.href = '/admin/dashboard';
+    } catch (error) {
+      alert(error.message || 'Unable to access administrator side with these credentials.');
     }
   };
 
@@ -82,22 +193,10 @@ export default function AdminSettings() {
             🔔 Notifications
           </button>
           <button 
-            className={`${styles.tab} ${activeTab === 'fees' ? styles.active : ''}`}
-            onClick={() => setActiveTab('fees')}
-          >
-            💰 Fee Management
-          </button>
-          <button 
             className={`${styles.tab} ${activeTab === 'admins' ? styles.active : ''}`}
             onClick={() => setActiveTab('admins')}
           >
             👥 Administrators
-          </button>
-          <button 
-            className={`${styles.tab} ${activeTab === 'backup' ? styles.active : ''}`}
-            onClick={() => setActiveTab('backup')}
-          >
-            💾 Backup & Recovery
           </button>
         </div>
 
@@ -156,7 +255,7 @@ export default function AdminSettings() {
                   </select>
                 </div>
               </div>
-              <button type="button" className={styles.btnSave}>Save Changes</button>
+              <button type="button" className={styles.btnSave} onClick={handleSaveSettings}>Save Changes</button>
             </form>
           </div>
         )}
@@ -206,49 +305,7 @@ export default function AdminSettings() {
           </div>
         )}
 
-        {/* Fee Management */}
-        {activeTab === 'fees' && (
-          <div className={styles.card}>
-            <h3>Service Fees Configuration</h3>
-            <form className={styles.settingsForm}>
-              <div className={styles.formGrid}>
-                <div className={styles.formGroup}>
-                  <label>Application Processing Fee (LKR)</label>
-                  <input 
-                    type="number" 
-                    value={settings.applicationFee}
-                    onChange={(e) => handleSettingChange('applicationFee', e.target.value)}
-                  />
-                </div>
-                <div className={styles.formGroup}>
-                  <label>Inspection Fee (LKR)</label>
-                  <input 
-                    type="number" 
-                    value={settings.inspectionFee}
-                    onChange={(e) => handleSettingChange('inspectionFee', e.target.value)}
-                  />
-                </div>
-                <div className={styles.formGroup}>
-                  <label>Permit Renewal Fee (LKR)</label>
-                  <input 
-                    type="number" 
-                    value={settings.renewalFee}
-                    onChange={(e) => handleSettingChange('renewalFee', e.target.value)}
-                  />
-                </div>
-                <div className={styles.formGroup}>
-                  <label>Late Payment Fee (LKR)</label>
-                  <input 
-                    type="number" 
-                    value={settings.lateFee}
-                    onChange={(e) => handleSettingChange('lateFee', e.target.value)}
-                  />
-                </div>
-              </div>
-              <button type="button" className={styles.btnSave}>Update Fee Schedule</button>
-            </form>
-          </div>
-        )}
+        
 
         {/* Administrators */}
         {activeTab === 'admins' && (
@@ -297,9 +354,37 @@ export default function AdminSettings() {
               </form>
             </div>
 
+            {adminAccess && (
+              <div className={styles.accessCard}>
+                <div>
+                  <span className={styles.accessLabel}>Administrator access ready</span>
+                  <h3>{adminAccess.name}</h3>
+                  <p>This administrator can now sign in through the administrator login page.</p>
+                  <div className={styles.credentialGrid}>
+                    <div>
+                      <span>Email</span>
+                      <strong>{adminAccess.email}</strong>
+                    </div>
+                    <div>
+                      <span>Temporary Password</span>
+                      <strong>{adminAccess.password}</strong>
+                    </div>
+                  </div>
+                </div>
+                <div className={styles.accessActions}>
+                  <button type="button" className={styles.btnSecondary} onClick={handleCopyAdminCredentials}>Copy Credentials</button>
+                  <button type="button" className={styles.btnSecondary} onClick={() => window.open('/admin-login', '_blank')}>Open Admin Login</button>
+                  <button type="button" className={styles.btnPrimary} onClick={handleAccessAdminSide}>Access Admin Side</button>
+                </div>
+              </div>
+            )}
+
             <div className={styles.card}>
               <h3>Administrator Accounts</h3>
               <div className={styles.tableWrapper}>
+                {loadingAdmins ? (
+                  <p className={styles.helperText}>Loading administrator accounts...</p>
+                ) : (
                 <table className={styles.table}>
                   <thead>
                     <tr>
@@ -327,50 +412,13 @@ export default function AdminSettings() {
                     ))}
                   </tbody>
                 </table>
+                )}
               </div>
             </div>
           </>
         )}
 
-        {/* Backup & Recovery */}
-        {activeTab === 'backup' && (
-          <div className={styles.card}>
-            <h3>Backup & Database Recovery</h3>
-            <div className={styles.settingsForm}>
-              <div className={styles.checkboxGroup}>
-                <label className={styles.checkboxLabel}>
-                  <input 
-                    type="checkbox" 
-                    checked={settings.autoBackupEnabled}
-                    onChange={(e) => handleSettingChange('autoBackupEnabled', e.target.checked)}
-                  />
-                  <span>Enable Automatic Backups</span>
-                </label>
-              </div>
-              <div className={styles.divider}></div>
-              <div className={styles.formGroup}>
-                <label>Backup Frequency</label>
-                <select value={settings.backupFrequency} onChange={(e) => handleSettingChange('backupFrequency', e.target.value)}>
-                  <option>Hourly</option>
-                  <option>Daily</option>
-                  <option>Weekly</option>
-                  <option>Monthly</option>
-                </select>
-              </div>
-              <div className={styles.divider}></div>
-              <div className={styles.infoBox}>
-                <strong>Last Backup</strong>
-                <p>2024-04-14 at 02:00 AM (UTC+5:30)</p>
-                <p>Size: 245 MB | Status: ✓ Successful</p>
-              </div>
-              <div className={styles.buttonGroup}>
-                <button type="button" className={styles.btnPrimary}>Run Backup Now</button>
-                <button type="button" className={styles.btnSecondary}>Download Latest Backup</button>
-                <button type="button" className={styles.btnSecondary}>View Backup History</button>
-              </div>
-            </div>
-          </div>
-        )}
+        
       </main>
     </div>
   );
