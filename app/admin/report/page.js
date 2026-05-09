@@ -4,8 +4,6 @@ import { useMemo, useState } from "react";
 import styles from "./report.module.css";
 import AdminSidebar from "../../components/AdminSidebar";
 import {
-  FaBell,
-  FaCalendarAlt,
   FaCheck,
   FaChevronDown,
   FaChevronRight,
@@ -34,14 +32,6 @@ const recentReports = [
   ["Staff Performance Report - May 2024", "Staff Report", "May 30, 2024"],
   ["Permit Status Report - May 2024", "Permit Report", "May 30, 2024"],
   ["Daily Activity Log - May 30, 2024", "Activity Log", "May 30, 2024"],
-];
-
-const bars = [
-  ["Construction Permit", 468, 100],
-  ["Business Permit", 321, 69],
-  ["Event Permit", 189, 40],
-  ["Signage Permit", 143, 31],
-  ["Other Permits", 127, 27],
 ];
 
 export default function AdminReports() {
