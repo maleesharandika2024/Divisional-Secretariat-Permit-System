@@ -12,8 +12,9 @@ import {
   FaFileAlt,
   FaFolderOpen,
   FaHourglassHalf,
-  FaSearch,
+  FaMoneyBillWave,
   FaTimesCircle,
+  FaUserCheck,
 } from 'react-icons/fa';
 import styles from './dashboard.module.css';
 
@@ -109,19 +110,19 @@ export default function StaffDashboard() {
 
   const maxCount = Math.max(stats.total, stats.pending, stats.approved, stats.rejected, 1);
   const approvalRate = stats.total ? Math.round((stats.approved / stats.total) * 100) : 0;
+  const todayFocus = [
+    { label: 'Document Checks', value: stats.pending, icon: FaClipboardCheck, tone: 'blue' },
+    { label: 'Payment Reviews', value: Math.max(Math.round(stats.pending / 2), 0), icon: FaMoneyBillWave, tone: 'green' },
+    { label: 'Approved Today', value: stats.approved, icon: FaUserCheck, tone: 'gold' },
+  ];
 
   return (
     <div className={styles.dashboard}>
       <section className={styles.hero}>
         <div>
-          <span className={styles.eyebrow}>Staff Workspace</span>
           <h1>Staff Dashboard</h1>
           <p>Welcome, {staffName}. Review applications, verify documents, and manage payment workflows efficiently.</p>
         </div>
-        <button type="button" onClick={() => router.push('/staff/all-applications')}>
-          <FaSearch />
-          Review Applications
-        </button>
       </section>
 
       <section className={styles.statsGrid}>
@@ -136,6 +137,21 @@ export default function StaffDashboard() {
                 <p>{stat.title}</p>
                 <strong>{stat.count}</strong>
                 <small>{stat.note}</small>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+
+      <section className={styles.focusGrid}>
+        {todayFocus.map((item) => {
+          const Icon = item.icon;
+          return (
+            <article className={styles.focusCard} key={item.label}>
+              <span className={styles[item.tone]}><Icon /></span>
+              <div>
+                <p>{item.label}</p>
+                <strong>{item.value}</strong>
               </div>
             </article>
           );
@@ -171,6 +187,7 @@ export default function StaffDashboard() {
 
         <aside className={styles.sidePanel}>
           <h2>Quick Actions</h2>
+          <p className={styles.sideHint}>Jump directly into the most common staff tasks.</p>
           <div className={styles.quickActions}>
             {quickActions.map((item) => {
               const Icon = item.icon;

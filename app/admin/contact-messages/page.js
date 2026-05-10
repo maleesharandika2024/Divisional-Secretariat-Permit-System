@@ -110,7 +110,7 @@ export default function ContactMessagesPage() {
       <main className={styles.mainContent}>
         <header className={styles.pageHeader}>
           <div>
-            <span className={styles.eyebrow}>Admin Inbox</span>
+            
             <h1>Contact Messages</h1>
             <p>Review messages submitted from the public Contact page.</p>
           </div>

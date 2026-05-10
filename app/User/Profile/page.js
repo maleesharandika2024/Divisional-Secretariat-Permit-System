@@ -116,6 +116,10 @@ const UserProfile = () => {
     router.push("/");
   };
 
+  if (!user) {
+    return <div className={styles.loadingState}>Loading...</div>;
+  }
+
   const displayName = user.fullName || user.name || formData.fullName || "";
   const initialsSource = displayName || user.email || "User";
   const initials = initialsSource
@@ -144,10 +148,6 @@ const UserProfile = () => {
     },
     { label: "Account Status", value: accountStatus, icon: FaShieldAlt, status: true },
   ];
-
-  if (!user) {
-    return <div className={styles.loadingState}>Loading...</div>;
-  }
 
   return (
     <div className={styles.mainContainer}>

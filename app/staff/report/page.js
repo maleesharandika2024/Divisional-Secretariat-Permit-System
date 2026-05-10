@@ -7,7 +7,6 @@ import {
   FaDownload,
   FaFileAlt,
   FaFilter,
-  FaPrint,
   FaTimesCircle,
 } from 'react-icons/fa';
 import styles from './report.module.css';
@@ -77,14 +76,10 @@ export default function StaffReportPage() {
     <main className={styles.mainContent}>
       <header className={styles.hero}>
         <div>
-          <span className={styles.eyebrow}>Staff Workspace</span>
           <h1>Reports</h1>
           <p>Review permit activity, revenue, and application decisions for the selected period.</p>
         </div>
         <div className={styles.heroActions}>
-          <button type="button" onClick={() => window.print()}>
-            <FaPrint /> Print
-          </button>
           <button type="button" onClick={handleExport} className={styles.primaryAction}>
             <FaDownload /> Export CSV
           </button>

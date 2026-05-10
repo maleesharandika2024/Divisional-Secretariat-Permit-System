@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import {
   FaCheckCircle,
   FaClock,
-  FaDownload,
   FaEye,
   FaFileAlt,
   FaHourglassHalf,
@@ -115,47 +114,13 @@ export default function AllApplicationsPage() {
     }
   };
 
-  const handleExport = () => {
-    const rows = filteredApplications;
-    const headers = ['Application ID', 'Applicant', 'NIC', 'Permit Type', 'Location', 'Submitted', 'Status', 'Payment'];
-    const csv = [
-      headers.join(','),
-      ...rows.map((row) =>
-        [
-          row.id,
-          row.applicant,
-          row.nic,
-          row.permitType,
-          row.location,
-          formatDate(row.submittedDate),
-          row.status,
-          row.payment,
-        ]
-          .map((value) => `"${String(value || '').replace(/"/g, '""')}"`)
-          .join(',')
-      ),
-    ].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'all-applications.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <div>
-          <span className={styles.eyebrow}>Staff Workspace</span>
           <h1>All Applications</h1>
           <p>View, search, export, and route every submitted permit application.</p>
         </div>
-        <button className={styles.exportBtn} onClick={handleExport}>
-          <FaDownload />
-          Export
-        </button>
       </header>
 
       <section className={styles.statsGrid}>

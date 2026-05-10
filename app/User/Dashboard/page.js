@@ -9,6 +9,7 @@ import {
   FaClock,
   FaClipboardList,
   FaCreditCard,
+  FaDownload,
   FaFileAlt,
   FaHourglassHalf,
   FaPlus,
@@ -103,6 +104,7 @@ export default function UserDashboard() {
   );
 
   const completionRate = stats.total ? Math.round((stats.approved / stats.total) * 100) : 0;
+  const maxStatusCount = Math.max(stats.total, stats.approved, stats.pending, stats.inReview, stats.rejected, 1);
 
   if (!user) return null;
 
@@ -148,6 +150,54 @@ export default function UserDashboard() {
             <p>In Review</p>
             <strong>{stats.inReview}</strong>
             <small>Being verified</small>
+          </article>
+        </section>
+
+        <section className={styles.overviewGrid}>
+          <article className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Application Overview</h2>
+                <p>Current progress of your permit requests</p>
+              </div>
+              <strong className={styles.rateText}>{completionRate}% approved</strong>
+            </div>
+            <div className={styles.progressList}>
+              {[
+                { label: "Total", value: stats.total, tone: "blueBar" },
+                { label: "Approved", value: stats.approved, tone: "greenBar" },
+                { label: "Pending", value: stats.pending, tone: "goldBar" },
+                { label: "In Review", value: stats.inReview, tone: "purpleBar" },
+                { label: "Rejected", value: stats.rejected, tone: "redBar" },
+              ].map((item) => (
+                <div className={styles.progressRow} key={item.label}>
+                  <span>{item.label}</span>
+                  <div>
+                    <b className={styles[item.tone]} style={{ width: `${Math.round((item.value / maxStatusCount) * 100)}%` }} />
+                  </div>
+                  <em>{item.value}</em>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <article className={styles.actionPanel}>
+            <h2>Next Steps</h2>
+            <button onClick={() => router.push("/User/select-permit")}>
+              <FaPlus />
+              Apply for Permit
+              <FaArrowRight />
+            </button>
+            <button onClick={() => router.push("/User/payments")}>
+              <FaCreditCard />
+              Check Payments
+              <FaArrowRight />
+            </button>
+            <button onClick={() => router.push("/User/my-permits")}>
+              <FaDownload />
+              Download Permit
+              <FaArrowRight />
+            </button>
           </article>
         </section>
 

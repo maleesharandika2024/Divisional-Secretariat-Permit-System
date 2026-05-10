@@ -8,7 +8,6 @@ import {
   FaDownload,
   FaFileAlt,
   FaFilter,
-  FaPrint,
   FaUsers,
   FaUserTie,
 } from "react-icons/fa";
@@ -103,12 +102,10 @@ export default function AdminReports() {
       <main className={styles.mainContent}>
         <header className={styles.hero}>
           <div>
-            <span className={styles.eyebrow}>Admin Portal</span>
             <h1>Reports &amp; Analytics</h1>
             <p>Monitor permit activity, staff performance, and revenue across the Divisional Secretariat permit system.</p>
           </div>
           <div className={styles.heroActions}>
-            <button type="button" onClick={() => window.print()}><FaPrint /> Print</button>
             <button type="button" onClick={handleExport} className={styles.primaryAction}><FaDownload /> Export</button>
           </div>
         </header>

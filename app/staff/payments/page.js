@@ -55,16 +55,6 @@ export default function Payments() {
     return matchesSearch && matchesStatus;
   });
 
-  const totalRevenue = payments
-    .filter((payment) => payment.status === 'Completed')
-    .reduce((sum, payment) => {
-      const normalized = String(payment.amount || '').replace(/[,\s]/g, '').replace(/[^0-9.]/g, '');
-      return sum + (parseFloat(normalized) || 0);
-    }, 0);
-
-  const completedCount = payments.filter((payment) => payment.status === 'Completed').length;
-  const pendingCount = payments.filter((payment) => payment.status === 'Pending').length;
-
   const getStatusColor = (status) => {
     switch (status) {
       case 'Completed':
@@ -112,58 +102,12 @@ export default function Payments() {
     alert(`Receipt status updated to ${receiptStatus}.`);
   };
 
-  const exportPayments = () => {
-    const rows = filteredPayments.map((payment) => ({
-      id: payment.id,
-      applicant: payment.applicant,
-      nic: payment.nic,
-      amount: payment.amount,
-      method: payment.method,
-      date: payment.date,
-      time: payment.time,
-      status: payment.status,
-      transId: payment.transId,
-      receiptType: payment.receiptType,
-    }));
-    if (rows.length === 0) {
-      alert('No payments to export');
-      return;
-    }
-    const csv = [
-      Object.keys(rows[0]).join(','),
-      ...rows.map((row) => Object.values(row).map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')),
-    ].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'payments_export.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <main className={styles.mainContent}>
       <div className={styles.pageHeader}>
         <div>
           <h1>Payment</h1>
           <p>Manage and verify permit application fees</p>
-        </div>
-        <button className={styles.downloadBtn} onClick={exportPayments}>Download Statement</button>
-      </div>
-
-      <div className={styles.statsGrid}>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>Total Revenue (This Month)</div>
-          <div className={styles.statValue}>Rs. {totalRevenue.toLocaleString()}.00</div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>Payments Completed</div>
-          <div className={styles.statValue}>{completedCount}</div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>Pending Verification</div>
-          <div className={styles.statValue} style={{ color: '#ffc107' }}>{pendingCount}</div>
         </div>
       </div>
 

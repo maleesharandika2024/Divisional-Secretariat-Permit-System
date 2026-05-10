@@ -74,37 +74,10 @@ export default function PendingPermits(){
           <h1>Pending Applications</h1>
           <p>Queue: {applications.length} Applications</p>
         </div>
-        <button className={styles.exportBtn} onClick={async () => {
-          try {
-            const res = await fetch('/api/applications');
-            if (!res.ok) throw new Error('Export failed');
-            const json = await res.json();
-            const rows = json.data || json || [];
-            const csv = [Object.keys(rows[0] || {}).join(','), ...rows.map(r => Object.values(r).map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'applications_export.csv';
-            a.click();
-            URL.revokeObjectURL(url);
-          } catch (e) {
-            console.error(e);
-            alert('Export failed');
-          }
-        }}>📥 Export Report</button>
+       
       </div>
 
-      <div className={styles.statusGrid}>
-        <div className={styles.statusCard}>
-          <div className={styles.statusLabel}>Awaiting Review</div>
-          <div className={styles.statusNumber} style={{color: '#856404'}}>{awaitingCount}</div>
-        </div>
-        <div className={styles.statusCard}>
-          <div className={styles.statusLabel}>Payment Verified</div>
-          <div className={styles.statusNumber} style={{color: '#17a2b8'}}>{verifiedCount}</div>
-        </div>
-      </div>
+      
 
       <div className={styles.filterSection}>
         <div className={styles.searchBox}>
