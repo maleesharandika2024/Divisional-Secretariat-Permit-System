@@ -1,12 +1,14 @@
 .wrapper {
   min-height: 100vh;
-  background: #f3f6fb;
+  background:
+    linear-gradient(180deg, rgba(220, 234, 255, 0.72), rgba(243, 246, 251, 0) 360px),
+    #f3f6fb;
 }
 
 .mainContent {
   min-height: 100vh;
   margin-left: 280px;
-  padding: 28px;
+  padding: 30px;
   color: #0d1b34;
 }
 
@@ -16,13 +18,13 @@
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 20px;
-  padding: 28px;
+  padding: 30px;
   border: 1px solid #dbe6f5;
-  border-radius: 12px;
+  border-radius: 16px;
   background:
-    linear-gradient(135deg, rgba(7, 57, 143, 0.94), rgba(19, 105, 229, 0.9)),
+    linear-gradient(135deg, rgba(5, 40, 112, 0.96), rgba(18, 97, 213, 0.92)),
     #0f4fd8;
-  box-shadow: 0 16px 40px rgba(23, 43, 77, 0.16);
+  box-shadow: 0 18px 44px rgba(23, 43, 77, 0.18);
   color: #ffffff;
 }
 
@@ -37,16 +39,17 @@
 
 .hero h1 {
   margin: 0;
-  font-size: 34px;
+  font-size: 36px;
   line-height: 1.1;
   font-weight: 900;
 }
 
 .hero p {
-  max-width: 680px;
+  max-width: 720px;
   margin: 10px 0 0;
   color: rgba(255, 255, 255, 0.86);
   font-size: 15px;
+  font-weight: 600;
 }
 
 .heroMeta {
@@ -58,40 +61,62 @@
 
 .heroMeta span,
 .heroMeta strong {
-  min-height: 38px;
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 0 14px;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 8px;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.12);
   font-size: 13px;
   font-weight: 900;
+}
+
+.alertBar {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 0 16px;
+  border: 1px solid #ffd9a8;
+  border-radius: 12px;
+  background: #fff8eb;
+  color: #9a5b00;
+  font-size: 14px;
+  font-weight: 800;
 }
 
 .kpiGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .kpiCard,
 .panel,
 .sidePanel {
   border: 1px solid #dfe7f2;
-  border-radius: 12px;
+  border-radius: 16px;
   background: #ffffff;
-  box-shadow: 0 10px 28px rgba(23, 43, 77, 0.07);
+  box-shadow: 0 12px 30px rgba(23, 43, 77, 0.07);
 }
 
 .kpiCard {
+  min-height: 130px;
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 126px;
   padding: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpiCard:hover,
+.statusCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(23, 43, 77, 0.11);
 }
 
 .kpiIcon {
@@ -100,7 +125,7 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: 12px;
+  border-radius: 13px;
   color: #ffffff;
   font-size: 22px;
 }
@@ -123,6 +148,7 @@
   color: #0b1831;
   font-size: 30px;
   line-height: 1;
+  font-weight: 900;
 }
 
 .kpiCard small {
@@ -139,11 +165,11 @@
 }
 
 .dashboardGrid {
-  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
 }
 
 .lowerGrid {
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 330px;
 }
 
 .panel,
@@ -172,6 +198,7 @@
   margin: 0;
   color: #687692;
   font-size: 13px;
+  font-weight: 600;
 }
 
 .panelHeader > svg {
@@ -179,9 +206,32 @@
   font-size: 24px;
 }
 
+.panelHeader button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 0 13px;
+  border: 1px solid #cdd9eb;
+  border-radius: 9px;
+  background: #fbfdff;
+  color: #18345f;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.panelHeader button:hover,
+.quickActions button:hover {
+  border-color: #bcd4ff;
+  background: #f2f7ff;
+}
+
 .statusGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   padding: 20px;
 }
@@ -189,14 +239,16 @@
 .statusCard {
   padding: 18px;
   border: 1px solid #edf2f7;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #fbfdff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .statusTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 14px;
 }
 
@@ -211,7 +263,7 @@
 
 .statusTop strong {
   color: #0b1831;
-  font-size: 28px;
+  font-size: 26px;
 }
 
 .statusCard p {
@@ -238,10 +290,12 @@
   margin-top: 10px;
   color: #697895;
   font-size: 12px;
+  font-weight: 700;
 }
 
 .approved { background: #18a75a; }
 .pending { background: #e59f13; }
+.review { background: #246bfd; }
 .rejected { background: #e14444; }
 
 .workloadList {
@@ -279,13 +333,22 @@
   text-align: right;
 }
 
+.emptyState,
+.emptyTable {
+  padding: 22px;
+  color: #6b7891;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
 .tableWrap {
   overflow-x: auto;
 }
 
 .activityTable {
   width: 100%;
-  min-width: 760px;
+  min-width: 720px;
   border-collapse: collapse;
 }
 
@@ -295,6 +358,7 @@
   color: #263858;
   text-align: left;
   font-size: 12px;
+  font-weight: 900;
   text-transform: uppercase;
 }
 
@@ -342,7 +406,7 @@
 
 .statusPill {
   display: inline-flex;
-  min-width: 76px;
+  min-width: 82px;
   justify-content: center;
   padding: 6px 10px;
   border-radius: 999px;
@@ -355,9 +419,15 @@
   color: #15803d;
 }
 
-.statusPill.pending {
+.statusPill.pending,
+.statusPill.submitted {
   background: #fff7df;
   color: #b77900;
+}
+
+.statusPill.inreview {
+  background: #eaf2ff;
+  color: #1457d9;
 }
 
 .statusPill.rejected {
@@ -376,14 +446,14 @@
 }
 
 .quickActions button {
-  min-height: 48px;
+  min-height: 50px;
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
   padding: 0 14px;
   border: 1px solid #dfe7f2;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #fbfdff;
   color: #10213f;
   font-size: 14px;
@@ -391,8 +461,13 @@
   cursor: pointer;
 }
 
-.quickActions svg {
+.quickActions button svg:first-child {
   color: #1457d9;
+}
+
+.quickActions button svg:last-child {
+  margin-left: auto;
+  color: #8ba0c7;
 }
 
 .systemBox {
@@ -400,7 +475,7 @@
   gap: 12px;
   padding: 16px;
   border: 1px solid #cdebd8;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #effaf3;
   color: #15803d;
 }
@@ -423,6 +498,7 @@
 .systemBox span {
   color: #337a4b;
   font-size: 12px;
+  font-weight: 700;
 }
 
 @media (max-width: 1240px) {
@@ -454,6 +530,10 @@
   .kpiGrid,
   .statusGrid {
     grid-template-columns: 1fr;
+  }
+
+  .panelHeader {
+    flex-direction: column;
   }
 
   .workloadItem {

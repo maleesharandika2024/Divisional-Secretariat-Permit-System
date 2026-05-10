@@ -1,13 +1,20 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
+  FaArrowRight,
   FaBell,
   FaChartLine,
   FaCheckCircle,
   FaClock,
+  FaEnvelope,
+  FaExclamationCircle,
   FaFileAlt,
+  FaFolderOpen,
   FaPlus,
   FaShieldAlt,
+  FaSpinner,
   FaTimesCircle,
   FaUserCog,
   FaUsers,
@@ -16,41 +23,171 @@ import {
 import AdminSidebar from "../../components/AdminSidebar";
 import styles from "./adminDashboard.module.css";
 
-const kpiCards = [
-  { label: "Total Users", value: "1,248", note: "+12.5% this month", icon: FaUsers, tone: "blue" },
-  { label: "Staff Members", value: "142", note: "8 active departments", icon: FaUserTie, tone: "green" },
-  { label: "Total Applications", value: "598", note: "May 2026 records", icon: FaFileAlt, tone: "purple" },
-  { label: "Pending Reviews", value: "74", note: "Needs staff action", icon: FaClock, tone: "gold" },
-];
+const normalizeStatus = (status) => {
+  const value = String(status || "PENDING").toUpperCase();
+  if (value === "APPROVED") return "Approved";
+  if (value === "REJECTED") return "Rejected";
+  if (value === "IN_REVIEW" || value === "IN REVIEW") return "In Review";
+  if (value === "SUBMITTED") return "Submitted";
+  return "Pending";
+};
 
-const statusCards = [
-  { label: "Approved", value: 382, percent: 64, icon: FaCheckCircle, tone: "approved" },
-  { label: "Pending", value: 148, percent: 25, icon: FaClock, tone: "pending" },
-  { label: "Rejected", value: 68, percent: 11, icon: FaTimesCircle, tone: "rejected" },
-];
+const formatDate = (value) => {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "N/A";
+  return date.toLocaleDateString("en-LK", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+};
 
-const activities = [
-  { name: "Aruna Shantha", email: "aruna@example.com", action: "Application submitted", permit: "Tree Felling", date: "May 11, 2026", status: "Pending" },
-  { name: "Nalin Perera", email: "nalin@example.com", action: "Payment verified", permit: "Land Development", date: "May 10, 2026", status: "Approved" },
-  { name: "Saman Silva", email: "saman@example.com", action: "Documents reviewed", permit: "Water Usage", date: "May 10, 2026", status: "Pending" },
-  { name: "Kavindi Fernando", email: "kavindi@example.com", action: "Application rejected", permit: "Industrial Permit", date: "May 09, 2026", status: "Rejected" },
-];
+const getApplicantName = (app) =>
+  app?.applicantName ||
+  app?.applicant ||
+  app?.user_full_name ||
+  app?.fullName ||
+  app?.name ||
+  "Applicant";
 
-const staffPerformance = [
-  { name: "Document Verification", count: 86, color: "#246bfd" },
-  { name: "Payment Review", count: 64, color: "#18a75a" },
-  { name: "Permit Approval", count: 52, color: "#e59f13" },
-  { name: "Final Dispatch", count: 38, color: "#7c57e8" },
-];
+const getPermitType = (app) =>
+  app?.permit_type ||
+  app?.permitType ||
+  app?.permitName ||
+  app?.permit_id ||
+  "Permit Application";
 
-const quickActions = [
-  { label: "Add Application", icon: FaPlus },
-  { label: "Manage Users", icon: FaUserCog },
-  { label: "Security Settings", icon: FaShieldAlt },
-];
+const getInitials = (name) =>
+  String(name || "A")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
 
 export default function AdminDashboard() {
-  const maxStaffCount = Math.max(...staffPerformance.map((item) => item.count));
+  const router = useRouter();
+  const [users, setUsers] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadDashboard = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const [usersRes, staffRes, appsRes] = await Promise.all([
+          fetch("/api/users", { credentials: "include" }),
+          fetch("/api/staff", { credentials: "include" }),
+          fetch("/api/applications", { credentials: "include" }),
+        ]);
+
+        if (!usersRes.ok || !staffRes.ok || !appsRes.ok) {
+          throw new Error("Failed to load one or more dashboard resources");
+        }
+
+        const [usersJson, staffJson, appsJson] = await Promise.all([
+          usersRes.json(),
+          staffRes.json(),
+          appsRes.json(),
+        ]);
+
+        if (!mounted) return;
+
+        setUsers(Array.isArray(usersJson.users) ? usersJson.users : []);
+        setStaff(Array.isArray(staffJson.staff) ? staffJson.staff : []);
+        setApplications(Array.isArray(appsJson.data) ? appsJson.data : []);
+      } catch (err) {
+        if (!mounted) return;
+        console.error("Failed to load admin dashboard", err);
+        setError("Dashboard data could not be loaded. Showing empty summary.");
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    loadDashboard();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const dashboardData = useMemo(() => {
+    const statusCounts = applications.reduce(
+      (acc, app) => {
+        const status = normalizeStatus(app.status);
+        acc[status] = (acc[status] || 0) + 1;
+        return acc;
+      },
+      { Approved: 0, Pending: 0, "In Review": 0, Rejected: 0, Submitted: 0 }
+    );
+
+    const totalApplications = applications.length;
+    const activeUsers = users.filter((user) => String(user.status || "ACTIVE").toUpperCase() !== "SUSPENDED").length;
+    const pendingWork = statusCounts.Pending + statusCounts["In Review"] + statusCounts.Submitted;
+    const approvalRate = totalApplications ? Math.round((statusCounts.Approved / totalApplications) * 100) : 0;
+
+    const recentApplications = [...applications]
+      .sort((a, b) => new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0))
+      .slice(0, 5);
+
+    const workloadMap = applications.reduce((acc, app) => {
+      const key = getPermitType(app);
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {});
+
+    const workload = Object.entries(workloadMap)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name, count], index) => ({
+        name,
+        count,
+        color: ["#246bfd", "#18a75a", "#e59f13", "#7c57e8", "#e14444"][index],
+      }));
+
+    return {
+      activeUsers,
+      approvalRate,
+      pendingWork,
+      recentApplications,
+      statusCounts,
+      totalApplications,
+      workload,
+    };
+  }, [applications, users]);
+
+  const kpiCards = [
+    { label: "Registered Users", value: users.length, note: `${dashboardData.activeUsers} active accounts`, icon: FaUsers, tone: "blue" },
+    { label: "Staff Members", value: staff.length, note: "Admin and office staff", icon: FaUserTie, tone: "green" },
+    { label: "Applications", value: dashboardData.totalApplications, note: `${dashboardData.approvalRate}% approval rate`, icon: FaFileAlt, tone: "purple" },
+    { label: "Pending Work", value: dashboardData.pendingWork, note: "Needs review or action", icon: FaClock, tone: "gold" },
+  ];
+
+  const statusCards = [
+    { label: "Approved", value: dashboardData.statusCounts.Approved, icon: FaCheckCircle, tone: "approved" },
+    { label: "Pending", value: dashboardData.statusCounts.Pending + dashboardData.statusCounts.Submitted, icon: FaClock, tone: "pending" },
+    { label: "In Review", value: dashboardData.statusCounts["In Review"], icon: FaSpinner, tone: "review" },
+    { label: "Rejected", value: dashboardData.statusCounts.Rejected, icon: FaTimesCircle, tone: "rejected" },
+  ];
+
+  const quickActions = [
+    { label: "Add Application", path: "/admin/add-application", icon: FaPlus },
+    { label: "Manage Users", path: "/admin/user-management", icon: FaUserCog },
+    { label: "Manage Staff", path: "/admin/staff-management", icon: FaUserTie },
+    { label: "Contact Messages", path: "/admin/contact-messages", icon: FaEnvelope },
+  ];
+
+  const maxStatusCount = Math.max(...statusCards.map((item) => item.value), 1);
+  const maxWorkload = Math.max(...dashboardData.workload.map((item) => item.count), 1);
+  const alertCount = dashboardData.pendingWork + (error ? 1 : 0);
 
   return (
     <div className={styles.wrapper}>
@@ -60,13 +197,20 @@ export default function AdminDashboard() {
           <div>
             <span className={styles.eyebrow}>Admin Portal</span>
             <h1>Dashboard</h1>
-            <p>Monitor users, staff work, permit applications, and system activity from one command center.</p>
+            <p>Track users, staff workload, permit activity, and urgent administrative tasks from one workspace.</p>
           </div>
           <div className={styles.heroMeta}>
-            <span><FaBell /> 6 alerts</span>
-            <strong>May 11, 2026</strong>
+            <span><FaBell /> {alertCount} alerts</span>
+            <strong>{formatDate(new Date())}</strong>
           </div>
         </header>
+
+        {error ? (
+          <div className={styles.alertBar}>
+            <FaExclamationCircle />
+            <span>{error}</span>
+          </div>
+        ) : null}
 
         <section className={styles.kpiGrid}>
           {kpiCards.map((card) => {
@@ -76,7 +220,7 @@ export default function AdminDashboard() {
                 <span className={`${styles.kpiIcon} ${styles[card.tone]}`}><Icon /></span>
                 <div>
                   <p>{card.label}</p>
-                  <strong>{card.value}</strong>
+                  <strong>{loading ? "..." : card.value}</strong>
                   <small>{card.note}</small>
                 </div>
               </article>
@@ -96,17 +240,18 @@ export default function AdminDashboard() {
             <div className={styles.statusGrid}>
               {statusCards.map((item) => {
                 const Icon = item.icon;
+                const percent = Math.round((item.value / maxStatusCount) * 100);
                 return (
                   <div className={styles.statusCard} key={item.label}>
                     <div className={styles.statusTop}>
                       <span className={styles[item.tone]}><Icon /></span>
-                      <strong>{item.value}</strong>
+                      <strong>{loading ? "..." : item.value}</strong>
                     </div>
                     <p>{item.label}</p>
                     <div className={styles.progressTrack}>
-                      <i className={styles[item.tone]} style={{ width: `${item.percent}%` }} />
+                      <i className={styles[item.tone]} style={{ width: `${percent}%` }} />
                     </div>
-                    <small>{item.percent}% of applications</small>
+                    <small>{percent}% relative workload</small>
                   </div>
                 );
               })}
@@ -116,20 +261,27 @@ export default function AdminDashboard() {
           <article className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <h2>Staff Workload</h2>
-                <p>Completed tasks by section</p>
+                <h2>Permit Workload</h2>
+                <p>Application volume by permit type</p>
               </div>
+              <button type="button" onClick={() => router.push("/admin/report")}>
+                Reports <FaArrowRight />
+              </button>
             </div>
             <div className={styles.workloadList}>
-              {staffPerformance.map((item) => (
-                <div className={styles.workloadItem} key={item.name}>
-                  <span>{item.name}</span>
-                  <div>
-                    <b style={{ width: `${Math.round((item.count / maxStaffCount) * 100)}%`, background: item.color }} />
+              {dashboardData.workload.length ? (
+                dashboardData.workload.map((item) => (
+                  <div className={styles.workloadItem} key={item.name}>
+                    <span>{item.name}</span>
+                    <div>
+                      <b style={{ width: `${Math.round((item.count / maxWorkload) * 100)}%`, background: item.color }} />
+                    </div>
+                    <em>{item.count}</em>
                   </div>
-                  <em>{item.count}</em>
-                </div>
-              ))}
+                ))
+              ) : (
+                <div className={styles.emptyState}>No permit workload available.</div>
+              )}
             </div>
           </article>
         </section>
@@ -138,39 +290,50 @@ export default function AdminDashboard() {
           <article className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <h2>Recent Activities</h2>
-                <p>Latest user and staff actions</p>
+                <h2>Recent Applications</h2>
+                <p>Latest submitted permit records</p>
               </div>
+              <button type="button" onClick={() => router.push("/admin/report")}>
+                View All <FaFolderOpen />
+              </button>
             </div>
             <div className={styles.tableWrap}>
               <table className={styles.activityTable}>
                 <thead>
                   <tr>
-                    <th>User</th>
-                    <th>Action</th>
+                    <th>Applicant</th>
                     <th>Permit Type</th>
                     <th>Date</th>
                     <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {activities.map((activity) => (
-                    <tr key={`${activity.email}-${activity.action}`}>
-                      <td>
-                        <div className={styles.userCell}>
-                          <span>{activity.name.split(" ").map((part) => part[0]).join("")}</span>
-                          <div>
-                            <strong>{activity.name}</strong>
-                            <small>{activity.email}</small>
-                          </div>
-                        </div>
-                      </td>
-                      <td>{activity.action}</td>
-                      <td>{activity.permit}</td>
-                      <td>{activity.date}</td>
-                      <td><span className={`${styles.statusPill} ${styles[activity.status.toLowerCase()]}`}>{activity.status}</span></td>
+                  {dashboardData.recentApplications.length ? (
+                    dashboardData.recentApplications.map((activity) => {
+                      const status = normalizeStatus(activity.status);
+                      const name = getApplicantName(activity);
+                      return (
+                        <tr key={activity.id || `${name}-${activity.createdAt || activity.created_at}`}>
+                          <td>
+                            <div className={styles.userCell}>
+                              <span>{getInitials(name)}</span>
+                              <div>
+                                <strong>{name}</strong>
+                                <small>{activity.applicantNic || activity.nic || activity.user_nic || "NIC not available"}</small>
+                              </div>
+                            </div>
+                          </td>
+                          <td>{getPermitType(activity)}</td>
+                          <td>{formatDate(activity.createdAt || activity.created_at)}</td>
+                          <td><span className={`${styles.statusPill} ${styles[status.toLowerCase().replace(" ", "")]}`}>{status}</span></td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={4} className={styles.emptyTable}>No recent applications found.</td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
               </table>
             </div>
@@ -182,9 +345,10 @@ export default function AdminDashboard() {
               {quickActions.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <button type="button" key={item.label}>
+                  <button type="button" key={item.label} onClick={() => router.push(item.path)}>
                     <Icon />
-                    {item.label}
+                    <span>{item.label}</span>
+                    <FaArrowRight />
                   </button>
                 );
               })}
@@ -192,8 +356,8 @@ export default function AdminDashboard() {
             <div className={styles.systemBox}>
               <FaShieldAlt />
               <div>
-                <strong>System Healthy</strong>
-                <span>All services are running normally.</span>
+                <strong>{error ? "Data Check Needed" : "System Healthy"}</strong>
+                <span>{error ? "Some dashboard data could not be loaded." : "All primary admin views are reachable."}</span>
               </div>
             </div>
           </aside>

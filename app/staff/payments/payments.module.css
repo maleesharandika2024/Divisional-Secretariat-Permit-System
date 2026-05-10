@@ -200,15 +200,17 @@
 }
 
 .receiptBtn {
-  padding: 8px 16px;
+  min-height: 34px;
+  padding: 0 14px;
   background-color: #e3f2fd;
   color: #1976d2;
-  border: none;
-  border-radius: 6px;
+  border: 1px solid #bbdefb;
+  border-radius: 8px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 800;
   cursor: pointer;
   transition: all 0.2s;
+  white-space: nowrap;
 }
 
 .receiptBtn:hover {
@@ -276,6 +278,14 @@
   background:#f8fbff;
 }
 
+.modalHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .modalHeader strong,
 .modalHeader span {
   display: block;
@@ -291,6 +301,39 @@
   color: #64748b;
   font-size: 12px;
   font-weight: 700;
+}
+
+.receiptTypeBadge,
+.openReceiptLink {
+  min-height: 36px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.receiptTypeBadge {
+  margin-top: 0 !important;
+  color: #1457d9 !important;
+  border: 1px solid #cfe0ff;
+  background: #edf4ff;
+}
+
+.openReceiptLink {
+  color: #10213f;
+  border: 1px solid #cfd9e8;
+  background: #ffffff;
+}
+
+.openReceiptLink:hover,
+.closeModalBtn:hover {
+  background: #eef5ff;
+  border-color: #9fc3ff;
 }
 
 .closeModalBtn {
@@ -323,6 +366,17 @@
   background: #eef3f9;
 }
 
+.receiptPreview::before {
+  content: "Receipt Preview";
+  align-self: start;
+  justify-self: start;
+  margin-bottom: 12px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
 .receiptPreview img,
 .receiptPreview iframe {
   width: 100%;
@@ -349,6 +403,13 @@
   padding: 22px;
   border-left: 1px solid #e5edf7;
   background: #ffffff;
+}
+
+.receiptDetailsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .receiptDetails h3 {
@@ -403,6 +464,45 @@
   font-weight: 700;
 }
 
+.quickStatusGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quickStatusGrid button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 8px;
+  border: 1px solid #d7e2f0;
+  border-radius: 8px;
+  background: #fbfdff;
+  color: #10213f;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.quickStatusGrid button:hover {
+  border-color: #9fc3ff;
+  background: #eef5ff;
+}
+
+.quickStatusGrid button:first-child svg {
+  color: #28a745;
+}
+
+.quickStatusGrid button:nth-child(2) svg {
+  color: #d89900;
+}
+
+.quickStatusGrid button:last-child svg {
+  color: #dc3545;
+}
+
 .saveStatusBtn {
   min-height: 44px;
   border: 0;
@@ -428,6 +528,16 @@
     overflow: auto;
   }
 
+  .modalHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .modalHeaderActions {
+    justify-content: stretch;
+    width: 100%;
+  }
+
   .receiptPreview {
     min-height: 420px;
   }
@@ -439,5 +549,9 @@
   .receiptDetails {
     border-left: 0;
     border-top: 1px solid #e5edf7;
+  }
+
+  .quickStatusGrid {
+    grid-template-columns: 1fr;
   }
 }

@@ -2,6 +2,14 @@
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import {
+  FaCheckCircle,
+  FaClock,
+  FaExternalLinkAlt,
+  FaFilePdf,
+  FaImage,
+  FaTimesCircle,
+} from 'react-icons/fa';
 import styles from './payments.module.css';
 
 const makeSampleReceipt = (reference, method, amount) =>
@@ -102,6 +110,10 @@ export default function Payments() {
     alert(`Receipt status updated to ${receiptStatus}.`);
   };
 
+  const setQuickStatus = (status) => {
+    setReceiptStatus(status);
+  };
+
   return (
     <main className={styles.mainContent}>
       <div className={styles.pageHeader}>
@@ -175,7 +187,7 @@ export default function Payments() {
                   </span>
                 </td>
                 <td>
-                  <button className={styles.receiptBtn} onClick={() => openReceiptModal(payment)}>Receipt</button>
+                  <button className={styles.receiptBtn} onClick={() => openReceiptModal(payment)}>View Receipt</button>
                 </td>
               </tr>
             ))}
@@ -189,9 +201,19 @@ export default function Payments() {
             <div className={styles.modalHeader}>
               <div>
                 <strong>Receipt - {activePayment.id}</strong>
-                <span>{activePayment.receiptType.toUpperCase()} preview</span>
+                <span>{activePayment.applicant} | {activePayment.transId}</span>
               </div>
-              <button className={styles.closeModalBtn} onClick={closeModal}>Close</button>
+              <div className={styles.modalHeaderActions}>
+                <span className={styles.receiptTypeBadge}>
+                  {activePayment.receiptType === 'image' ? <FaImage /> : <FaFilePdf />}
+                  {activePayment.receiptType.toUpperCase()}
+                </span>
+                <a className={styles.openReceiptLink} href={activePayment.receiptUrl} target="_blank" rel="noreferrer">
+                  <FaExternalLinkAlt />
+                  Open
+                </a>
+                <button className={styles.closeModalBtn} onClick={closeModal}>Close</button>
+              </div>
             </div>
 
             <div className={styles.modalBody}>
@@ -210,7 +232,12 @@ export default function Payments() {
               </div>
 
               <aside className={styles.receiptDetails}>
-                <h3>Payment Details</h3>
+                <div className={styles.receiptDetailsHeader}>
+                  <h3>Payment Details</h3>
+                  <span className={styles.statusBadge} style={{ backgroundColor: getStatusColor(receiptStatus), color: 'white' }}>
+                    {receiptStatus}
+                  </span>
+                </div>
                 <dl>
                   <div><dt>Applicant</dt><dd>{activePayment.applicant}</dd></div>
                   <div><dt>NIC</dt><dd>{activePayment.nic}</dd></div>
@@ -221,7 +248,7 @@ export default function Payments() {
                 </dl>
 
                 <label className={styles.statusControl}>
-                  Status
+                  Receipt Status
                   <select value={receiptStatus} onChange={(event) => setReceiptStatus(event.target.value)}>
                     <option>Pending</option>
                     <option>Verified</option>
@@ -229,6 +256,21 @@ export default function Payments() {
                     <option>Failed</option>
                   </select>
                 </label>
+
+                <div className={styles.quickStatusGrid} aria-label="Quick receipt status actions">
+                  <button type="button" onClick={() => setQuickStatus('Verified')}>
+                    <FaCheckCircle />
+                    Verified
+                  </button>
+                  <button type="button" onClick={() => setQuickStatus('Pending')}>
+                    <FaClock />
+                    Pending
+                  </button>
+                  <button type="button" onClick={() => setQuickStatus('Failed')}>
+                    <FaTimesCircle />
+                    Failed
+                  </button>
+                </div>
 
                 <button className={styles.saveStatusBtn} onClick={saveReceiptStatus}>Save Status</button>
               </aside>
