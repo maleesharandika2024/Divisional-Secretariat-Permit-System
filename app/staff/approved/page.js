@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import styles from './approved.module.css';
 
 export default function ApprovedPermits(){
-  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [approvedApplications, setApprovedApplications] = useState([]);
 
@@ -49,21 +47,6 @@ export default function ApprovedPermits(){
         <div>
           <h1>Approved Permits</h1>
           <p>Total Approved: {approvedApplications.length}</p>
-        </div>
-      </div>
-
-      <div className={styles.statsContainer}>
-        <div className={styles.statItem}>
-          <div className={styles.statLabel}>Approved This Month</div>
-          <div className={styles.statValue}>{approvedApplications.length}</div>
-        </div>
-        <div className={styles.statItem}>
-          <div className={styles.statLabel}>Total Revenue</div>
-          <div className={styles.statValue}>—</div>
-        </div>
-        <div className={styles.statItem}>
-          <div className={styles.statLabel}>Avg Processing Time</div>
-          <div className={styles.statValue}>—</div>
         </div>
       </div>
 
@@ -117,3 +100,4 @@ export default function ApprovedPermits(){
     </main>
   );
 }
+

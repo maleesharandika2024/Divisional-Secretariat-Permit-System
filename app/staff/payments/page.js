@@ -1,139 +1,161 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import styles from './payments.module.css';
 
-export default function Payments(){
+const makeSampleReceipt = (reference, method, amount) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100" viewBox="0 0 900 1100">
+      <rect width="900" height="1100" fill="#f8fbff"/>
+      <rect x="70" y="70" width="760" height="960" rx="18" fill="#fff" stroke="#cdddf4" stroke-width="3"/>
+      <text x="450" y="150" text-anchor="middle" font-family="Arial" font-size="38" font-weight="700" fill="#0d47a1">PAYMENT RECEIPT</text>
+      <text x="120" y="245" font-family="Arial" font-size="24" fill="#111827">Bank: Bank of Ceylon</text>
+      <text x="120" y="305" font-family="Arial" font-size="24" fill="#111827">Account: Divisional Secretariat</text>
+      <text x="120" y="365" font-family="Arial" font-size="24" fill="#111827">Reference: ${reference}</text>
+      <text x="120" y="425" font-family="Arial" font-size="24" fill="#111827">Method: ${method}</text>
+      <text x="120" y="485" font-family="Arial" font-size="24" fill="#111827">Amount: ${amount}</text>
+      <rect x="120" y="570" width="660" height="220" rx="12" fill="#eef5ff" stroke="#9ec3ff"/>
+      <text x="450" y="690" text-anchor="middle" font-family="Arial" font-size="32" font-weight="700" fill="#1457d9">Uploaded Receipt Image</text>
+      <text x="450" y="885" text-anchor="middle" font-family="Arial" font-size="18" fill="#64748b">Payment slip / photo preview</text>
+    </svg>
+  `)}`;
+
+export default function Payments() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [activePayment, setActivePayment] = useState(null);
+  const [receiptStatus, setReceiptStatus] = useState('Pending');
+  const [payments, setPayments] = useState([
+    { id: 'APP-3201', applicant: 'R. Perera', nic: '12345678901V', amount: 'Rs. 2,500', method: 'Online Transfer', date: 'Apr 14, 2026', time: '10:45 AM', status: 'Completed', transId: 'TXN-2026-001', receiptType: 'image' },
+    { id: 'APP-3195', applicant: 'A. Fernando', nic: '98765432109V', amount: 'Rs. 5,000', method: 'Cash Deposit', date: 'Apr 13, 2026', time: '2:30 PM', status: 'Completed', transId: 'TXN-2026-002', receiptType: 'pdf' },
+    { id: 'APP-3187', applicant: 'K. Silva', nic: '55544433221V', amount: 'Rs. 10,000', method: 'Cash Deposit', date: 'Apr 12, 2026', time: '9:15 AM', status: 'Verified', transId: 'TXN-2026-003', receiptType: 'image' },
+    { id: 'APP-3179', applicant: 'M. Gunasekera', nic: '11122233344V', amount: 'Rs. 7,500', method: 'Online Transfer', date: 'Apr 11, 2026', time: '4:00 PM', status: 'Pending', transId: 'TXN-2026-004', receiptType: 'pdf' },
+    { id: 'APP-3168', applicant: 'S. Nimal', nic: '77788899911V', amount: 'Rs. 3,200', method: 'Cash Deposit', date: 'Apr 10, 2026', time: '11:20 AM', status: 'Completed', transId: 'TXN-2026-005', receiptType: 'image' },
+  ]);
 
-  const payments = [
-    { id: 'APP-3201', applicant: 'R. Perera', nic: '12345678901V', amount: 'Rs. 2,500', method: 'Online Gateway', date: 'Apr 14, 2026', time: '10:45 AM', status: 'Completed', transId: 'TXN-2026-001' },
-    { id: 'APP-3195', applicant: 'A. Fernando', nic: '98765432109V', amount: 'Rs. 5,000', method: 'Bank Transfer', date: 'Apr 13, 2026', time: '2:30 PM', status: 'Completed', transId: 'TXN-2026-002' },
-    { id: 'APP-3187', applicant: 'K. Silva', nic: '55544433221V', amount: 'Rs. 10,000', method: 'Cheque', date: 'Apr 12, 2026', time: '9:15 AM', status: 'Verified', transId: 'TXN-2026-003' },
-    { id: 'APP-3179', applicant: 'M. Gunasekera', nic: '11122233344V', amount: 'Rs. 7,500', method: 'Online Gateway', date: 'Apr 11, 2026', time: '4:00 PM', status: 'Pending', transId: 'TXN-2026-004' },
-    { id: 'APP-3168', applicant: 'S. Nimal', nic: '77788899911V', amount: 'Rs. 3,200', method: 'Cash', date: 'Apr 10, 2026', time: '11:20 AM', status: 'Completed', transId: 'TXN-2026-005' },
-  ];
+  const enrichedPayments = useMemo(
+    () =>
+      payments.map((payment) => ({
+        ...payment,
+        receiptUrl:
+          payment.receiptType === 'pdf'
+            ? `/api/permits/download/${payment.id}`
+            : makeSampleReceipt(payment.transId, payment.method, payment.amount),
+      })),
+    [payments]
+  );
 
-  const filteredPayments = payments.filter(pay => {
-    const matchesSearch = pay.applicant.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  const filteredPayments = enrichedPayments.filter((pay) => {
+    const matchesSearch =
+      pay.applicant.toLowerCase().includes(searchTerm.toLowerCase()) ||
       pay.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       pay.nic.includes(searchTerm);
     const matchesStatus = filterStatus === 'all' || pay.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
 
-  // Sum only completed payments for reported revenue
-  const totalRevenue = payments.filter(p => p.status === 'Completed').reduce((sum, p) => {
-    const normalized = String(p.amount || '').replace(/[,\s]/g, '').replace(/[^0-9.]/g, '');
-    const amount = parseFloat(normalized) || 0;
-    return sum + amount;
-  }, 0);
+  const totalRevenue = payments
+    .filter((payment) => payment.status === 'Completed')
+    .reduce((sum, payment) => {
+      const normalized = String(payment.amount || '').replace(/[,\s]/g, '').replace(/[^0-9.]/g, '');
+      return sum + (parseFloat(normalized) || 0);
+    }, 0);
 
-  const completedCount = payments.filter(p => p.status === 'Completed').length;
-  const pendingCount = payments.filter(p => p.status === 'Pending').length;
+  const completedCount = payments.filter((payment) => payment.status === 'Completed').length;
+  const pendingCount = payments.filter((payment) => payment.status === 'Pending').length;
 
   const getStatusColor = (status) => {
-    switch(status) {
-      case 'Completed': return '#28a745';
-      case 'Verified': return '#17a2b8';
-      case 'Pending': return '#ffc107';
-      case 'Failed': return '#dc3545';
-      default: return '#6c757d';
+    switch (status) {
+      case 'Completed':
+        return '#28a745';
+      case 'Verified':
+        return '#17a2b8';
+      case 'Pending':
+        return '#ffc107';
+      case 'Failed':
+        return '#dc3545';
+      default:
+        return '#6c757d';
     }
   };
 
   const getMethodColor = (method) => {
-    switch(method) {
-      case 'Online Gateway': return '#e3f2fd';
-      case 'Bank Transfer': return '#f3e5f5';
-      case 'Cheque': return '#fff3e0';
-      case 'Cash': return '#e8f5e9';
-      default: return '#f5f5f5';
+    switch (method) {
+      case 'Online Transfer':
+        return '#e3f2fd';
+      case 'Cash Deposit':
+        return '#e8f5e9';
+      default:
+        return '#f5f5f5';
     }
   };
 
-  const [activePayment, setActivePayment] = useState(null);
-  const [showOptions, setShowOptions] = useState(false);
-  const [popupMethod, setPopupMethod] = useState('modal'); // 'modal' | 'newtab' | 'popup'
-  const [showModal, setShowModal] = useState(false);
-  const iframeRef = useRef(null);
-
-  const openReceiptOptions = (payment) => {
+  const openReceiptModal = (payment) => {
     setActivePayment(payment);
-    setShowOptions(true);
-    setShowModal(false);
-  };
-
-  const closeOptions = () => {
-    setShowOptions(false);
-    setActivePayment(null);
-  };
-
-  const viewReceipt = async () => {
-    if (!activePayment) return;
-    const url = `/api/permits/download/${activePayment.id}`;
-    if (popupMethod === 'newtab') {
-      window.open(url, '_blank');
-      closeOptions();
-      return;
-    }
-    if (popupMethod === 'popup') {
-      window.open(url, '_blank', 'width=900,height=700,toolbar=no,menubar=no,scrollbars=yes');
-      closeOptions();
-      return;
-    }
-    // modal
-    setShowModal(true);
-    setShowOptions(false);
-    // set iframe src
-    setTimeout(() => {
-      if (iframeRef.current) iframeRef.current.src = url;
-    }, 50);
+    setReceiptStatus(payment.status || 'Pending');
   };
 
   const closeModal = () => {
-    setShowModal(false);
-    if (iframeRef.current) iframeRef.current.src = 'about:blank';
     setActivePayment(null);
+  };
+
+  const saveReceiptStatus = () => {
+    if (!activePayment) return;
+
+    setPayments((current) =>
+      current.map((payment) =>
+        payment.id === activePayment.id ? { ...payment, status: receiptStatus } : payment
+      )
+    );
+    setActivePayment((current) => (current ? { ...current, status: receiptStatus } : current));
+    alert(`Receipt status updated to ${receiptStatus}.`);
+  };
+
+  const exportPayments = () => {
+    const rows = filteredPayments.map((payment) => ({
+      id: payment.id,
+      applicant: payment.applicant,
+      nic: payment.nic,
+      amount: payment.amount,
+      method: payment.method,
+      date: payment.date,
+      time: payment.time,
+      status: payment.status,
+      transId: payment.transId,
+      receiptType: payment.receiptType,
+    }));
+    if (rows.length === 0) {
+      alert('No payments to export');
+      return;
+    }
+    const csv = [
+      Object.keys(rows[0]).join(','),
+      ...rows.map((row) => Object.values(row).map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'payments_export.csv';
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <main className={styles.mainContent}>
       <div className={styles.pageHeader}>
         <div>
-          <h1>Payment </h1>
+          <h1>Payment</h1>
           <p>Manage and verify permit application fees</p>
         </div>
-        <button className={styles.downloadBtn} onClick={async () => {
-          try {
-            const res = await fetch('/api/staff/payments');
-            if (!res.ok) throw new Error('Download failed');
-            const json = await res.json();
-            const rows = json.payments || [];
-            if (rows.length === 0) {
-              alert('No payments to export');
-              return;
-            }
-            const csv = [Object.keys(rows[0]).join(','), ...rows.map(r => Object.values(r).map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'payments_export.csv';
-            a.click();
-            URL.revokeObjectURL(url);
-          } catch (e) {
-            console.error(e);
-            alert('Download failed');
-          }
-        }}>📥 Download Statement</button>
+        <button className={styles.downloadBtn} onClick={exportPayments}>Download Statement</button>
       </div>
 
       <div className={styles.statsGrid}>
         <div className={styles.statCard}>
           <div className={styles.statLabel}>Total Revenue (This Month)</div>
-          <div className={styles.statValue}>Rs</div>
+          <div className={styles.statValue}>Rs. {totalRevenue.toLocaleString()}.00</div>
         </div>
         <div className={styles.statCard}>
           <div className={styles.statLabel}>Payments Completed</div>
@@ -141,21 +163,21 @@ export default function Payments(){
         </div>
         <div className={styles.statCard}>
           <div className={styles.statLabel}>Pending Verification</div>
-          <div className={styles.statValue} style={{color: '#ffc107'}}>{pendingCount}</div>
+          <div className={styles.statValue} style={{ color: '#ffc107' }}>{pendingCount}</div>
         </div>
       </div>
 
       <div className={styles.filterContainer}>
-        <input 
-          type="text" 
+        <input
+          type="text"
           placeholder="Search by APP ID, Applicant, or NIC..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(event) => setSearchTerm(event.target.value)}
           className={styles.searchInput}
         />
-        <select 
+        <select
           value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
+          onChange={(event) => setFilterStatus(event.target.value)}
           className={styles.filterSelect}
         >
           <option value="all">All Payments</option>
@@ -181,8 +203,8 @@ export default function Payments(){
             </tr>
           </thead>
           <tbody>
-            {filteredPayments.map((payment, idx) => (
-              <tr key={idx}>
+            {filteredPayments.map((payment) => (
+              <tr key={payment.id}>
                 <td><strong>{payment.id}</strong></td>
                 <td>
                   <div className={styles.applicantInfo}>
@@ -191,10 +213,7 @@ export default function Payments(){
                   </div>
                 </td>
                 <td>
-                  <span 
-                    className={styles.methodBadge}
-                    style={{backgroundColor: getMethodColor(payment.method)}}
-                  >
+                  <span className={styles.methodBadge} style={{ backgroundColor: getMethodColor(payment.method) }}>
                     {payment.method}
                   </span>
                 </td>
@@ -207,56 +226,68 @@ export default function Payments(){
                   </div>
                 </td>
                 <td>
-                  <span 
-                    className={styles.statusBadge}
-                    style={{backgroundColor: getStatusColor(payment.status), color: 'white'}}
-                  >
+                  <span className={styles.statusBadge} style={{ backgroundColor: getStatusColor(payment.status), color: 'white' }}>
                     {payment.status}
                   </span>
                 </td>
                 <td>
-                  <button className={styles.receiptBtn} onClick={() => openReceiptOptions(payment)}>📄 Receipt</button>
+                  <button className={styles.receiptBtn} onClick={() => openReceiptModal(payment)}>Receipt</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {/* Receipt options small panel */}
-      {showOptions && activePayment && (
-        <div className={styles.receiptOptions} role="dialog" aria-modal="true">
-          <div className={styles.optionsHeader}>
-            <strong>Receipt for {activePayment.id}</strong>
-            <button className={styles.closeOptions} onClick={closeOptions}>✕</button>
-          </div>
-          <div className={styles.optionsBody}>
-            <div className={styles.optionRow}>
-              <label><input type="radio" name="popupMethod" value="modal" checked={popupMethod==='modal'} onChange={() => setPopupMethod('modal')} /> View in modal</label>
-            </div>
-            <div className={styles.optionRow}>
-              <label><input type="radio" name="popupMethod" value="newtab" checked={popupMethod==='newtab'} onChange={() => setPopupMethod('newtab')} /> Open in new tab</label>
-            </div>
-            <div className={styles.optionRow}>
-              <label><input type="radio" name="popupMethod" value="popup" checked={popupMethod==='popup'} onChange={() => setPopupMethod('popup')} /> Open in popup window</label>
-            </div>
-            <div className={styles.optionsActions}>
-              <button className={styles.btnAction + ' ' + styles.btnView} onClick={viewReceipt}>View receipt</button>
-              <button className={styles.btnAction} onClick={closeOptions}>Cancel</button>
-            </div>
-          </div>
-        </div>
-      )}
 
-      {/* Modal viewer */}
-      {showModal && (
+      {activePayment && (
         <div className={styles.modalOverlay} onClick={closeModal}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.modalContent} onClick={(event) => event.stopPropagation()}>
             <div className={styles.modalHeader}>
-              <strong>Receipt - {activePayment?.id}</strong>
-              <button className={styles.closeModalBtn} onClick={closeModal}>✕</button>
+              <div>
+                <strong>Receipt - {activePayment.id}</strong>
+                <span>{activePayment.receiptType.toUpperCase()} preview</span>
+              </div>
+              <button className={styles.closeModalBtn} onClick={closeModal}>Close</button>
             </div>
+
             <div className={styles.modalBody}>
-              <iframe ref={iframeRef} title="receipt" style={{width: '100%', height: '100%', border: 0}} src="about:blank"></iframe>
+              <div className={styles.receiptPreview}>
+                {activePayment.receiptType === 'image' ? (
+                  <Image
+                    src={activePayment.receiptUrl}
+                    alt={`Receipt for ${activePayment.id}`}
+                    width={900}
+                    height={1100}
+                    unoptimized
+                  />
+                ) : (
+                  <iframe title={`Receipt for ${activePayment.id}`} src={activePayment.receiptUrl}></iframe>
+                )}
+              </div>
+
+              <aside className={styles.receiptDetails}>
+                <h3>Payment Details</h3>
+                <dl>
+                  <div><dt>Applicant</dt><dd>{activePayment.applicant}</dd></div>
+                  <div><dt>NIC</dt><dd>{activePayment.nic}</dd></div>
+                  <div><dt>Method</dt><dd>{activePayment.method}</dd></div>
+                  <div><dt>Amount</dt><dd>{activePayment.amount}</dd></div>
+                  <div><dt>Transaction ID</dt><dd>{activePayment.transId}</dd></div>
+                  <div><dt>Date & Time</dt><dd>{activePayment.date} at {activePayment.time}</dd></div>
+                </dl>
+
+                <label className={styles.statusControl}>
+                  Status
+                  <select value={receiptStatus} onChange={(event) => setReceiptStatus(event.target.value)}>
+                    <option>Pending</option>
+                    <option>Verified</option>
+                    <option>Completed</option>
+                    <option>Failed</option>
+                  </select>
+                </label>
+
+                <button className={styles.saveStatusBtn} onClick={saveReceiptStatus}>Save Status</button>
+              </aside>
             </div>
           </div>
         </div>

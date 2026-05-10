@@ -1,217 +1,202 @@
 "use client";
 
-import { useState } from "react";
-import AdminSidebar from "../../components/AdminSidebar";
-import styles from "./adminDashboard.module.css";
 import {
   FaBell,
-  FaChevronDown,
-  FaChevronRight,
+  FaChartLine,
+  FaCheckCircle,
   FaClock,
-  FaEllipsisV,
-  FaIdBadge,
-  FaSearch,
+  FaFileAlt,
+  FaPlus,
+  FaShieldAlt,
+  FaTimesCircle,
+  FaUserCog,
   FaUsers,
   FaUserTie,
 } from "react-icons/fa";
+import AdminSidebar from "../../components/AdminSidebar";
+import styles from "./adminDashboard.module.css";
 
-const overviewCards = [
-  { label: "Total Users", value: "1,248", change: "12.5%", direction: "up", icon: FaUsers, tone: "blue" },
-  { label: "Staff Members", value: "142", change: "8.2%", direction: "up", icon: FaUserTie, tone: "green" },
-  { label: "Active Permits", value: "568", change: "15.3%", direction: "up", icon: FaIdBadge, tone: "purple" },
-  { label: "Pending Requests", value: "74", change: "5.4%", direction: "down", icon: FaClock, tone: "orange" },
+const kpiCards = [
+  { label: "Total Users", value: "1,248", note: "+12.5% this month", icon: FaUsers, tone: "blue" },
+  { label: "Staff Members", value: "142", note: "8 active departments", icon: FaUserTie, tone: "green" },
+  { label: "Total Applications", value: "598", note: "May 2026 records", icon: FaFileAlt, tone: "purple" },
+  { label: "Pending Reviews", value: "74", note: "Needs staff action", icon: FaClock, tone: "gold" },
 ];
 
-const userGrowthData = {
-  thisYear: [260, 320, 500, 800, 980, 700, 870, 840, 950, 1110, 1280, 1370],
-  lastYear: [180, 250, 380, 540, 690, 640, 720, 790, 830, 910, 1040, 1160],
-};
-const approvalData = {
-  thisYear: [175, 248, 181, 241, 284, 247, 300, 265, 330, 301, 398, 472],
-  lastYear: [132, 190, 155, 210, 238, 221, 248, 232, 276, 260, 335, 382],
-};
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const statusCards = [
+  { label: "Approved", value: 382, percent: 64, icon: FaCheckCircle, tone: "approved" },
+  { label: "Pending", value: 148, percent: 25, icon: FaClock, tone: "pending" },
+  { label: "Rejected", value: 68, percent: 11, icon: FaTimesCircle, tone: "rejected" },
+];
 
 const activities = [
-  { name: "John Doe", email: "john.doe@email.com", action: "Applied for Permit", permit: "Construction Permit", date: "May 20, 2024 - 10:30 AM", status: "Pending", avatar: "JD" },
-  { name: "Jane Smith", email: "jane.smith@email.com", action: "Permit Approved", permit: "Business Permit", date: "May 20, 2024 - 09:15 AM", status: "Approved", avatar: "JS" },
-  { name: "Robert Brown", email: "robert.brown@email.com", action: "Submitted Documents", permit: "Event Permit", date: "May 19, 2024 - 04:45 PM", status: "Pending", avatar: "RB" },
-  { name: "Emily Davis", email: "emily.davis@email.com", action: "Permit Rejected", permit: "Signage Permit", date: "May 19, 2024 - 02:20 PM", status: "Rejected", avatar: "ED" },
+  { name: "Aruna Shantha", email: "aruna@example.com", action: "Application submitted", permit: "Tree Felling", date: "May 11, 2026", status: "Pending" },
+  { name: "Nalin Perera", email: "nalin@example.com", action: "Payment verified", permit: "Land Development", date: "May 10, 2026", status: "Approved" },
+  { name: "Saman Silva", email: "saman@example.com", action: "Documents reviewed", permit: "Water Usage", date: "May 10, 2026", status: "Pending" },
+  { name: "Kavindi Fernando", email: "kavindi@example.com", action: "Application rejected", permit: "Industrial Permit", date: "May 09, 2026", status: "Rejected" },
 ];
 
-function linePoints(values, width = 640, height = 220) {
-  const max = 1500;
-  const step = width / (values.length - 1);
-  return values.map((value, index) => {
-    const x = Math.round(index * step);
-    const y = Math.round(height - (value / max) * (height - 10));
-    return `${x},${y}`;
-  }).join(" ");
-}
+const staffPerformance = [
+  { name: "Document Verification", count: 86, color: "#246bfd" },
+  { name: "Payment Review", count: 64, color: "#18a75a" },
+  { name: "Permit Approval", count: 52, color: "#e59f13" },
+  { name: "Final Dispatch", count: 38, color: "#7c57e8" },
+];
+
+const quickActions = [
+  { label: "Add Application", icon: FaPlus },
+  { label: "Manage Users", icon: FaUserCog },
+  { label: "Security Settings", icon: FaShieldAlt },
+];
 
 export default function AdminDashboard() {
-  const [growthRange, setGrowthRange] = useState("thisYear");
-  const [approvalRange, setApprovalRange] = useState("thisYear");
-  const activeGrowth = userGrowthData[growthRange];
-  const points = linePoints(activeGrowth);
-  const activeApprovals = approvalData[approvalRange];
-  const maxApprovals = Math.max(...activeApprovals, 500);
+  const maxStaffCount = Math.max(...staffPerformance.map((item) => item.count));
 
   return (
     <div className={styles.wrapper}>
       <AdminSidebar active="dashboard" />
       <main className={styles.mainContent}>
-      
-        
-        <section className={styles.overviewGrid}>
-          {overviewCards.map((card) => {
+        <header className={styles.hero}>
+          <div>
+            <span className={styles.eyebrow}>Admin Portal</span>
+            <h1>Dashboard</h1>
+            <p>Monitor users, staff work, permit applications, and system activity from one command center.</p>
+          </div>
+          <div className={styles.heroMeta}>
+            <span><FaBell /> 6 alerts</span>
+            <strong>May 11, 2026</strong>
+          </div>
+        </header>
+
+        <section className={styles.kpiGrid}>
+          {kpiCards.map((card) => {
             const Icon = card.icon;
             return (
-              <article className={styles.overviewCard} key={card.label}>
-                <div className={`${styles.overviewIcon} ${styles[card.tone]}`}>
-                  <Icon />
-                </div>
+              <article className={styles.kpiCard} key={card.label}>
+                <span className={`${styles.kpiIcon} ${styles[card.tone]}`}><Icon /></span>
                 <div>
                   <p>{card.label}</p>
                   <strong>{card.value}</strong>
-                  <span className={card.direction === "up" ? styles.positive : styles.negative}>
-                    {card.direction === "up" ? "↑" : "↓"} {card.change} <small>from last month</small>
-                  </span>
+                  <small>{card.note}</small>
                 </div>
               </article>
             );
           })}
         </section>
 
-        <section className={styles.chartGrid}>
+        <section className={styles.dashboardGrid}>
           <article className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <h2>User Growth</h2>
-                <p>Total users registered per month</p>
+                <h2>Application Status</h2>
+                <p>Current permit workflow distribution</p>
               </div>
-              <label className={styles.chartSelectLabel}>
-                <select
-                  value={growthRange}
-                  onChange={(event) => setGrowthRange(event.target.value)}
-                  aria-label="User growth period"
-                >
-                  <option value="thisYear">This Year</option>
-                  <option value="lastYear">Last Year</option>
-                </select>
-                <FaChevronDown />
-              </label>
+              <FaChartLine />
             </div>
-            <div className={styles.lineChart}>
-              <svg viewBox="0 0 680 260" preserveAspectRatio="none" aria-label="User growth chart">
-                <defs>
-                  <linearGradient id="userGrowthFill" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#2563eb" stopOpacity="0.24" />
-                    <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                {[38, 86, 134, 182, 230].map((y) => <line key={y} x1="45" x2="665" y1={y} y2={y} className={styles.gridLine} />)}
-                <text x="0" y="236" className={styles.yLabel}>0</text>
-                <text x="0" y="188" className={styles.yLabel}>300</text>
-                <text x="0" y="140" className={styles.yLabel}>600</text>
-                <text x="0" y="92" className={styles.yLabel}>900</text>
-                <text x="0" y="44" className={styles.yLabel}>1,500</text>
-                <polyline points={`45,230 ${points.split(" ").map((point) => {
-                  const [x, y] = point.split(",").map(Number);
-                  return `${x + 45},${y + 10}`;
-                }).join(" ")} 665,230`} fill="url(#userGrowthFill)" />
-                <polyline points={points.split(" ").map((point) => {
-                  const [x, y] = point.split(",").map(Number);
-                  return `${x + 45},${y + 10}`;
-                }).join(" ")} className={styles.growthLine} />
-                {points.split(" ").map((point, index) => {
-                  const [x, y] = point.split(",").map(Number);
-                  return <circle key={months[index]} cx={x + 45} cy={y + 10} r="5" className={styles.linePoint} />;
-                })}
-              </svg>
-              <div className={styles.monthLabels}>{months.map((month) => <span key={month}>{month}</span>)}</div>
+            <div className={styles.statusGrid}>
+              {statusCards.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div className={styles.statusCard} key={item.label}>
+                    <div className={styles.statusTop}>
+                      <span className={styles[item.tone]}><Icon /></span>
+                      <strong>{item.value}</strong>
+                    </div>
+                    <p>{item.label}</p>
+                    <div className={styles.progressTrack}>
+                      <i className={styles[item.tone]} style={{ width: `${item.percent}%` }} />
+                    </div>
+                    <small>{item.percent}% of applications</small>
+                  </div>
+                );
+              })}
             </div>
           </article>
 
           <article className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
-                <h2>Permit Approvals</h2>
-                <p>Monthly permit approval statistics</p>
+                <h2>Staff Workload</h2>
+                <p>Completed tasks by section</p>
               </div>
-              <label className={styles.chartSelectLabel}>
-                <select
-                  value={approvalRange}
-                  onChange={(event) => setApprovalRange(event.target.value)}
-                  aria-label="Permit approvals period"
-                >
-                  <option value="thisYear">This Year</option>
-                  <option value="lastYear">Last Year</option>
-                </select>
-                <FaChevronDown />
-              </label>
             </div>
-            <div className={styles.barChart}>
-              <svg viewBox="0 0 680 260" preserveAspectRatio="none" aria-label="Permit approvals chart">
-                <defs>
-                  <linearGradient id="permitBarFill" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#3b82f6" />
-                    <stop offset="100%" stopColor="#185de8" />
-                  </linearGradient>
-                </defs>
-                {[38, 86, 134, 182, 230].map((y) => <line key={y} x1="45" x2="665" y1={y} y2={y} className={styles.gridLine} />)}
-                {[0, 100, 200, 300, 400, 500].map((label, index) => <text key={label} x="0" y={235 - index * 48} className={styles.yLabel}>{label}</text>)}
-                {activeApprovals.map((value, index) => {
-                  const barHeight = Math.round((value / maxApprovals) * 190);
-                  const x = 66 + index * 50;
-                  const y = 230 - barHeight;
-                  return <rect key={months[index]} x={x} y={y} width="22" height={barHeight} rx="3" className={styles.bar} />;
-                })}
-              </svg>
-              <div className={styles.monthLabels}>{months.map((month) => <span key={month}>{month}</span>)}</div>
+            <div className={styles.workloadList}>
+              {staffPerformance.map((item) => (
+                <div className={styles.workloadItem} key={item.name}>
+                  <span>{item.name}</span>
+                  <div>
+                    <b style={{ width: `${Math.round((item.count / maxStaffCount) * 100)}%`, background: item.color }} />
+                  </div>
+                  <em>{item.count}</em>
+                </div>
+              ))}
             </div>
           </article>
         </section>
 
-        <section className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <h2>Recent Activities</h2>
-            <button>View All <FaChevronRight /></button>
-          </div>
-          <div className={styles.tableWrap}>
-            <table className={styles.activityTable}>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Action</th>
-                  <th>Permit Type</th>
-                  <th>Date &amp; Time</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {activities.map((activity) => (
-                  <tr key={activity.email}>
-                    <td>
-                      <div className={styles.userCell}>
-                        <span>{activity.avatar}</span>
-                        <div>
-                          <strong>{activity.name}</strong>
-                          <small>{activity.email}</small>
-                        </div>
-                      </div>
-                    </td>
-                    <td>{activity.action}</td>
-                    <td>{activity.permit}</td>
-                    <td>{activity.date}</td>
-                    <td><span className={`${styles.statusPill} ${styles[activity.status.toLowerCase()]}`}>{activity.status}</span></td>
-                    <td><button className={styles.moreButton} aria-label={`More actions for ${activity.name}`}><FaEllipsisV /></button></td>
+        <section className={styles.lowerGrid}>
+          <article className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Recent Activities</h2>
+                <p>Latest user and staff actions</p>
+              </div>
+            </div>
+            <div className={styles.tableWrap}>
+              <table className={styles.activityTable}>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Permit Type</th>
+                    <th>Date</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {activities.map((activity) => (
+                    <tr key={`${activity.email}-${activity.action}`}>
+                      <td>
+                        <div className={styles.userCell}>
+                          <span>{activity.name.split(" ").map((part) => part[0]).join("")}</span>
+                          <div>
+                            <strong>{activity.name}</strong>
+                            <small>{activity.email}</small>
+                          </div>
+                        </div>
+                      </td>
+                      <td>{activity.action}</td>
+                      <td>{activity.permit}</td>
+                      <td>{activity.date}</td>
+                      <td><span className={`${styles.statusPill} ${styles[activity.status.toLowerCase()]}`}>{activity.status}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <aside className={styles.sidePanel}>
+            <h2>Quick Actions</h2>
+            <div className={styles.quickActions}>
+              {quickActions.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button type="button" key={item.label}>
+                    <Icon />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className={styles.systemBox}>
+              <FaShieldAlt />
+              <div>
+                <strong>System Healthy</strong>
+                <span>All services are running normally.</span>
+              </div>
+            </div>
+          </aside>
         </section>
       </main>
     </div>

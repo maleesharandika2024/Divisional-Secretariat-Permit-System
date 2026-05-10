@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import UserSidebar from "@/app/components/UserSidebar";
 import styles from "./notifications.module.css";
 import {
@@ -16,54 +16,6 @@ import {
   FaInfo,
   FaRegFileAlt,
 } from "react-icons/fa";
-
-const initialNotifications = [
-  {
-    id: 1,
-    type: "approval",
-    title: "Application Approved",
-    message: "Your Residential Building Permit has been approved.",
-    date: "2026-04-05",
-    time: "10:30 AM",
-    read: false,
-  },
-  {
-    id: 2,
-    type: "alert",
-    title: "Permit Expiring Soon",
-    message: "Your Environmental Clearance certificate will expire in 30 days.",
-    date: "2026-04-01",
-    time: "09:15 AM",
-    read: false,
-  },
-  {
-    id: 3,
-    type: "payment",
-    title: "Payment Received",
-    message: "We have received your payment for Land Use Conversion.",
-    date: "2026-03-20",
-    time: "02:45 PM",
-    read: true,
-  },
-  {
-    id: 4,
-    type: "info",
-    title: "System Maintenance",
-    message: "The portal will be under maintenance on 2026-04-20 from 10 PM to 2 AM.",
-    date: "2026-03-15",
-    time: "04:00 PM",
-    read: true,
-  },
-  {
-    id: 5,
-    type: "document",
-    title: "Document Requested",
-    message: "Additional documents are required for your Commercial License application.",
-    date: "2026-03-10",
-    time: "11:20 AM",
-    read: true,
-  },
-];
 
 const filters = [
   { key: "All", label: "All" },
@@ -90,26 +42,87 @@ const formatDate = (date) =>
   });
 
 export default function Notifications() {
-  const [notifications, setNotifications] = useState(initialNotifications);
+  const [notifications, setNotifications] = useState([]);
   const [filterType, setFilterType] = useState("All");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadNotifications = async () => {
+      try {
+        const rawUser = localStorage.getItem("user");
+        if (!rawUser) return;
+        const user = JSON.parse(rawUser);
+        if (!user?.id) return;
+
+        const response = await fetch(`/api/notifications?userId=${encodeURIComponent(user.id)}`);
+        if (!response.ok) throw new Error("Failed to load notifications");
+        const data = await response.json();
+        const serverNotifications = (data.notifications || []).map((notification) => {
+          const createdAt = notification.createdAt || notification.created_at || new Date().toISOString();
+          const createdDate = new Date(createdAt);
+          return {
+            id: notification.id,
+            type: notification.type || "info",
+            title: notification.title || "Notification",
+            message: notification.message || "",
+            date: createdAt,
+            time: createdDate.toLocaleTimeString("en-US", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            read: Boolean(notification.read || notification.is_read),
+          };
+        });
+
+        setNotifications(serverNotifications);
+      } catch (error) {
+        console.error("Failed to load notifications", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadNotifications();
+  }, []);
 
   const filteredNotifications = notifications.filter(
     (notification) => filterType === "All" || notification.type === filterType
   );
   const unreadCount = notifications.filter((notification) => !notification.read).length;
 
-  const handleMarkAsRead = (id) => {
+  const handleMarkAsRead = async (id) => {
     setNotifications((current) =>
       current.map((notification) =>
         notification.id === id ? { ...notification, read: true } : notification
       )
     );
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+    } catch (error) {
+      console.error("Failed to mark notification as read", error);
+    }
   };
 
-  const handleMarkAllAsRead = () => {
+  const handleMarkAllAsRead = async () => {
     setNotifications((current) =>
       current.map((notification) => ({ ...notification, read: true }))
     );
+    try {
+      const rawUser = localStorage.getItem("user");
+      const user = rawUser ? JSON.parse(rawUser) : null;
+      if (!user?.id) return;
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, markAll: true }),
+      });
+    } catch (error) {
+      console.error("Failed to mark notifications as read", error);
+    }
   };
 
   return (
@@ -200,7 +213,7 @@ export default function Notifications() {
               })
             ) : (
               <div className={styles.noResults}>
-                <p>No notifications found</p>
+                <p>{loading ? "Loading notifications..." : "No notifications found"}</p>
               </div>
             )}
           </section>

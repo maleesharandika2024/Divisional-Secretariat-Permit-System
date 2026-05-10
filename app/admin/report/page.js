@@ -1,235 +1,215 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import styles from "./report.module.css";
-import AdminSidebar from "../../components/AdminSidebar";
 import {
-  FaCheck,
-  FaChevronDown,
-  FaChevronRight,
+  FaChartBar,
+  FaCheckCircle,
   FaClock,
   FaDownload,
   FaFileAlt,
   FaFilter,
-  FaHome,
-  FaRegFileAlt,
-  FaTimes,
-  FaArrowUp,
-  FaArrowDown,
+  FaPrint,
+  FaUsers,
+  FaUserTie,
 } from "react-icons/fa";
+import AdminSidebar from "../../components/AdminSidebar";
+import styles from "./report.module.css";
 
 const permitRows = [
-  { type: "Construction Permit", total: 468, approved: 341, pending: 85, rejected: 42, rate: "72.9%", tone: "orange" },
-  { type: "Business Permit", total: 321, approved: 231, pending: 65, rejected: 25, rate: "72.0%", tone: "blue" },
-  { type: "Event Permit", total: 189, approved: 146, pending: 30, rejected: 13, rate: "77.2%", tone: "indigo" },
-  { type: "Signage Permit", total: 143, approved: 96, pending: 28, rejected: 19, rate: "67.1%", tone: "indigo" },
-  { type: "Other Permits", total: 127, approved: 82, pending: 37, rejected: 8, rate: "64.6%", tone: "gray" },
+  { type: "Tree Felling", total: 248, approved: 184, pending: 42, rejected: 22, revenue: 920000 },
+  { type: "Land Development", total: 136, approved: 94, pending: 28, rejected: 14, revenue: 1410000 },
+  { type: "Water Usage", total: 92, approved: 66, pending: 18, rejected: 8, revenue: 330000 },
+  { type: "Industrial Permit", total: 78, approved: 52, pending: 17, rejected: 9, revenue: 780000 },
+  { type: "Mining Permit", total: 44, approved: 28, pending: 10, rejected: 6, revenue: 700000 },
+];
+
+const staffRows = [
+  { name: "S. Fernando", role: "Document Officer", completed: 86, pending: 14, rate: 86 },
+  { name: "N. Perera", role: "Payment Officer", completed: 72, pending: 10, rate: 88 },
+  { name: "A. Silva", role: "Permit Officer", completed: 64, pending: 18, rate: 78 },
+  { name: "M. Jayawardena", role: "Supervisor", completed: 51, pending: 8, rate: 86 },
 ];
 
 const recentReports = [
-  ["Monthly Permit Summary - May 2024", "Permit Report", "May 31, 2024"],
-  ["User Activity Report - May 2024", "User Report", "May 31, 2024"],
-  ["Staff Performance Report - May 2024", "Staff Report", "May 30, 2024"],
-  ["Permit Status Report - May 2024", "Permit Report", "May 30, 2024"],
-  ["Daily Activity Log - May 30, 2024", "Activity Log", "May 30, 2024"],
+  { name: "Monthly Permit Summary", type: "Permit Report", date: "May 10, 2026" },
+  { name: "Staff Performance Summary", type: "Staff Report", date: "May 09, 2026" },
+  { name: "Payment Collection Summary", type: "Revenue Report", date: "May 08, 2026" },
+  { name: "Application Status Summary", type: "Application Report", date: "May 07, 2026" },
 ];
 
+const formatCurrency = (value) =>
+  new Intl.NumberFormat("en-LK", {
+    style: "currency",
+    currency: "LKR",
+    minimumFractionDigits: 2,
+  }).format(value).replace("LKR", "Rs.");
+
 export default function AdminReports() {
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [dateRange, setDateRange] = useState("May 1, 2024 - May 31, 2024");
   const [permitType, setPermitType] = useState("All");
   const [status, setStatus] = useState("All");
-  const [reportType, setReportType] = useState("All");
-
-  const filteredRows = useMemo(() => {
-    return permitRows.filter((row) => permitType === "All" || row.type === permitType);
-  }, [permitType]);
+  const [range, setRange] = useState("May 2026");
 
   const visibleRows = useMemo(() => {
-    return filteredRows.map((row) => {
-      const total = status === "Approved" ? row.approved : status === "Pending" ? row.pending : status === "Rejected" ? row.rejected : row.total;
-      return { ...row, visibleTotal: total };
-    }).filter((row) => row.visibleTotal > 0);
-  }, [filteredRows, status]);
+    return permitRows
+      .filter((row) => permitType === "All" || row.type === permitType)
+      .map((row) => {
+        const visibleTotal =
+          status === "Approved" ? row.approved :
+          status === "Pending" ? row.pending :
+          status === "Rejected" ? row.rejected :
+          row.total;
+        return { ...row, visibleTotal };
+      });
+  }, [permitType, status]);
 
   const totals = useMemo(() => {
-    const total = filteredRows.reduce((sum, row) => sum + row.total, 0);
-    const approved = filteredRows.reduce((sum, row) => sum + row.approved, 0);
-    const pending = filteredRows.reduce((sum, row) => sum + row.pending, 0);
-    const rejected = filteredRows.reduce((sum, row) => sum + row.rejected, 0);
-    const completion = total ? ((approved / total) * 100).toFixed(1) : "0.0";
-    return { total, approved, pending, rejected, completion };
-  }, [filteredRows]);
+    return visibleRows.reduce(
+      (acc, row) => ({
+        total: acc.total + row.total,
+        approved: acc.approved + row.approved,
+        pending: acc.pending + row.pending,
+        rejected: acc.rejected + row.rejected,
+        revenue: acc.revenue + row.revenue,
+      }),
+      { total: 0, approved: 0, pending: 0, rejected: 0, revenue: 0 }
+    );
+  }, [visibleRows]);
 
-  const filteredReports = useMemo(() => {
-    return recentReports.filter(([, type]) => reportType === "All" || type === reportType);
-  }, [reportType]);
+  const approvalRate = totals.total ? Math.round((totals.approved / totals.total) * 100) : 0;
+  const maxTotal = Math.max(...visibleRows.map((row) => row.visibleTotal), 1);
 
-  const maxVisibleTotal = Math.max(...visibleRows.map((row) => row.visibleTotal), 1);
-  const approvedPct = totals.total ? (totals.approved / totals.total) * 100 : 0;
-  const pendingPct = totals.total ? (totals.pending / totals.total) * 100 : 0;
-  const rejectedPct = Math.max(0, 100 - approvedPct - pendingPct);
-  const donutStyle = {
-    background: `conic-gradient(#54c77f 0 ${approvedPct}%, #ffac22 ${approvedPct}% ${approvedPct + pendingPct}%, #ff4b4b ${approvedPct + pendingPct}% 100%)`,
-  };
-  const kpis = [
-    { label: "Total Permits", value: totals.total.toLocaleString(), icon: FaFileAlt, tone: "blue", delta: "12.5%", direction: "up" },
-    { label: "Approved Permits", value: totals.approved.toLocaleString(), icon: FaCheck, tone: "green", delta: "15.3%", direction: "up" },
-    { label: "Pending Permits", value: totals.pending.toLocaleString(), icon: FaClock, tone: "orange", delta: "4.8%", direction: "down" },
-    { label: "Rejected Permits", value: totals.rejected.toLocaleString(), icon: FaTimes, tone: "red", delta: "8.2%", direction: "down" },
-    { label: "Completion Rate", value: `${totals.completion}%`, icon: FaRegFileAlt, tone: "purple", delta: "6.4%", direction: "up" },
-  ];
-
-  const resetFilters = () => {
-    setDateRange("May 1, 2024 - May 31, 2024");
-    setPermitType("All");
-    setStatus("All");
-    setReportType("All");
+  const handleExport = () => {
+    const headers = ["Permit Type", "Total", "Approved", "Pending", "Rejected", "Revenue"];
+    const rows = visibleRows.map((row) => [
+      row.type,
+      row.total,
+      row.approved,
+      row.pending,
+      row.rejected,
+      formatCurrency(row.revenue),
+    ]);
+    const csv = [headers, ...rows].map((line) => line.map((cell) => `"${cell}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "admin-report.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
   };
 
   return (
     <div className={styles.wrapper}>
       <AdminSidebar active="reports" />
       <main className={styles.mainContent}>
-        <header className={styles.topbar}>
-          <div className={styles.titleGroup}>
-            
+        <header className={styles.hero}>
+          <div>
+            <span className={styles.eyebrow}>Admin Portal</span>
             <h1>Reports &amp; Analytics</h1>
+            <p>Monitor permit activity, staff performance, and revenue across the Divisional Secretariat permit system.</p>
           </div>
-          <div className={styles.toolbar}>
-            <select className={styles.dateButton} value={dateRange} onChange={(event) => setDateRange(event.target.value)} aria-label="Date range">
-              <option>May 1, 2024 - May 31, 2024</option>
-              <option>May 1, 2024 - May 15, 2024</option>
-              <option>May 16, 2024 - May 31, 2024</option>
-              <option>April 1, 2024 - April 30, 2024</option>
-            </select>
-            <button className={`${styles.toolButton} ${filtersOpen ? styles.activeToolButton : ""}`} onClick={() => setFiltersOpen((open) => !open)}><FaFilter /> Filters</button>
-            <button className={styles.toolButton}><FaDownload /> Export</button>
-           
+          <div className={styles.heroActions}>
+            <button type="button" onClick={() => window.print()}><FaPrint /> Print</button>
+            <button type="button" onClick={handleExport} className={styles.primaryAction}><FaDownload /> Export</button>
           </div>
         </header>
 
-        {filtersOpen && (
-          <section className={styles.filterPanel}>
-            <label>
-              Permit Type
-              <select value={permitType} onChange={(event) => setPermitType(event.target.value)}>
-                <option>All</option>
-                {permitRows.map((row) => <option key={row.type}>{row.type}</option>)}
-              </select>
-            </label>
-            <label>
-              Status
-              <select value={status} onChange={(event) => setStatus(event.target.value)}>
-                <option>All</option>
-                <option>Approved</option>
-                <option>Pending</option>
-                <option>Rejected</option>
-              </select>
-            </label>
-            <label>
-              Recent Report Type
-              <select value={reportType} onChange={(event) => setReportType(event.target.value)}>
-                <option>All</option>
-                <option>Permit Report</option>
-                <option>User Report</option>
-                <option>Staff Report</option>
-                <option>Activity Log</option>
-              </select>
-            </label>
-            <div className={styles.filterActions}>
-              <button type="button" onClick={resetFilters}>Reset</button>
-              <button type="button" onClick={() => setFiltersOpen(false)}>Apply</button>
-            </div>
-          </section>
-        )}
-
-        <section className={styles.kpiGrid}>
-          {kpis.map((item) => {
-            const Icon = item.icon;
-            const DeltaIcon = item.direction === "up" ? FaArrowUp : FaArrowDown;
-            return (
-              <article className={styles.kpiCard} key={item.label}>
-                <div className={`${styles.kpiIcon} ${styles[item.tone]}`}><Icon /></div>
-                <div>
-                  <p>{item.label}</p>
-                  <strong>{item.value}</strong>
-                  <span className={item.direction === "up" ? styles.positive : styles.negative}>
-                    <DeltaIcon /> {item.delta} <small>from last month</small>
-                  </span>
-                </div>
-              </article>
-            );
-          })}
+        <section className={styles.filterBar}>
+          <label>
+            <FaFilter />
+            Month
+            <select value={range} onChange={(event) => setRange(event.target.value)}>
+              <option>May 2026</option>
+              <option>April 2026</option>
+              <option>March 2026</option>
+            </select>
+          </label>
+          <label>
+            Permit Type
+            <select value={permitType} onChange={(event) => setPermitType(event.target.value)}>
+              <option>All</option>
+              {permitRows.map((row) => <option key={row.type}>{row.type}</option>)}
+            </select>
+          </label>
+          <label>
+            Status
+            <select value={status} onChange={(event) => setStatus(event.target.value)}>
+              <option>All</option>
+              <option>Approved</option>
+              <option>Pending</option>
+              <option>Rejected</option>
+            </select>
+          </label>
         </section>
 
-        <section className={styles.analyticsGrid}>
-          <article className={`${styles.panel} ${styles.trendPanel}`}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2>Permit Trend</h2>
-                <p>Total permits over time</p>
-              </div>
-              <button className={styles.smallSelect}>Weekly <FaChevronDown /></button>
-            </div>
-            <div className={styles.lineChart}>
-              <svg viewBox="0 0 620 250" preserveAspectRatio="none" aria-label="Permit trend line chart">
-                <defs>
-                  <linearGradient id="trendFill" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#2563eb" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                {[40, 90, 140, 190].map((y) => <line key={y} x1="38" x2="606" y1={y} y2={y} className={styles.gridLine} />)}
-                <polyline points="54,170 172,145 290,102 408,82 544,120 544,210 54,210" fill="url(#trendFill)" />
-                <polyline points="54,170 172,145 290,102 408,82 544,120" fill="none" className={styles.trendLine} />
-                {[
-                  [54, 170, "180"],
-                  [172, 145, "220"],
-                  [290, 102, "280"],
-                  [408, 82, "310"],
-                  [544, 120, "258"],
-                ].map(([x, y, label]) => (
-                  <g key={label}>
-                    <circle cx={x} cy={y} r="5" className={styles.point} />
-                    <text x={x} y={y - 18} textAnchor="middle" className={styles.chartLabel}>{label}</text>
-                  </g>
-                ))}
-              </svg>
-              <div className={styles.xLabels}><span>May 1-7</span><span>May 8-14</span><span>May 15-21</span><span>May 22-28</span><span>May 29-31</span></div>
-            </div>
+        <section className={styles.kpiGrid}>
+          <article className={styles.kpiCard}>
+            <span className={styles.blueIcon}><FaFileAlt /></span>
+            <p>Total Permits</p>
+            <strong>{totals.total}</strong>
+            <small>{range}</small>
           </article>
-
-          <article className={`${styles.panel} ${styles.donutPanel}`}>
-            <div className={styles.panelHeader}>
-              <div>
-                <h2>Permit Status Distribution</h2>
-                <p>Distribution by status</p>
-              </div>
-            </div>
-            <div className={styles.donutWrap}>
-              <div className={styles.donut} style={donutStyle}><span>{totals.total.toLocaleString()}</span><small>Total</small></div>
-              <div className={styles.legend}>
-                <p><i className={styles.dotGreen}></i>Approved <strong>{totals.approved.toLocaleString()} ({approvedPct.toFixed(1)}%)</strong></p>
-                <p><i className={styles.dotOrange}></i>Pending <strong>{totals.pending.toLocaleString()} ({pendingPct.toFixed(1)}%)</strong></p>
-                <p><i className={styles.dotRed}></i>Rejected <strong>{totals.rejected.toLocaleString()} ({rejectedPct.toFixed(1)}%)</strong></p>
-              </div>
-            </div>
+          <article className={styles.kpiCard}>
+            <span className={styles.greenIcon}><FaCheckCircle /></span>
+            <p>Approved</p>
+            <strong>{totals.approved}</strong>
+            <small>{approvalRate}% approval rate</small>
           </article>
+          <article className={styles.kpiCard}>
+            <span className={styles.goldIcon}><FaClock /></span>
+            <p>Pending</p>
+            <strong>{totals.pending}</strong>
+            <small>Awaiting staff action</small>
+          </article>
+          <article className={styles.kpiCard}>
+            <span className={styles.purpleIcon}><FaUsers /></span>
+            <p>Active Staff</p>
+            <strong>{staffRows.length}</strong>
+            <small>Assigned officers</small>
+          </article>
+          <article className={styles.kpiCard}>
+            <span className={styles.redIcon}><FaChartBar /></span>
+            <p>Total Revenue</p>
+            <strong>{formatCurrency(totals.revenue)}</strong>
+            <small>Collected fees</small>
+          </article>
+        </section>
 
-          <article className={`${styles.panel} ${styles.barPanel}`}>
+        <section className={styles.dashboardGrid}>
+          <article className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
                 <h2>Permits by Type</h2>
-                <p>Top permit types by count</p>
+                <p>Filtered by {status.toLowerCase()} status</p>
               </div>
             </div>
-            <div className={styles.barChart}>
+            <div className={styles.barList}>
               {visibleRows.map((row) => (
                 <div className={styles.barRow} key={row.type}>
                   <span>{row.type}</span>
-                  <div><b style={{ width: `${Math.round((row.visibleTotal / maxVisibleTotal) * 100)}%` }}></b></div>
+                  <div><b style={{ width: `${Math.round((row.visibleTotal / maxTotal) * 100)}%` }} /></div>
                   <em>{row.visibleTotal}</em>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <article className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h2>Staff Performance</h2>
+                <p>Completed work by officer</p>
+              </div>
+            </div>
+            <div className={styles.staffList}>
+              {staffRows.map((staff) => (
+                <div className={styles.staffItem} key={staff.name}>
+                  <span><FaUserTie /></span>
+                  <div>
+                    <strong>{staff.name}</strong>
+                    <small>{staff.role}</small>
+                    <i><b style={{ width: `${staff.rate}%` }} /></i>
+                  </div>
+                  <em>{staff.completed}</em>
                 </div>
               ))}
             </div>
@@ -239,51 +219,59 @@ export default function AdminReports() {
         <section className={styles.tableGrid}>
           <article className={styles.panel}>
             <div className={styles.panelHeader}>
-              <h2>Permit Reports</h2>
-              <button className={styles.viewAll}>View All</button>
+              <div>
+                <h2>Permit Report</h2>
+                <p>{visibleRows.length} permit categories</p>
+              </div>
             </div>
-            <table className={styles.reportTable}>
-              <thead><tr><th>Permit Type</th><th>Total</th><th>Approved</th><th>Pending</th><th>Rejected</th><th>Approval Rate</th></tr></thead>
-              <tbody>
-                {visibleRows.map((row) => (
-                  <tr key={row.type}>
-                    <td><span className={`${styles.fileBadge} ${styles[row.tone]}`}><FaRegFileAlt /></span>{row.type}</td>
-                    <td>{row.visibleTotal}</td>
-                    <td className={styles.approvedText}>{row.approved}</td>
-                    <td className={styles.pendingText}>{row.pending}</td>
-                    <td className={styles.rejectedText}>{row.rejected}</td>
-                    <td><span className={styles.rate}>{row.rate}<i style={{ width: row.rate }}></i></span></td>
+            <div className={styles.tableWrap}>
+              <table className={styles.reportTable}>
+                <thead>
+                  <tr>
+                    <th>Permit Type</th>
+                    <th>Total</th>
+                    <th>Approved</th>
+                    <th>Pending</th>
+                    <th>Rejected</th>
+                    <th>Revenue</th>
                   </tr>
-                ))}
-                <tr className={styles.totalRow}><td>Total</td><td>{totals.total.toLocaleString()}</td><td>{totals.approved.toLocaleString()}</td><td>{totals.pending.toLocaleString()}</td><td>{totals.rejected.toLocaleString()}</td><td>{totals.completion}%</td></tr>
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {visibleRows.map((row) => (
+                    <tr key={row.type}>
+                      <td>{row.type}</td>
+                      <td>{row.total}</td>
+                      <td><span className={styles.approvedBadge}>{row.approved}</span></td>
+                      <td><span className={styles.pendingBadge}>{row.pending}</span></td>
+                      <td><span className={styles.rejectedBadge}>{row.rejected}</span></td>
+                      <td className={styles.amount}>{formatCurrency(row.revenue)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </article>
 
           <article className={styles.panel}>
             <div className={styles.panelHeader}>
-              <h2>Recent Reports</h2>
-              <button className={styles.viewAll}>View All <FaChevronRight /></button>
+              <div>
+                <h2>Recent Reports</h2>
+                <p>Generated report files</p>
+              </div>
             </div>
-            <table className={styles.recentTable}>
-              <thead><tr><th>Report Name</th><th>Type</th><th>Generated On</th><th>Action</th></tr></thead>
-              <tbody>
-                {filteredReports.map(([name, type, date]) => (
-                  <tr key={name}><td>{name}</td><td>{type}</td><td>{date}</td><td><button aria-label={`Download ${name}`}><FaDownload /></button></td></tr>
-                ))}
-              </tbody>
-            </table>
+            <div className={styles.recentList}>
+              {recentReports.map((report) => (
+                <div className={styles.recentItem} key={report.name}>
+                  <span><FaFileAlt /></span>
+                  <div>
+                    <strong>{report.name}</strong>
+                    <small>{report.type} | {report.date}</small>
+                  </div>
+                  <button type="button" aria-label={`Download ${report.name}`}><FaDownload /></button>
+                </div>
+              ))}
+            </div>
           </article>
-        </section>
-
-        <section className={styles.insightsPanel}>
-          <h2>Insights &amp; Analytics</h2>
-          <div className={styles.insightsGrid}>
-            <article className={styles.insightGreen}><FaArrowUp /><div><strong>Highest Growth</strong><span>Construction Permits</span><small>18.6% vs last month</small></div></article>
-            <article className={styles.insightBlue}><FaClock /><div><strong>Most Pending</strong><span>Business Permits</span><small>65 pending</small></div></article>
-            <article className={styles.insightGold}><FaHome /><div><strong>Best Performance</strong><span>Event Permits</span><small>77.2% approval rate</small></div></article>
-            <article className={styles.insightRed}><FaArrowDown /><div><strong>Needs Attention</strong><span>Signage Permits</span><small>67.1% approval rate</small></div></article>
-          </div>
         </section>
       </main>
     </div>

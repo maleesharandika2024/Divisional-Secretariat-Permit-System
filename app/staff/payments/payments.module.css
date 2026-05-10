@@ -244,65 +244,200 @@
     grid-template-columns: 1fr;
   }
 }
-.pillOnline { background:#d4edda; color:#155724; }
-.pillSlip { background:#fff3cd; color:#856404; }
-.tableCard { background:white; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); overflow:hidden; }
-.tableCard table { width:100%; border-collapse: collapse; }
-.tableCard table th { background:#f8f9fa; padding:15px; border-bottom:2px solid #eee; }
-.tableCard table td { padding:15px; border-bottom:1px solid #eee; }
-.btnAction { padding:8px 15px;
-     border-radius:5px; border:none; font-weight:bold; cursor:pointer; }
-.btnView { background:#1976d2;
-     color:white; }
-.btnVerify {
-     background:#00ff6a;
-     color:black; }
-
-/* Receipt options panel */
-.receiptOptions {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  width: 340px;
-  background: white;
-  border-radius: 10px;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-  z-index: 1100;
-  overflow: hidden;
-}
-.optionsHeader {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:12px 14px;
-  border-bottom:1px solid #eee;
-  background:#fafafa;
-}
-.closeOptions { background:transparent; border:none; font-size:16px; cursor:pointer; }
-.optionsBody { padding:12px 14px; }
-.optionRow { margin-bottom:8px; font-size:14px; }
-.optionsActions { display:flex; gap:8px; margin-top:12px; }
-
-/* Modal styles */
 .modalOverlay {
   position:fixed;
   inset:0;
-  background: rgba(0,0,0,0.45);
+  background: rgba(7, 20, 42, 0.58);
   display:flex;
   align-items:center;
   justify-content:center;
   z-index: 1200;
+  padding: 24px;
 }
+
 .modalContent {
-  width: 90%;
-  max-width: 1100px;
-  height: 80vh;
+  width: min(1180px, 96vw);
+  max-height: 88vh;
   background:white;
-  border-radius:10px;
+  border-radius:14px;
   overflow:hidden;
   display:flex;
   flex-direction:column;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.26);
 }
-.modalHeader { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid #eee; }
-.closeModalBtn { background:transparent; border:none; font-size:18px; cursor:pointer; }
-.modalBody { flex:1; }
+
+.modalHeader {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap: 16px;
+  padding:16px 20px;
+  border-bottom:1px solid #e5edf7;
+  background:#f8fbff;
+}
+
+.modalHeader strong,
+.modalHeader span {
+  display: block;
+}
+
+.modalHeader strong {
+  color: #10213f;
+  font-size: 18px;
+}
+
+.modalHeader span {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.closeModalBtn {
+  min-height: 36px;
+  padding: 0 14px;
+  background:#ffffff;
+  border:1px solid #cfd9e8;
+  border-radius: 8px;
+  color: #10213f;
+  font-size:13px;
+  font-weight: 700;
+  cursor:pointer;
+}
+
+.modalBody {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 0;
+  flex:1;
+}
+
+.receiptPreview {
+  min-height: 620px;
+  max-height: calc(88vh - 70px);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 22px;
+  background: #eef3f9;
+}
+
+.receiptPreview img,
+.receiptPreview iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 560px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+.receiptPreview img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.receiptDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  border-left: 1px solid #e5edf7;
+  background: #ffffff;
+}
+
+.receiptDetails h3 {
+  margin: 0;
+  color: #10213f;
+  font-size: 18px;
+}
+
+.receiptDetails dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.receiptDetails dl div {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.receiptDetails dt {
+  margin-bottom: 4px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.receiptDetails dd {
+  margin: 0;
+  color: #10213f;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.statusControl {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  color: #10213f;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.statusControl select {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #cfd9e8;
+  border-radius: 8px;
+  background: #fbfdff;
+  color: #10213f;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.saveStatusBtn {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: #1976d2;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.saveStatusBtn:hover {
+  background: #0d47a1;
+}
+
+@media (max-width: 900px) {
+  .modalOverlay {
+    padding: 12px;
+  }
+
+  .modalBody {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  .receiptPreview {
+    min-height: 420px;
+  }
+
+  .receiptPreview iframe {
+    min-height: 420px;
+  }
+
+  .receiptDetails {
+    border-left: 0;
+    border-top: 1px solid #e5edf7;
+  }
+}

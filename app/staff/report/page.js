@@ -1,241 +1,201 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import {
+  FaCheckCircle,
+  FaClock,
+  FaDownload,
+  FaFileAlt,
+  FaFilter,
+  FaPrint,
+  FaTimesCircle,
+} from 'react-icons/fa';
 import styles from './report.module.css';
 
-export default function Report(){
-  const [reportType, setReportType] = useState('revenue');
-  const [fromDate, setFromDate] = useState('2026-01-01');
-  const [toDate, setToDate] = useState('2026-04-15');
+const reportRows = [
+  { date: 'May 10, 2026', type: 'Tree Felling', submitted: 18, approved: 12, pending: 4, rejected: 2, revenue: 60000 },
+  { date: 'May 09, 2026', type: 'Land Development', submitted: 10, approved: 7, pending: 2, rejected: 1, revenue: 70000 },
+  { date: 'May 08, 2026', type: 'Water Usage', submitted: 8, approved: 5, pending: 2, rejected: 1, revenue: 25000 },
+  { date: 'May 07, 2026', type: 'Industrial Permit', submitted: 12, approved: 8, pending: 3, rejected: 1, revenue: 80000 },
+  { date: 'May 06, 2026', type: 'Mining Permit', submitted: 6, approved: 3, pending: 2, rejected: 1, revenue: 75000 },
+];
 
-  const reportData = {
-    revenue: [
-      { date: 'Apr 15, 2026', category: 'Tree Felling', approved: 45, rejected: 12, revenue: 'Rs. 112,500' },
-      { date: 'Apr 12, 2026', category: 'Land Development', approved: 28, rejected: 5, revenue: 'Rs. 280,000' },
-      { date: 'Apr 10, 2026', category: 'Water Usage', approved: 15, rejected: 3, revenue: 'Rs. 75,000' },
-      { date: 'Apr 08, 2026', category: 'Mining', approved: 8, rejected: 2, revenue: 'Rs. 200,000' },
-      { date: 'Apr 05, 2026', category: 'Industrial', approved: 20, rejected: 8, revenue: 'Rs. 150,000' },
-    ],
-    applications: [
-      { date: 'Apr 15, 2026', category: 'Tree Felling', submitted: 52, approved: 45, rejected: 12, pending: 8 },
-      { date: 'Apr 12, 2026', category: 'Land Development', submitted: 33, approved: 28, rejected: 5, pending: 3 },
-      { date: 'Apr 10, 2026', category: 'Water Usage', submitted: 18, approved: 15, rejected: 3, pending: 2 },
-      { date: 'Apr 08, 2026', category: 'Mining', submitted: 10, approved: 8, rejected: 2, pending: 1 },
-      { date: 'Apr 05, 2026', category: 'Industrial', submitted: 28, approved: 20, rejected: 8, pending: 5 },
-    ],
-  };
+const reportTypes = ['All Reports', 'Tree Felling', 'Land Development', 'Water Usage', 'Industrial Permit', 'Mining Permit'];
 
-  const stats = {
-    revenue: {
-      total: 'Rs. 817,500',
-      average: 'Rs. 163,500',
-      highest: 'Rs. 280,000',
-    },
-    applications: {
-      total: 141,
-      approved: 116,
-      rejected: 30,
-      pending: 19,
-    },
-  };
+const formatCurrency = (value) =>
+  new Intl.NumberFormat('en-LK', {
+    style: 'currency',
+    currency: 'LKR',
+    minimumFractionDigits: 2,
+  }).format(value).replace('LKR', 'Rs.');
 
-  const getApprovalRate = () => {
-    const total = stats.applications.approved + stats.applications.rejected;
-    return total > 0 ? ((stats.applications.approved / total) * 100).toFixed(1) : '0';
-  };
+export default function StaffReportPage() {
+  const [reportType, setReportType] = useState('All Reports');
+  const [fromDate, setFromDate] = useState('2026-05-01');
+  const [toDate, setToDate] = useState('2026-05-10');
 
-  const handleGenerateReport = () => {
-    (async () => {
-      try {
-        // For now generate client-side based on sample data; in future call server report API
-        alert('Report generated (client-side sample)');
-      } catch (e) {
-        console.error(e);
-      }
-    })();
-  };
+  const visibleRows = useMemo(() => {
+    return reportRows.filter((row) => reportType === 'All Reports' || row.type === reportType);
+  }, [reportType]);
+
+  const totals = useMemo(() => {
+    return visibleRows.reduce(
+      (acc, row) => ({
+        submitted: acc.submitted + row.submitted,
+        approved: acc.approved + row.approved,
+        pending: acc.pending + row.pending,
+        rejected: acc.rejected + row.rejected,
+        revenue: acc.revenue + row.revenue,
+      }),
+      { submitted: 0, approved: 0, pending: 0, rejected: 0, revenue: 0 }
+    );
+  }, [visibleRows]);
+
+  const approvalRate = totals.submitted ? Math.round((totals.approved / totals.submitted) * 100) : 0;
 
   const handleExport = () => {
-    try {
-      const rows = reportType === 'revenue' ? reportData.revenue : reportData.applications;
-      if (!rows || rows.length === 0) { alert('No data'); return; }
-      const csv = [Object.keys(rows[0]).join(','), ...rows.map(r => Object.values(r).map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `report_${reportType}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (e) { console.error(e); alert('Export failed'); }
+    const headers = ['Date', 'Permit Type', 'Submitted', 'Approved', 'Pending', 'Rejected', 'Revenue'];
+    const rows = visibleRows.map((row) => [
+      row.date,
+      row.type,
+      row.submitted,
+      row.approved,
+      row.pending,
+      row.rejected,
+      formatCurrency(row.revenue),
+    ]);
+    const csv = [headers, ...rows].map((line) => line.map((cell) => `"${cell}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'staff-report.csv';
+    link.click();
+    URL.revokeObjectURL(link.href);
   };
 
   return (
     <main className={styles.mainContent}>
-      <div className={styles.pageHeader}>
-        <h1>Reports & Analytics</h1>
-        <button className={styles.exportBtn}>⬇ Export All Reports</button>
-      </div>
-
-      {/* Report Controls */}
-      <div className={styles.controlsPanel}>
-        <div className={styles.controlsGrid}>
-          <div className={styles.formGroup}>
-            <label>Report Type</label>
-            <select 
-              value={reportType}
-              onChange={(e) => setReportType(e.target.value)}
-              className={styles.select}
-            >
-              <option value="revenue">Revenue Summary</option>
-              <option value="applications">Application Statistics</option>
-              <option value="performance">Performance Metrics</option>
-            </select>
-          </div>
-          <div className={styles.formGroup}>
-            <label>From Date</label>
-            <input 
-              type="date" 
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className={styles.input}
-            />
-          </div>
-          <div className={styles.formGroup}>
-            <label>To Date</label>
-            <input 
-              type="date" 
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className={styles.input}
-            />
-          </div>
-          <button className={styles.generateBtn} onClick={handleGenerateReport}>
-            ⟳ Generate Report
+      <header className={styles.hero}>
+        <div>
+          <span className={styles.eyebrow}>Staff Workspace</span>
+          <h1>Reports</h1>
+          <p>Review permit activity, revenue, and application decisions for the selected period.</p>
+        </div>
+        <div className={styles.heroActions}>
+          <button type="button" onClick={() => window.print()}>
+            <FaPrint /> Print
+          </button>
+          <button type="button" onClick={handleExport} className={styles.primaryAction}>
+            <FaDownload /> Export CSV
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Summary Stats */}
-      {reportType === 'revenue' ? (
-        <div className={styles.statsGrid}>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Total Revenue</div>
-            <div className={styles.statValue}>{stats.revenue.total}</div>
-            <div className={styles.statChange}>+12.5% from last month</div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Average Per Day</div>
-            <div className={styles.statValue}>{stats.revenue.average}</div>
-            <div className={styles.statChange}>Based on 5 days</div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Highest Revenue Day</div>
-            <div className={styles.statValue}>{stats.revenue.highest}</div>
-            <div className={styles.statChange}>Apr 12, 2026</div>
-          </div>
-        </div>
-      ) : (
-        <div className={styles.statsGrid}>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Total Applications</div>
-            <div className={styles.statValue}>{stats.applications.total}</div>
-            <div className={styles.statChange}>In selected period</div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Approval Rate</div>
-            <div className={styles.statValue}>{getApprovalRate()}%</div>
-            <div className={styles.statChange}>{stats.applications.approved} approved</div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Pending Review</div>
-            <div className={styles.statValue}>{stats.applications.pending}</div>
-            <div className={styles.statChange}>Awaiting processing</div>
-          </div>
-        </div>
-      )}
+      <section className={styles.filterBar}>
+        <label>
+          <FaFilter />
+          Report Type
+          <select value={reportType} onChange={(event) => setReportType(event.target.value)}>
+            {reportTypes.map((type) => (
+              <option key={type}>{type}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          From Date
+          <input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
+        </label>
+        <label>
+          To Date
+          <input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+        </label>
+      </section>
 
-      {/* Report Table */}
-      <div className={styles.tableContainer}>
-        <div className={styles.tableHeader}>
-          <h3>
-            {reportType === 'revenue' && '💰 Revenue Breakdown'}
-            {reportType === 'applications' && '📊 Application Statistics'}
-            {reportType === 'performance' && '⚡ Performance Metrics'}
-          </h3>
-          <button className={styles.downloadTableBtn} onClick={handleExport}>
-            ⬇ Download (CSV)
-          </button>
-        </div>
+      <section className={styles.statsGrid}>
+        <article className={styles.statCard}>
+          <span className={styles.blueIcon}><FaFileAlt /></span>
+          <p>Total Applications</p>
+          <strong>{totals.submitted}</strong>
+          <small>From {fromDate} to {toDate}</small>
+        </article>
+        <article className={styles.statCard}>
+          <span className={styles.greenIcon}><FaCheckCircle /></span>
+          <p>Approved</p>
+          <strong>{totals.approved}</strong>
+          <small>{approvalRate}% approval rate</small>
+        </article>
+        <article className={styles.statCard}>
+          <span className={styles.goldIcon}><FaClock /></span>
+          <p>Pending</p>
+          <strong>{totals.pending}</strong>
+          <small>Awaiting verification</small>
+        </article>
+        <article className={styles.statCard}>
+          <span className={styles.redIcon}><FaTimesCircle /></span>
+          <p>Rejected</p>
+          <strong>{totals.rejected}</strong>
+          <small>Needs follow-up</small>
+        </article>
+      </section>
 
-        <table className={styles.reportTable}>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Category</th>
-              {reportType === 'revenue' ? (
-                <>
-                  <th>Approved</th>
-                  <th>Rejected</th>
-                  <th>Revenue Generated</th>
-                </>
-              ) : (
-                <>
+      <section className={styles.reportGrid}>
+        <article className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div>
+              <h2>Permit Report Summary</h2>
+              <p>{visibleRows.length} report rows available</p>
+            </div>
+            <strong>{formatCurrency(totals.revenue)}</strong>
+          </div>
+          <div className={styles.tableWrap}>
+            <table className={styles.reportTable}>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Permit Type</th>
                   <th>Submitted</th>
                   <th>Approved</th>
-                  <th>Rejected</th>
                   <th>Pending</th>
-                </>
-              )}
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(reportType === 'revenue' ? reportData.revenue : reportData.applications).map((row, idx) => (
-              <tr key={idx}>
-                <td>{row.date}</td>
-                <td><strong>{row.category}</strong></td>
-                {reportType === 'revenue' ? (
-                  <>
-                    <td>
-                      <span className={styles.approvedBadge}>{row.approved}</span>
-                    </td>
-                    <td>
-                      <span className={styles.rejectedBadge}>{row.rejected}</span>
-                    </td>
-                    <td className={styles.amount}>{row.revenue}</td>
-                  </>
-                ) : (
-                  <>
+                  <th>Rejected</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleRows.map((row) => (
+                  <tr key={`${row.date}-${row.type}`}>
+                    <td>{row.date}</td>
+                    <td>{row.type}</td>
                     <td>{row.submitted}</td>
-                    <td>
-                      <span className={styles.approvedBadge}>{row.approved}</span>
-                    </td>
-                    <td>
-                      <span className={styles.rejectedBadge}>{row.rejected}</span>
-                    </td>
-                    <td>
-                      <span className={styles.pendingBadge}>{row.pending}</span>
-                    </td>
-                  </>
-                )}
-                <td>
-                  <button className={styles.detailsBtn}>View Details</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    <td><span className={styles.approvedBadge}>{row.approved}</span></td>
+                    <td><span className={styles.pendingBadge}>{row.pending}</span></td>
+                    <td><span className={styles.rejectedBadge}>{row.rejected}</span></td>
+                    <td className={styles.amount}>{formatCurrency(row.revenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </article>
 
-      {/* Chart Placeholder */}
-      <div className={styles.chartContainer}>
-        <h3>📈 Trend Analysis</h3>
-        <div className={styles.chartPlaceholder}>
-          <p>Chart visualization would display here</p>
-          <p className={styles.chartHint}>Showing {reportType} trends over selected period</p>
-        </div>
-      </div>
+        <aside className={styles.sidePanel}>
+          <h2>Quick Summary</h2>
+          <div className={styles.summaryItem}>
+            <span>Revenue Collected</span>
+            <strong>{formatCurrency(totals.revenue)}</strong>
+          </div>
+          <div className={styles.summaryItem}>
+            <span>Most Active Category</span>
+            <strong>{visibleRows[0]?.type || 'No records'}</strong>
+          </div>
+          <div className={styles.summaryItem}>
+            <span>Review Load</span>
+            <strong>{totals.pending} pending</strong>
+          </div>
+          <button type="button" onClick={handleExport}>
+            <FaDownload /> Download Report
+          </button>
+        </aside>
+      </section>
     </main>
   );
 }

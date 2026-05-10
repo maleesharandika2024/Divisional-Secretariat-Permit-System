@@ -1,10 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import UserSidebar from "@/app/components/UserSidebar";
-import { fetchApplications } from "@/lib/api";
-import styles from "./dashboard.module.css";
 import {
   FaArrowRight,
   FaBell,
@@ -18,10 +15,12 @@ import {
   FaRegUser,
   FaTimesCircle,
 } from "react-icons/fa";
+import UserSidebar from "@/app/components/UserSidebar";
+import { fetchApplications } from "@/lib/api";
+import styles from "./dashboard.module.css";
 
 const getStoredUser = () => {
   if (typeof window === "undefined") return null;
-
   const rawUser = localStorage.getItem("user");
   if (!rawUser) return null;
 
@@ -43,7 +42,11 @@ const normalizeStatus = (status) => {
 
 const formatDate = (date) => {
   if (!date) return "N/A";
-  return new Date(date).toLocaleDateString();
+  return new Date(date).toLocaleDateString("en-LK", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 };
 
 export default function UserDashboard() {
@@ -95,9 +98,11 @@ export default function UserDashboard() {
     () =>
       [...applications]
         .sort((a, b) => new Date(b.submittedDate || 0) - new Date(a.submittedDate || 0))
-        .slice(0, 4),
+        .slice(0, 5),
     [applications]
   );
+
+  const completionRate = stats.total ? Math.round((stats.approved / stats.total) * 100) : 0;
 
   if (!user) return null;
 
@@ -109,9 +114,9 @@ export default function UserDashboard() {
       <main className={styles.container}>
         <section className={styles.hero}>
           <div>
-            <span className={styles.eyebrow}>Citizen Portal</span>
+            <span className={styles.eyebrow}>User Portal</span>
             <h1>Welcome back, {displayName}</h1>
-            <p>Track your permit requests, payments, notifications, and approved permits from one place.</p>
+            <p>Track permit applications, payments, notifications, and approved permits from one organized dashboard.</p>
           </div>
           <button className={styles.primaryAction} onClick={() => router.push("/User/select-permit")}>
             <FaPlus />
@@ -121,41 +126,37 @@ export default function UserDashboard() {
 
         <section className={styles.statsGrid}>
           <article className={styles.statCard}>
-            <span className={styles.statIcon}><FaClipboardList /></span>
-            <div>
-              <p>Total Applications</p>
-              <strong>{stats.total}</strong>
-            </div>
+            <span className={styles.blueIcon}><FaClipboardList /></span>
+            <p>Total Applications</p>
+            <strong>{stats.total}</strong>
+            <small>All submitted requests</small>
           </article>
           <article className={styles.statCard}>
-            <span className={styles.statIcon}><FaCheckCircle /></span>
-            <div>
-              <p>Approved</p>
-              <strong>{stats.approved}</strong>
-            </div>
+            <span className={styles.greenIcon}><FaCheckCircle /></span>
+            <p>Approved</p>
+            <strong>{stats.approved}</strong>
+            <small>{completionRate}% completion rate</small>
           </article>
           <article className={styles.statCard}>
-            <span className={styles.statIcon}><FaHourglassHalf /></span>
-            <div>
-              <p>Pending</p>
-              <strong>{stats.pending}</strong>
-            </div>
+            <span className={styles.goldIcon}><FaHourglassHalf /></span>
+            <p>Pending</p>
+            <strong>{stats.pending}</strong>
+            <small>Waiting for staff action</small>
           </article>
           <article className={styles.statCard}>
-            <span className={styles.statIcon}><FaClock /></span>
-            <div>
-              <p>In Review</p>
-              <strong>{stats.inReview}</strong>
-            </div>
+            <span className={styles.purpleIcon}><FaClock /></span>
+            <p>In Review</p>
+            <strong>{stats.inReview}</strong>
+            <small>Being verified</small>
           </article>
         </section>
 
         <section className={styles.contentGrid}>
-          <div className={styles.panel}>
+          <article className={styles.panel}>
             <div className={styles.panelHeader}>
               <div>
                 <h2>Recent Applications</h2>
-                <p>{loading ? "Loading your latest activity..." : `${recentApplications.length} latest records`}</p>
+                <p>{loading ? "Loading latest records..." : `${recentApplications.length} latest application records`}</p>
               </div>
               <button onClick={() => router.push("/User/my-applications")}>
                 View All <FaArrowRight />
@@ -172,9 +173,10 @@ export default function UserDashboard() {
               ) : (
                 recentApplications.map((app) => (
                   <article className={styles.applicationItem} key={app.id}>
+                    <span className={styles.fileIcon}><FaFileAlt /></span>
                     <div>
                       <h3>{app.permitName}</h3>
-                      <p>{app.id} • {formatDate(app.submittedDate)}</p>
+                      <p>{app.id} | {formatDate(app.submittedDate)}</p>
                     </div>
                     <span className={`${styles.statusBadge} ${styles[`status${app.statusLabel.replace(" ", "")}`]}`}>
                       {app.statusLabel}
@@ -183,7 +185,7 @@ export default function UserDashboard() {
                 ))
               )}
             </div>
-          </div>
+          </article>
 
           <aside className={styles.sidePanel}>
             <div className={styles.profileSummary}>
@@ -192,7 +194,7 @@ export default function UserDashboard() {
                 <h2>{displayName}</h2>
                 <p>{user.email || "No email available"}</p>
               </div>
-              <button onClick={() => router.push("/User/Profile")}>Profile</button>
+              <button onClick={() => router.push("/User/Profile")}>View Profile</button>
             </div>
 
             <div className={styles.quickActions}>

@@ -1,207 +1,264 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  FaArrowRight,
+  FaCheckCircle,
+  FaClock,
+  FaClipboardCheck,
+  FaClipboardList,
+  FaCreditCard,
+  FaFileAlt,
+  FaFolderOpen,
+  FaHourglassHalf,
+  FaSearch,
+  FaTimesCircle,
+} from 'react-icons/fa';
 import styles from './dashboard.module.css';
+
+const fallbackStats = {
+  total: 0,
+  pending: 0,
+  approved: 0,
+  rejected: 0,
+};
+
+const quickActions = [
+  { label: 'All Applications', path: '/staff/all-applications', icon: FaFolderOpen },
+  { label: 'Pending Review', path: '/staff/pending', icon: FaHourglassHalf },
+  { label: 'Verify Documents', path: '/staff/document-verification', icon: FaClipboardCheck },
+  { label: 'Payments', path: '/staff/payments', icon: FaCreditCard },
+];
+
+const normalizeStatus = (status) => {
+  const value = String(status || 'PENDING').toUpperCase();
+  if (value === 'APPROVED') return 'Approved';
+  if (value === 'REJECTED') return 'Rejected';
+  if (value === 'IN_REVIEW' || value === 'IN REVIEW') return 'In Review';
+  if (value === 'SUBMITTED') return 'Submitted';
+  return 'Pending';
+};
+
+const formatDate = (date) => {
+  if (!date) return 'N/A';
+  return new Date(date).toLocaleDateString('en-LK', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+};
+
+const getApplicantName = (app) =>
+  app?.applicant ||
+  app?.applicantName ||
+  app?.applicant_name ||
+  app?.fullName ||
+  app?.name ||
+  'Applicant';
+
+const getPermitName = (app) =>
+  app?.permitType ||
+  app?.permit_type ||
+  app?.permitName ||
+  app?.permit_name ||
+  'Permit Application';
 
 export default function StaffDashboard() {
   const router = useRouter();
-  const [stats, setStats] = useState([]);
+  const [stats, setStats] = useState(fallbackStats);
   const [recentApplications, setRecentApplications] = useState([]);
   const [staffName, setStaffName] = useState('Officer');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
-      (async () => {
+
+    (async () => {
       try {
         const res = await fetch('/api/staff/dashboard', { credentials: 'include' });
         if (!res.ok) return;
+
         const data = await res.json();
         if (!mounted) return;
-        if (data.staff && data.staff.name) setStaffName(data.staff.name);
-        setStats([
-          { title: 'Total Applications', count: data.stats.total, icon: '📋', color: '#e3f2fd' },
-          { title: 'Pending Applications', count: data.stats.pending, icon: '⏳', color: '#f3e5f5' },
-          { title: 'Approved Permits', count: data.stats.approved, icon: '✅', color: '#fffbea' },
-          { title: 'Rejected Applications', count: data.stats.rejected, icon: '❌', color: '#fce4ec' },
-        ]);
-        setRecentApplications(data.recent || []);
-      } catch (e) {
-        // ignore
+
+        if (data.staff?.name) setStaffName(data.staff.name);
+        setStats({ ...fallbackStats, ...(data.stats || {}) });
+        setRecentApplications(Array.isArray(data.recent) ? data.recent : []);
+      } catch (error) {
+        console.error('Failed to load staff dashboard', error);
+      } finally {
+        if (mounted) setLoading(false);
       }
     })();
-    return () => { mounted = false };
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const tasks = [
-    { name: 'tree_cut_application.pdf', time: 'upbmitted 1 hour ago', priority: 'high' },
-    { name: 'a_fernando_animal.doc', time: 'upbmitted 2 days ago', priority: 'medium' },
-    { name: 'aliva_Ember_doss.pdf', time: 'upbmitted 3 days ago', priority: 'medium' },
-    { name: 'gunasekera_mining.pdf', time: 'upbmitted 4 days ago', priority: 'high' },
-  ];
+  const statCards = useMemo(
+    () => [
+      { title: 'Total Applications', count: stats.total, icon: FaClipboardList, tone: 'blue', note: 'All submitted permits' },
+      { title: 'Pending Review', count: stats.pending, icon: FaClock, tone: 'gold', note: 'Awaiting action' },
+      { title: 'Approved Permits', count: stats.approved, icon: FaCheckCircle, tone: 'green', note: 'Ready for user' },
+      { title: 'Rejected', count: stats.rejected, icon: FaTimesCircle, tone: 'red', note: 'Returned applications' },
+    ],
+    [stats]
+  );
 
-  const quickLinks = [
-    { label: 'New Applications', path: '/staff/add-application' },
-    { label: 'Pending Renewals', path: '/staff/pending' },
-    { label: 'Document Verification', path: '/staff/document-verification' },
-    { label: 'Payment Processing', path: '/staff/payments' },
-  ];
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'Submitted':
-        return '#e8f5e9';
-      case 'Pending Rawest':
-        return '#fff3e0';
-      case 'Approved':
-        return '#c8e6c9';
-      case 'Inspection':
-        return '#e1f5fe';
-      case 'Rejected':
-        return '#ffcdd2';
-      default:
-        return '#f5f5f5';
-    }
-  };
-
-  const getStatusTextColor = (status) => {
-    switch (status) {
-      case 'Submitted':
-        return '#2e7d32';
-      case 'Pending Rawest':
-        return '#e65100';
-      case 'Approved':
-        return '#388e3c';
-      case 'Inspection':
-        return '#01579b';
-      case 'Rejected':
-        return '#c62828';
-      default:
-        return '#424242';
-    }
-  };
-
-  const getPriorityColor = (priority) => {
-    return priority === 'high' ? '#ff9800' : '#26a69a';
-  };
+  const maxCount = Math.max(stats.total, stats.pending, stats.approved, stats.rejected, 1);
+  const approvalRate = stats.total ? Math.round((stats.approved / stats.total) * 100) : 0;
 
   return (
-    <div className={styles.pageWrap}>
-      <div className={styles.mainContent}>
-      {/* Header Section */}
-      <div className={styles.headerSection}>
-        <h1>Staff Dashboard</h1>
-        <p className={styles.greeting}>Welcome, {staffName}</p>
-        <p className={styles.subtitle}>Manage and process permit applications efficiently.</p>
-      </div>
+    <div className={styles.dashboard}>
+      <section className={styles.hero}>
+        <div>
+          <span className={styles.eyebrow}>Staff Workspace</span>
+          <h1>Staff Dashboard</h1>
+          <p>Welcome, {staffName}. Review applications, verify documents, and manage payment workflows efficiently.</p>
+        </div>
+        <button type="button" onClick={() => router.push('/staff/all-applications')}>
+          <FaSearch />
+          Review Applications
+        </button>
+      </section>
 
-      {/* Stats Grid */}
-      <div className={styles.statsGrid}>
-        {stats.map((stat, index) => (
-          <div key={index} className={styles.statCard} style={{ backgroundColor: stat.color }}>
-            <div className={styles.statIcon}>{stat.icon}</div>
-            <div className={styles.statContent}>
-              <h4>{stat.count}</h4>
-              <p>{stat.title}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Applications Overview Chart */}
-      <div className={styles.chartContainer}>
-        <h3>Applications Overview</h3>
-        <div className={styles.chartGrid}>
-          {(() => {
-            const data = [
-              { label: 'Total', value: stats[0]?.count || 0, color: '#1976d2' },
-              { label: 'Pending', value: stats[1]?.count || 0, color: '#ffc107' },
-              { label: 'Approved', value: stats[2]?.count || 0, color: '#66bb6a' },
-              { label: 'Rejected', value: stats[3]?.count || 0, color: '#ef5350' },
-            ];
-            const max = Math.max(...data.map(d => d.value), 1);
-            return data.map((d) => (
-              <div key={d.label} className={styles.barItem}>
-                <div className={styles.barLabel}>{d.label}</div>
-                <div className={styles.barTrack}>
-                  <div
-                    className={styles.barFill}
-                    style={{ width: `${(d.value / max) * 100}%`, backgroundColor: d.color }}
-                  >
-                    <span className={styles.barValue}>{d.value}</span>
-                  </div>
-                </div>
+      <section className={styles.statsGrid}>
+        {statCards.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <article className={styles.statCard} key={stat.title}>
+              <span className={`${styles.statIcon} ${styles[stat.tone]}`}>
+                <Icon />
+              </span>
+              <div>
+                <p>{stat.title}</p>
+                <strong>{stat.count}</strong>
+                <small>{stat.note}</small>
               </div>
-            ));
-          })()}
-        </div>
-        <div className={styles.chartLegend}>
-          <div className={styles.legendItem}>
-            <span className={styles.legendColor} style={{ backgroundColor: '#1976d2' }}></span>
-            Total Applications
-          </div>
-          <div className={styles.legendItem}>
-            <span className={styles.legendColor} style={{ backgroundColor: '#ffc107' }}></span>
-            Pending Applications
-          </div>
-          <div className={styles.legendItem}>
-            <span className={styles.legendColor} style={{ backgroundColor: '#66bb6a' }}></span>
-            Approved Permits
-          </div>
-          <div className={styles.legendItem}>
-            <span className={styles.legendColor} style={{ backgroundColor: '#ef5350' }}></span>
-            Rejected Applications
-          </div>
-        </div>
-      </div>
+            </article>
+          );
+        })}
+      </section>
 
-      {/* Main Content Grid */}
-      <div className={styles.contentGrid}>
-        {/* Recent Applications Table */}
-        <div className={styles.tableSection}>
-          <div className={styles.sectionHeader}>
-            <h3>Recent Permit Applications</h3>
-            <span className={styles.moreIcon}>···</span>
+      <section className={styles.mainGrid}>
+        <article className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div>
+              <h2>Applications Overview</h2>
+              <p>Current workload by status</p>
+            </div>
+            <strong>{approvalRate}% approved</strong>
           </div>
+          <div className={styles.barList}>
+            {[
+              { label: 'Total', value: stats.total, tone: 'blue' },
+              { label: 'Pending', value: stats.pending, tone: 'gold' },
+              { label: 'Approved', value: stats.approved, tone: 'green' },
+              { label: 'Rejected', value: stats.rejected, tone: 'red' },
+            ].map((item) => (
+              <div className={styles.barRow} key={item.label}>
+                <span>{item.label}</span>
+                <div>
+                  <b className={styles[item.tone]} style={{ width: `${Math.round((item.value / maxCount) * 100)}%` }} />
+                </div>
+                <em>{item.value}</em>
+              </div>
+            ))}
+          </div>
+        </article>
+
+        <aside className={styles.sidePanel}>
+          <h2>Quick Actions</h2>
+          <div className={styles.quickActions}>
+            {quickActions.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button type="button" key={item.label} onClick={() => router.push(item.path)}>
+                  <Icon />
+                  <span>{item.label}</span>
+                  <FaArrowRight />
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+      </section>
+
+      <section className={styles.workflowGrid}>
+        <article className={styles.workflowCard}>
+          <span>01</span>
+          <div>
+            <h3>Document Verification</h3>
+            <p>Check identity, uploaded documents, and application fields.</p>
+          </div>
+        </article>
+        <article className={styles.workflowCard}>
+          <span>02</span>
+          <div>
+            <h3>Payment Review</h3>
+            <p>Confirm payment slip details and update payment status.</p>
+          </div>
+        </article>
+        <article className={styles.workflowCard}>
+          <span>03</span>
+          <div>
+            <h3>Permit Dispatch</h3>
+            <p>Finalize approved applications and prepare permits for users.</p>
+          </div>
+        </article>
+      </section>
+
+      <section className={styles.panel}>
+        <div className={styles.panelHeader}>
+          <div>
+            <h2>Recent Permit Applications</h2>
+            <p>{loading ? 'Loading latest applications...' : `${recentApplications.length} latest records`}</p>
+          </div>
+        </div>
+        <div className={styles.tableWrap}>
           <table className={styles.applicationsTable}>
             <thead>
               <tr>
-                <th>Permit ID</th>
-                <th>Applicant Name</th>
+                <th>Application ID</th>
+                <th>Applicant</th>
+                <th>Permit Type</th>
                 <th>Status</th>
                 <th>Submitted</th>
               </tr>
             </thead>
             <tbody>
-              {recentApplications.map((app, index) => (
-                <tr key={index}>
-                  <td>{app.id}</td>
-                  <td>{app.applicant}</td>
-                  <td>
-                    <span
-                      className={styles.statusBadge}
-                      style={{
-                        backgroundColor: getStatusColor(app.status),
-                        color: getStatusTextColor(app.status),
-                      }}
-                    >
-                      {app.status}
-                    </span>
+              {recentApplications.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className={styles.emptyCell}>
+                    <FaClipboardList />
+                    <strong>No recent applications found.</strong>
+                    <span>New submissions will appear here automatically.</span>
                   </td>
-                  <td>{app.submitted}</td>
                 </tr>
-              ))}
+              ) : (
+                recentApplications.map((app) => {
+                  const status = normalizeStatus(app.status);
+                  return (
+                    <tr key={app.id}>
+                      <td><span className={styles.fileIcon}><FaFileAlt /></span>{app.id}</td>
+                      <td>{getApplicantName(app)}</td>
+                      <td>{getPermitName(app)}</td>
+                      <td>
+                        <span className={`${styles.statusBadge} ${styles[`status${status.replace(' ', '')}`]}`}>
+                          {status}
+                        </span>
+                      </td>
+                      <td>{formatDate(app.createdAt || app.created_at || app.submitted)}</td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
-
-       
-        
-      </div>
-
-     
-      
-      </div>
+      </section>
     </div>
   );
 }

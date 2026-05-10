@@ -38,7 +38,7 @@ const MyPayments = () => {
       date: "2026-04-05",
       time: "10:30 AM",
       status: "Completed",
-      paymentMethod: "Online",
+      paymentMethod: "Online Transfer",
     },
     {
       id: 2,
@@ -48,7 +48,7 @@ const MyPayments = () => {
       date: "2026-03-20",
       time: "09:15 AM",
       status: "Completed",
-      paymentMethod: "Bank Transfer",
+      paymentMethod: "Cash Deposit",
     },
     {
       id: 3,
@@ -58,7 +58,7 @@ const MyPayments = () => {
       date: "2026-04-01",
       time: "02:45 PM",
       status: "Pending",
-      paymentMethod: "Cheque",
+      paymentMethod: "Cash Deposit",
     },
     {
       id: 4,
@@ -68,7 +68,7 @@ const MyPayments = () => {
       date: "2026-03-20",
       time: "11:20 AM",
       status: "Completed",
-      paymentMethod: "Online",
+      paymentMethod: "Online Transfer",
     },
   ]);
 
@@ -106,7 +106,6 @@ const MyPayments = () => {
   if (showSlipForm && slipData) {
     return (
       <>
-        <UserSidebar />
         <div className={slipStyles.paymentPage}>
           <section className={slipStyles.bankSummary}>
             <div className={slipStyles.bankIcon}>
@@ -174,6 +173,16 @@ const MyPayments = () => {
                 </div>
 
                 <div className={slipStyles.twoColumn}>
+                  <div className={slipStyles.formGroup}>
+                    <label htmlFor="paymentMethod">
+                      Payment Method <b>*</b>
+                    </label>
+                    <select id="paymentMethod" required>
+                      <option value="Cash Deposit">Cash Deposit</option>
+                      <option value="Online Transfer">Online Transfer</option>
+                    </select>
+                  </div>
+
                   <div className={slipStyles.formGroup}>
                     <label htmlFor="paymentDate">
                       Date of Payment <b>*</b>

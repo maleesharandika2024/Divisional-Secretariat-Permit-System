@@ -1,6 +1,6 @@
 .paymentPage {
   min-height: 100vh;
-  margin-left: 200px;
+  margin-left: 0;
   padding: 28px;
   background: #f7f9fc;
   color: #0f1b3d;
@@ -153,6 +153,7 @@
 }
 
 .formGroup input,
+.formGroup select,
 .inputWrap input {
   width: 100%;
   height: 46px;
@@ -170,6 +171,7 @@
 }
 
 .formGroup input:focus,
+.formGroup select:focus,
 .inputWrap input:focus {
   outline: none;
   border-color: #7b61ff;

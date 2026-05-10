@@ -1,4 +1,4 @@
-import { getApplications, updateApplication, addApplicationHistory } from '@/lib/db';
+import { getApplications, updateApplication, addApplicationHistory, createNotification } from '@/lib/db';
 import { getStaffFromRequest } from '@/lib/auth';
 
 export async function GET(request) {
@@ -37,9 +37,31 @@ export async function PATCH(request) {
 
     if (action === 'approve') {
       // mark application approved and generate a permit number
+      const existingApplications = await getApplications();
+      const existingApp = (existingApplications || []).find(application => (
+        application.id?.toString() === applicationId?.toString()
+      ));
       const permitNo = `PRM-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
       const app = await updateApplication(applicationId, { documents_verified: true, status: 'APPROVED', approved_at: new Date().toISOString(), permit_no: permitNo });
       await addApplicationHistory(applicationId, 'APPROVED', staff.id, notes || 'Application approved');
+      const userId =
+        app?.userId ||
+        app?.user_id ||
+        app?.applicantId ||
+        app?.applicant_id ||
+        existingApp?.userId ||
+        existingApp?.user_id ||
+        existingApp?.applicantId ||
+        existingApp?.applicant_id;
+      if (userId) {
+        await createNotification({
+          userId,
+          title: 'Application Approved',
+          message: 'Application approved and payment of the prescribed fee is requested.',
+          type: 'approval',
+          is_read: false,
+        });
+      }
       return Response.json({ message: 'Application approved', application: app }, { status: 200 });
     }
 

@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
 import {
   FaBell,
-  FaChevronDown,
+  FaChevronRight,
   FaClipboardList,
   FaCreditCard,
   FaChartPie,
@@ -18,11 +17,10 @@ import styles from './UserSidebar.module.css';
 export default function UserSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const [showMenu, setShowMenu] = useState(false);
 
   const menuItems = [
     { name: 'Dashboard', path: '/User/Dashboard', icon: FaChartPie },
-    { name: 'My Applications', path: '/User/my-applications', icon: FaClipboardList, badge: 'Live' },
+    { name: 'My Applications', path: '/User/my-applications', icon: FaClipboardList },
     { name: 'My Permits', path: '/User/my-permits', icon: FaFileAlt },
     { name: 'My Payments', path: '/User/payments', icon: FaCreditCard },
     { name: 'Notifications', path: '/User/notifications', icon: FaBell },
@@ -36,21 +34,14 @@ export default function UserSidebar() {
 
   return (
     <aside className={styles.sidebar}>
-      <div className={styles.sidebarHeader}>
-        
-
-        <button
-          className={`${styles.toggleBtn} ${showMenu ? styles.expanded : ''}`}
-          onClick={() => setShowMenu((value) => !value)}
-          aria-label="Toggle user menu"
-        >
-          <FaChevronDown />
-        </button>
+      <div className={styles.brand}>
+        <span className={styles.brandIcon}>
+          <FaUser />
+        </span>
+        <h2>User Portal</h2>
       </div>
 
-      
-
-      <nav className={`${styles.nav} ${showMenu ? styles.open : ''}`}>
+      <nav className={styles.nav} aria-label="User navigation">
         <ul className={styles.menuList}>
           {menuItems.map((item) => {
             const Icon = item.icon;
@@ -58,24 +49,18 @@ export default function UserSidebar() {
 
             return (
               <li key={item.path}>
-                <Link
-                  href={item.path}
-                  className={`${styles.menuItem} ${active ? styles.active : ''}`}
-                >
+                <Link href={item.path} className={`${styles.menuItem} ${active ? styles.active : ''}`}>
                   <span className={styles.icon}>
                     <Icon />
                   </span>
                   <span className={styles.label}>{item.name}</span>
-                  {item.badge && <span className={styles.badge}>{item.badge}</span>}
-                  {item.count && <span className={styles.count}>{item.count}</span>}
+                  <FaChevronRight className={styles.chevron} />
                 </Link>
               </li>
             );
           })}
         </ul>
       </nav>
-
-     
 
       <div className={styles.sidebarFooter}>
         <button className={styles.logoutBtn} onClick={handleLogout}>

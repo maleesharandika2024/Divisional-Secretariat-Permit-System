@@ -1,6 +1,6 @@
 .container {
   min-height: 100vh;
-  margin-left: 260px;
+  margin-left: 280px;
   padding: 28px 34px 34px;
   color: #102750;
   background:
@@ -83,17 +83,21 @@
   padding: 22px;
 }
 
-.statIcon {
+.statCard span {
   width: 48px;
   height: 48px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  color: #1e5bd8;
-  background: #edf2ff;
   border-radius: 12px;
+  color: #ffffff;
   font-size: 20px;
 }
+
+.blueIcon { background: #246bfd; }
+.greenIcon { background: #18a75a; }
+.goldIcon { background: #e59f13; }
+.purpleIcon { background: #7c57e8; }
 
 .statCard p {
   margin: 0 0 2px;
@@ -171,11 +175,23 @@
 
 .applicationItem {
   min-height: 82px;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
+  gap: 14px;
   border-bottom: 1px solid #e9eef6;
+}
+
+.fileIcon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: #1e5bd8;
+  background: #edf2ff;
+  border-radius: 10px;
+  font-size: 18px;
 }
 
 .applicationItem:last-child {
