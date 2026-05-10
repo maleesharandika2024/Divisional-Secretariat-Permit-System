@@ -1,5 +1,5 @@
 .sidebar {
-  width: 320px;
+  width: 280px;
   height: 100vh;
   max-height: 100vh;
   position: fixed;
@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 28px 20px 30px;
+  padding: 18px 16px 18px;
   color: #fff;
   background:
     radial-gradient(circle at 18% 4%, rgba(46, 129, 255, 0.42), transparent 22%),
@@ -19,14 +19,14 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 0 12px 28px;
+  gap: 12px;
+  padding: 0 8px 16px;
   border-bottom: 1px solid rgba(112, 161, 231, 0.22);
 }
 
 .brandIcon {
-  width: 74px;
-  height: 74px;
+  width: 52px;
+  height: 52px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -34,13 +34,13 @@
   color: #fff;
   background: linear-gradient(145deg, #264cf0 0%, #113b9e 100%);
   box-shadow: inset 0 0 26px rgba(255, 255, 255, 0.1), 0 16px 30px rgba(0, 14, 42, 0.28);
-  font-size: 34px;
+  font-size: 24px;
 }
 
 .brand h2 {
   margin: 0;
   color: #fff;
-  font-size: 29px;
+  font-size: 22px;
   line-height: 1.1;
   font-weight: 800;
   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
@@ -51,33 +51,22 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  margin-top: 24px;
-  overflow-y: auto;
-  padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(123, 168, 235, 0.36) transparent;
-}
-
-.nav::-webkit-scrollbar {
-  width: 8px;
-}
-
-.nav::-webkit-scrollbar-thumb {
-  background: rgba(123, 168, 235, 0.36);
-  border-radius: 999px;
+  margin-top: 14px;
+  overflow: hidden;
+  padding-right: 0;
 }
 
 .navItem {
   position: relative;
-  min-height: 78px;
+  min-height: 54px;
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 14px 18px;
+  gap: 12px;
+  padding: 9px 12px;
   color: #fff;
   border-radius: 12px;
   text-decoration: none;
-  font-size: 19px;
+  font-size: 13px;
   line-height: 1.2;
   font-weight: 800;
   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
@@ -87,8 +76,8 @@
 .navItem::after {
   content: "";
   position: absolute;
-  left: 18px;
-  right: 18px;
+  left: 12px;
+  right: 12px;
   bottom: -1px;
   height: 1px;
   background: rgba(112, 161, 231, 0.16);
@@ -110,8 +99,8 @@
 }
 
 .itemIcon {
-  width: 48px;
-  height: 48px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -119,7 +108,7 @@
   color: #dce9ff;
   background: rgba(76, 138, 231, 0.18);
   box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.05);
-  font-size: 24px;
+  font-size: 16px;
 }
 
 .navItem.active .itemIcon {
@@ -128,19 +117,19 @@
 }
 
 .logoutBtn {
-  min-height: 70px;
+  min-height: 48px;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 20px;
-  width: calc(100% - 24px);
-  margin: 22px 12px 0;
-  padding: 12px 18px;
+  gap: 12px;
+  width: calc(100% - 16px);
+  margin: 14px 8px 0;
+  padding: 8px 12px;
   color: #ff6f75;
   background: rgba(7, 31, 73, 0.38);
   border: 1px solid rgba(123, 168, 235, 0.24);
   border-radius: 14px;
-  font-size: 19px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   text-align: left;
@@ -154,15 +143,15 @@
 }
 
 .logoutIcon {
-  width: 48px;
-  height: 48px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
   border-radius: 12px;
   color: #ff6f75;
   background: rgba(76, 138, 231, 0.16);
-  font-size: 24px;
+  font-size: 16px;
 }
 
 @media (max-width: 1024px) {
@@ -177,33 +166,33 @@
   }
 
   .brandIcon {
-    width: 58px;
-    height: 58px;
-    font-size: 27px;
-  }
-
-  .brand h2 {
+    width: 50px;
+    height: 50px;
     font-size: 23px;
   }
 
+  .brand h2 {
+    font-size: 21px;
+  }
+
   .navItem {
-    min-height: 66px;
-    gap: 14px;
-    font-size: 15px;
+    min-height: 52px;
+    gap: 12px;
+    font-size: 12px;
     padding-inline: 12px;
   }
 
   .itemIcon,
   .logoutIcon {
-    width: 42px;
-    height: 42px;
-    font-size: 20px;
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
   }
 
   .logoutBtn {
-    min-height: 62px;
-    gap: 14px;
-    font-size: 16px;
+    min-height: 46px;
+    gap: 12px;
+    font-size: 12px;
   }
 }
 

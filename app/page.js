@@ -2,15 +2,70 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import styles from './styles/home.module.css';
 import Link from 'next/link';
+import { jsPDF } from 'jspdf';
 
 export default function Home() {
   const permitTypes = [
-    { id: 1, title: 'Tree Felling', description: 'Request permission for cutting down trees within your premises.' },
-    { id: 2, title: 'Animal Transport', description: 'Obtain legal clearance for transporting livestock or domestic animals.' },
-    { id: 3, title: 'Business Registration', description: 'Register a new business name under the Divisional Secretariat.' },
-    { id: 4, title: 'Liquor Sales', description: 'Apply for or renew permits regarding the sale of liquor.' },
-    { id: 5, title: 'Mining Permit', description: 'Permission for sand, soil, or mineral extraction activities.' },
-    { id: 6, title: 'Gun Powder', description: 'Permission for storage and use of gun powder.' },
+    {
+      id: 1,
+      title: 'Tree Felling',
+      description: 'Request permission for cutting down trees within your premises.',
+      details: [
+        'Used when a citizen or business needs approval to cut, remove, or trim regulated trees.',
+        'Required documents include NIC copy, proof of land ownership, location details, and supporting photographs.',
+        'Applications are reviewed by the Divisional Secretariat before approval or rejection.',
+      ],
+    },
+    {
+      id: 2,
+      title: 'Animal Transport',
+      description: 'Obtain legal clearance for transporting livestock or domestic animals.',
+      details: [
+        'Used for legal movement of livestock or domestic animals between locations.',
+        'Required documents include applicant identification, animal ownership details, destination information, and veterinary clearance where required.',
+        'Approval confirms that the transport request has been reviewed by the relevant authority.',
+      ],
+    },
+    {
+      id: 3,
+      title: 'Business Registration',
+      description: 'Register a new business name under the Divisional Secretariat.',
+      details: [
+        'Used to register a business name or obtain related local administrative clearance.',
+        'Required documents include NIC copy, business address details, business nature, and ownership or lease documents.',
+        'The approved permit can be used as an official registration reference.',
+      ],
+    },
+    {
+      id: 4,
+      title: 'Liquor Sales',
+      description: 'Apply for or renew permits regarding the sale of liquor.',
+      details: [
+        'Used for new applications or renewals related to liquor sales permissions.',
+        'Required documents include applicant identification, business registration details, premises information, and required authority clearances.',
+        'Applications may require additional inspection before approval.',
+      ],
+    },
+    {
+      id: 5,
+      title: 'Mining Permit',
+      description: 'Permission for sand, soil, or mineral extraction activities.',
+      details: [
+        'Used for requesting approval for sand, soil, or mineral extraction activities.',
+        'Required documents include NIC copy, land or location details, environmental or technical clearances, and extraction purpose.',
+        'The request is reviewed for eligibility, location suitability, and compliance requirements.',
+      ],
+    },
+    {
+      id: 6,
+      title: 'Gun Powder',
+      description: 'Permission for storage and use of gun powder.',
+      details: [
+        'Used for regulated storage, transport, or use of gun powder for approved activities.',
+        'Required documents include applicant identification, purpose of use, storage details, and safety or police clearances where required.',
+        'Approval is subject to strict safety and administrative verification.',
+      ],
+    },
   ];
 
   const steps = ['Register / Login', 'Submit Application', 'Verification', 'Approval', 'Online Payment', 'Download Permit'];
@@ -29,6 +84,93 @@ export default function Home() {
     { label: 'Average Approval Time', value: '2 Days' },
     { label: 'Digital Permits Issued', value: '8.5K+' },
   ];
+
+  const openPermitDetailsPdf = (permit) => {
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const blue = '#0b49b5';
+    const dark = '#10172f';
+    const margin = 44;
+    const permitNo = `DS/${String(permit.title).slice(0, 2).toUpperCase()}/${new Date().getFullYear()}/${String(permit.id).padStart(4, '0')}`;
+
+    doc.setDrawColor(11, 73, 181);
+    doc.setLineWidth(2);
+    doc.roundedRect(2, 2, pageWidth - 4, pageHeight - 4, 6, 6);
+
+    doc.setTextColor(blue);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(28);
+    doc.text('DIVISIONAL SECRETARIAT', pageWidth / 2, 88, { align: 'center' });
+
+    doc.setTextColor(dark);
+    doc.setFontSize(16);
+    doc.text(`License Details - ${permit.title}`, pageWidth / 2, 120, { align: 'center' });
+
+    doc.setDrawColor(11, 73, 181);
+    doc.setLineWidth(2);
+    doc.line(margin, 150, pageWidth - margin, 150);
+
+    doc.setFillColor(248, 251, 255);
+    doc.setDrawColor(217, 226, 239);
+    doc.roundedRect(margin, 180, pageWidth - margin * 2, 138, 8, 8, 'FD');
+
+    const rows = [
+      ['License / Permit Number', permitNo],
+      ['License Type', permit.title],
+      ['Description', permit.description],
+    ];
+
+    let y = 212;
+    rows.forEach(([label, value]) => {
+      doc.setTextColor(blue);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(label, margin + 20, y);
+      doc.setTextColor(dark);
+      doc.setFont('helvetica', label.includes('Number') ? 'bold' : 'normal');
+      doc.setFontSize(label.includes('Number') ? 14 : 11);
+      doc.text(doc.splitTextToSize(String(value), pageWidth - 260), margin + 190, y);
+      y += label === 'Description' ? 44 : 34;
+    });
+
+    doc.setTextColor(blue);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('Further Details', margin, 360);
+
+    doc.setTextColor(dark);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    y = 388;
+    permit.details.forEach((detail, index) => {
+      const lines = doc.splitTextToSize(`${index + 1}. ${detail}`, pageWidth - margin * 2);
+      doc.text(lines, margin, y);
+      y += lines.length * 15 + 12;
+    });
+
+    doc.setFillColor(247, 251, 255);
+    doc.setDrawColor(172, 205, 248);
+    doc.roundedRect(margin, y + 14, pageWidth - margin * 2, 92, 8, 8, 'FD');
+    doc.setTextColor(blue);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('How to Apply', margin + 18, y + 42);
+    doc.setTextColor(dark);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    const applyText = 'Register or log in to the online portal, select the relevant permit, complete the application form, upload the required documents, and submit for verification.';
+    doc.text(doc.splitTextToSize(applyText, pageWidth - margin * 2 - 36), margin + 18, y + 62);
+
+    doc.setTextColor('#516079');
+    doc.setFontSize(10);
+    doc.text('Generated from the Divisional Secretariat Permit System home page.', pageWidth / 2, pageHeight - 58, { align: 'center' });
+    doc.setFillColor(11, 73, 181);
+    doc.triangle(0, pageHeight - 34, 0, pageHeight, pageWidth, pageHeight, 'F');
+
+    const pdfUrl = doc.output('bloburl');
+    window.open(pdfUrl, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <div className={styles.page}>
@@ -72,9 +214,13 @@ export default function Home() {
                 <div className={styles.cardIcon}>{permit.id}</div>
                 <h3>{permit.title}</h3>
                 <p>{permit.description}</p>
-                <Link href="/User/register" className={styles.cardButton}>
-                  Apply Now
-                </Link>
+                <button
+                  type="button"
+                  className={styles.cardButton}
+                  onClick={() => openPermitDetailsPdf(permit)}
+                >
+                  Details
+                </button>
               </div>
             ))}
           </div>
