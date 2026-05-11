@@ -8,6 +8,7 @@
   margin-left: 320px;
   padding: 44px 36px;
   color: #102750;
+  font-size: 13px;
 }
 
 .pageHeader {
@@ -21,7 +22,7 @@
 .pageHeader h1 {
   margin: 0 0 16px;
   color: #0b1f49;
-  font-size: 40px;
+  font-size: 32px;
   line-height: 1.05;
   font-weight: 800;
 }
@@ -29,7 +30,7 @@
 .pageHeader p {
   margin: 0;
   color: #4f5f7f;
-  font-size: 17px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -44,7 +45,7 @@
   background: #1268e8;
   border: none;
   border-radius: 9px;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 10px 22px rgba(18, 104, 232, 0.24);
@@ -83,7 +84,7 @@
   color: #1768d8;
   background: #e8f2ff;
   border-radius: 18px;
-  font-size: 31px;
+  font-size: 25px;
 }
 
 .activeIcon {
@@ -100,14 +101,14 @@
   display: block;
   margin-bottom: 8px;
   color: #1268e8;
-  font-size: 36px;
+  font-size: 30px;
   line-height: 1;
   font-weight: 800;
 }
 
 .statCard span {
   color: #4f5f7f;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -150,7 +151,7 @@
   background: #fff;
   border: 1px solid #cfd8e6;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -177,7 +178,7 @@
 .card h3 {
   margin: 0 0 24px;
   color: #0b1f49;
-  font-size: 21px;
+  font-size: 16px;
   font-weight: 800;
 }
 
@@ -201,7 +202,7 @@
 
 .formGroup label {
   color: #102750;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -211,7 +212,7 @@
   padding: 0 12px;
   border: 1px solid #cfd8e6;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .formActions {
@@ -262,21 +263,21 @@
   color: #1268e8;
   background: #e1edff;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
 }
 
 .accessCard h3 {
   margin: 0 0 8px;
   color: #0b1f49;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 800;
 }
 
 .accessCard p {
   margin: 0 0 16px;
   color: #4f5f7f;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -297,13 +298,13 @@
   display: block;
   margin-bottom: 6px;
   color: #60719c;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 800;
 }
 
 .credentialGrid strong {
   color: #0b1f49;
-  font-size: 14px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
@@ -324,7 +325,7 @@
   gap: 9px;
   padding: 0 16px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -366,7 +367,7 @@
 .staffTable th {
   padding: 22px;
   color: #102750;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
   text-align: left;
 }
@@ -375,7 +376,7 @@
   padding: 22px;
   border-bottom: 1px solid #dce4ef;
   color: #4f5f7f;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   vertical-align: middle;
 }
@@ -417,7 +418,7 @@
   color: #1268e8;
   background: #e8f2ff;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -440,7 +441,7 @@
   gap: 8px;
   padding: 0 14px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -479,7 +480,7 @@
   gap: 8px;
   padding: 0 14px;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -509,7 +510,7 @@
   gap: 12px;
   padding-top: 26px;
   color: #40527d;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .perPage {
