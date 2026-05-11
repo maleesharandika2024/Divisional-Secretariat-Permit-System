@@ -8,6 +8,7 @@
   margin-left: 320px;
   padding: 12px;
   color: #09183c;
+  font-size: 13px;
 }
 
 .mainContent::before {
@@ -43,7 +44,7 @@
 .pageHeader h1 {
   margin: 0 0 18px;
   color: #061743;
-  font-size: 36px;
+  font-size: 30px;
   line-height: 1.1;
   font-weight: 900;
   letter-spacing: 0;
@@ -52,7 +53,7 @@
 .pageHeader p {
   margin: 0;
   color: #4d5871;
-  font-size: 16px;
+  font-size: 13px;
 }
 
 .statsGrid {
@@ -82,7 +83,7 @@
   place-items: center;
   flex: 0 0 auto;
   border-radius: 14px;
-  font-size: 28px;
+  font-size: 24px;
 }
 
 .totalIcon {
@@ -107,7 +108,7 @@
 
 .statCard strong {
   margin-bottom: 4px;
-  font-size: 38px;
+  font-size: 30px;
   line-height: 1;
   font-weight: 900;
 }
@@ -126,7 +127,7 @@
 
 .statCard span:not(.statIcon) {
   color: #4e5971;
-  font-size: 15px;
+  font-size: 12px;
 }
 
 .filtersBar {
@@ -158,7 +159,7 @@
 .searchField svg,
 .selectField svg {
   flex: 0 0 auto;
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .searchInput,
@@ -169,7 +170,7 @@
   color: #101d3d;
   background: transparent;
   font: inherit;
-  font-size: 15px;
+  font-size: 12px;
 }
 
 .searchInput::placeholder {
@@ -193,7 +194,7 @@
 .card h3 {
   margin: 0 0 28px;
   color: #061743;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 900;
 }
 
@@ -215,7 +216,7 @@
   min-width: 1120px;
   border-collapse: collapse;
   color: #15213f;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .usersTable thead {
@@ -225,7 +226,7 @@
 .usersTable th {
   padding: 20px 14px;
   color: #1d2946;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 900;
   text-align: left;
   border-bottom: 1px solid #dbe3ee;
@@ -258,7 +259,7 @@
 
 .userInfo strong {
   color: #111d3a;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -272,7 +273,7 @@
   border-radius: 50%;
   color: #ffffff;
   background: linear-gradient(135deg, #4c35e6, #0f72df);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 900;
 }
 
@@ -308,7 +309,7 @@
   min-height: 32px;
   padding: 0 14px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 900;
 }
 
@@ -350,7 +351,7 @@
   border: 1px solid transparent;
   border-radius: 6px;
   background: #ffffff;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 900;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -403,7 +404,7 @@
   align-items: center;
   gap: 14px;
   color: #4f5b76;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .perPageSelect select {
@@ -473,7 +474,7 @@
 .modalHeader h2 {
   margin: 0;
   color: #061743;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 900;
 }
 
@@ -485,7 +486,7 @@
   color: #4d5871;
   background: #eef2f8;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 900;
 }
 
@@ -510,14 +511,14 @@
 
 .detailItem span {
   color: #6b758b;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 900;
   text-transform: uppercase;
 }
 
 .detailItem strong {
   color: #101d3d;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .modalFooter {
@@ -564,7 +565,7 @@
   }
 
   .pageHeader h1 {
-    font-size: 28px;
+    font-size: 24px;
   }
 
   .filtersBar {
