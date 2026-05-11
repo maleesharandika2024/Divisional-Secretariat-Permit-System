@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import {
   FaCheckCircle,
@@ -34,22 +34,66 @@ export default function Payments() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [activePayment, setActivePayment] = useState(null);
   const [receiptStatus, setReceiptStatus] = useState('Pending');
-  const [payments, setPayments] = useState([
-    { id: 'APP-3201', applicant: 'R. Perera', nic: '12345678901V', amount: 'Rs. 2,500', method: 'Online Transfer', date: 'Apr 14, 2026', time: '10:45 AM', status: 'Completed', transId: 'TXN-2026-001', receiptType: 'image' },
-    { id: 'APP-3195', applicant: 'A. Fernando', nic: '98765432109V', amount: 'Rs. 5,000', method: 'Cash Deposit', date: 'Apr 13, 2026', time: '2:30 PM', status: 'Completed', transId: 'TXN-2026-002', receiptType: 'pdf' },
-    { id: 'APP-3187', applicant: 'K. Silva', nic: '55544433221V', amount: 'Rs. 10,000', method: 'Cash Deposit', date: 'Apr 12, 2026', time: '9:15 AM', status: 'Verified', transId: 'TXN-2026-003', receiptType: 'image' },
-    { id: 'APP-3179', applicant: 'M. Gunasekera', nic: '11122233344V', amount: 'Rs. 7,500', method: 'Online Transfer', date: 'Apr 11, 2026', time: '4:00 PM', status: 'Pending', transId: 'TXN-2026-004', receiptType: 'pdf' },
-    { id: 'APP-3168', applicant: 'S. Nimal', nic: '77788899911V', amount: 'Rs. 3,200', method: 'Cash Deposit', date: 'Apr 10, 2026', time: '11:20 AM', status: 'Completed', transId: 'TXN-2026-005', receiptType: 'image' },
-  ]);
+  const [payments, setPayments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadPayments = async () => {
+      setLoading(true);
+      setError('');
+
+      try {
+        const res = await fetch('/api/staff/payments', { credentials: 'include' });
+        if (!res.ok) throw new Error('Failed to fetch payments');
+        const json = await res.json();
+        if (!mounted) return;
+
+        setPayments((json.payments || []).map((payment) => {
+          const paidAt = payment.paid_at || payment.paidAt || payment.created_at || payment.createdAt;
+          const paidDate = paidAt ? new Date(paidAt) : null;
+          const amount = Number(payment.amount || 0);
+          return {
+            rawId: payment.id,
+            id: payment.application_id || payment.applicationId || payment.id,
+            applicant: payment.applicantName || 'Unknown',
+            nic: payment.applicantNic || 'N/A',
+            amount: `Rs. ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            method: payment.payment_method || payment.paymentMethod || 'Cash Deposit',
+            date: paidDate && !Number.isNaN(paidDate.getTime()) ? paidDate.toLocaleDateString('en-LK', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A',
+            time: paidDate && !Number.isNaN(paidDate.getTime()) ? paidDate.toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit' }) : '',
+            status: payment.status || 'Pending',
+            transId: payment.transaction_id || payment.transactionId || payment.id,
+            receiptType: payment.receipt_type || payment.receiptType || (String(payment.receipt_url || payment.receiptUrl || '').toLowerCase().includes('.pdf') ? 'pdf' : 'image'),
+            receiptUrl: payment.receipt_url || payment.receiptUrl || payment.receipt || '',
+          };
+        }));
+      } catch (loadError) {
+        if (!mounted) return;
+        console.error('Failed to load staff payments', loadError);
+        setError('Payment records could not be loaded from the database.');
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    loadPayments();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const enrichedPayments = useMemo(
     () =>
       payments.map((payment) => ({
         ...payment,
         receiptUrl:
-          payment.receiptType === 'pdf'
+          payment.receiptUrl ||
+          (payment.receiptType === 'pdf'
             ? `/api/permits/download/${payment.id}`
-            : makeSampleReceipt(payment.transId, payment.method, payment.amount),
+            : makeSampleReceipt(payment.transId, payment.method, payment.amount)),
       })),
     [payments]
   );
@@ -98,16 +142,30 @@ export default function Payments() {
     setActivePayment(null);
   };
 
-  const saveReceiptStatus = () => {
+  const saveReceiptStatus = async () => {
     if (!activePayment) return;
 
-    setPayments((current) =>
-      current.map((payment) =>
-        payment.id === activePayment.id ? { ...payment, status: receiptStatus } : payment
-      )
-    );
-    setActivePayment((current) => (current ? { ...current, status: receiptStatus } : current));
-    alert(`Receipt status updated to ${receiptStatus}.`);
+    try {
+      const res = await fetch('/api/staff/payments', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ id: activePayment.rawId, updates: { status: receiptStatus } }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to update status');
+
+      setPayments((current) =>
+        current.map((payment) =>
+          payment.rawId === activePayment.rawId ? { ...payment, status: receiptStatus } : payment
+        )
+      );
+      setActivePayment((current) => (current ? { ...current, status: receiptStatus } : current));
+      alert(`Receipt status updated to ${receiptStatus}.`);
+    } catch (saveError) {
+      console.error('Failed to update receipt status', saveError);
+      alert(saveError.message || 'Failed to update receipt status.');
+    }
   };
 
   const setQuickStatus = (status) => {
@@ -119,7 +177,8 @@ export default function Payments() {
       <div className={styles.pageHeader}>
         <div>
           <h1>Payment</h1>
-          <p>Manage and verify permit application fees</p>
+          <p>{loading ? 'Loading payment records...' : 'Manage and verify permit application fees'}</p>
+          {error && <p className={styles.errorText}>{error}</p>}
         </div>
       </div>
 
@@ -191,6 +250,11 @@ export default function Payments() {
                 </td>
               </tr>
             ))}
+            {!loading && filteredPayments.length === 0 && (
+              <tr>
+                <td colSpan={8} className={styles.emptyCell}>No payment records found.</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

@@ -24,6 +24,11 @@
   margin: 8px 0 0 0;
 }
 
+.errorText {
+  color: #c62828 !important;
+  font-weight: 700;
+}
+
 .downloadBtn {
   padding: 10px 20px;
   background-color: white;
@@ -142,6 +147,13 @@
   padding: 14px 16px;
   font-size: 13px;
   color: #333;
+}
+
+.emptyCell {
+  height: 120px;
+  color: #697895 !important;
+  font-weight: 800;
+  text-align: center;
 }
 
 .applicantInfo {

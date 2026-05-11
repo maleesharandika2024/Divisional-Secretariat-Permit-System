@@ -45,6 +45,11 @@
   font-weight: 600;
 }
 
+.errorText {
+  color: #c62828 !important;
+  font-weight: 700;
+}
+
 .main {
   max-width: 1260px;
   margin: 0 auto;

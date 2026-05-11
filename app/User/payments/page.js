@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import styles from "./payments.module.css";
 import slipStyles from "./paymentSlip.module.css";
 import UserSidebar from "@/app/components/UserSidebar";
@@ -29,78 +29,139 @@ const MyPayments = () => {
   const [showSlipForm, setShowSlipForm] = useState(false);
   const [slipData, setSlipData] = useState(null);
   const [uploadedFile, setUploadedFile] = useState(null);
-  const [payments] = useState([
-    {
-      id: 1,
-      reference: "PAY-2026-001",
-      permitName: "Residential Building Permit",
-      amount: 5000,
-      date: "2026-04-05",
-      time: "10:30 AM",
-      status: "Completed",
-      paymentMethod: "Online Transfer",
-    },
-    {
-      id: 2,
-      reference: "PAY-2026-002",
-      permitName: "Land Use Conversion",
-      amount: 20000,
-      date: "2026-03-20",
-      time: "09:15 AM",
-      status: "Completed",
-      paymentMethod: "Cash Deposit",
-    },
-    {
-      id: 3,
-      reference: "PAY-2026-003",
-      permitName: "Commercial License",
-      amount: 8000,
-      date: "2026-04-01",
-      time: "02:45 PM",
-      status: "Pending",
-      paymentMethod: "Cash Deposit",
-    },
-    {
-      id: 4,
-      reference: "PAY-2026-004",
-      permitName: "Environmental Clearance",
-      amount: 12000,
-      date: "2026-03-20",
-      time: "11:20 AM",
-      status: "Completed",
-      paymentMethod: "Online Transfer",
-    },
-  ]);
+  const [payments, setPayments] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const [totalPaid] = useState(45000);
-  const [totalPending] = useState(8000);
+  useEffect(() => {
+    try {
+      const rawUser = localStorage.getItem("user");
+      if (!rawUser) {
+        router.push("/User/Login");
+        return;
+      }
+      setCurrentUser(JSON.parse(rawUser));
+    } catch (parseError) {
+      console.error("Failed to parse current user", parseError);
+      router.push("/User/Login");
+    }
+  }, [router]);
 
-  const statuses = ["All", "Completed", "Pending", "Failed"];
+  useEffect(() => {
+    if (!currentUser?.id) return;
+
+    let mounted = true;
+
+    const loadPayments = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const res = await fetch(`/api/payments?userId=${encodeURIComponent(currentUser.id)}`);
+        if (!res.ok) throw new Error("Failed to fetch payments");
+        const json = await res.json();
+        if (!mounted) return;
+
+        setPayments((json.payments || []).map((payment) => {
+          const paidAt = payment.paid_at || payment.paidAt || payment.created_at || payment.createdAt;
+          const paidDate = paidAt ? new Date(paidAt) : null;
+          return {
+            id: payment.id,
+            applicationId: payment.application_id || payment.applicationId,
+            reference: payment.transaction_id || payment.transactionId || payment.id,
+            permitName: payment.permit_type || payment.permitType || "Permit Payment",
+            amount: Number(payment.amount || 0),
+            date: paidDate && !Number.isNaN(paidDate.getTime()) ? paidDate.toISOString().slice(0, 10) : "",
+            time: paidDate && !Number.isNaN(paidDate.getTime()) ? paidDate.toLocaleTimeString("en-LK", { hour: "2-digit", minute: "2-digit" }) : "",
+            status: payment.status || "Pending",
+            paymentMethod: payment.payment_method || payment.paymentMethod || "Cash Deposit",
+            receiptName: payment.receipt_name || payment.receiptName || "",
+          };
+        }));
+      } catch (loadError) {
+        if (!mounted) return;
+        console.error("Failed to load user payments", loadError);
+        setError("Payment records could not be loaded from the database.");
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    loadPayments();
+    return () => {
+      mounted = false;
+    };
+  }, [currentUser]);
+
+  const statuses = ["All", "Completed", "Verified", "Pending", "Failed"];
   const filteredPayments = payments.filter(
     (p) => filterStatus === "All" || p.status === filterStatus
   );
+  const totalPaid = useMemo(
+    () => payments.filter((payment) => payment.status === "Completed" || payment.status === "Verified").reduce((sum, payment) => sum + payment.amount, 0),
+    [payments]
+  );
+  const totalPending = useMemo(
+    () => payments.filter((payment) => payment.status === "Pending").reduce((sum, payment) => sum + payment.amount, 0),
+    [payments]
+  );
   const recentPayment = payments
-    .filter((payment) => payment.status === "Completed")
+    .filter((payment) => payment.status === "Completed" || payment.status === "Verified")
     .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
 
   const getStatusColor = (status) => {
     if (status === "Completed") return styles.statusCompleted;
+    if (status === "Verified") return styles.statusCompleted;
     if (status === "Pending") return styles.statusPending;
     if (status === "Failed") return styles.statusFailed;
     return "";
   };
 
   const openSlipForm = (payment) => {
-    setSlipData({ id: payment.id, amount: payment.amount });
+    setSlipData({ id: payment.id, applicationId: payment.applicationId, amount: payment.amount });
     setUploadedFile(null);
     setShowSlipForm(true);
   };
 
-  const handleSlipSubmit = (e) => {
+  const handleSlipSubmit = async (e) => {
     e.preventDefault();
-    alert("Payment slip submitted for verification.");
-    setShowSlipForm(false);
-    router.push("/User/my-applications");
+    if (!currentUser?.id || !slipData?.applicationId) {
+      alert("Payment cannot be saved because the application or user is missing.");
+      return;
+    }
+
+    const form = new FormData(e.currentTarget);
+    const reference = String(form.get("reference") || "").trim();
+    const paymentMethod = String(form.get("paymentMethod") || "Cash Deposit");
+    const paymentDate = String(form.get("paymentDate") || new Date().toISOString().slice(0, 10));
+
+    try {
+      const res = await fetch("/api/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          applicationId: slipData.applicationId,
+          userId: currentUser.id,
+          amount: slipData.amount,
+          paymentMethod,
+          transactionId: reference,
+          receiptName: uploadedFile?.name || null,
+          receiptType: uploadedFile?.type || null,
+          status: "Pending",
+          paidAt: paymentDate,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Failed to submit payment slip");
+
+      alert("Payment slip submitted for verification.");
+      setShowSlipForm(false);
+      router.push("/User/my-applications");
+    } catch (submitError) {
+      console.error("Payment slip submit failed", submitError);
+      alert(submitError.message || "Payment slip submit failed.");
+    }
   };
 
   if (showSlipForm && slipData) {
@@ -164,6 +225,7 @@ const MyPayments = () => {
                   <div className={slipStyles.inputWrap}>
                     <input
                       id="reference"
+                      name="reference"
                       type="text"
                       placeholder="Enter the transaction or sequence number"
                       required
@@ -177,7 +239,7 @@ const MyPayments = () => {
                     <label htmlFor="paymentMethod">
                       Payment Method <b>*</b>
                     </label>
-                    <select id="paymentMethod" required>
+                    <select id="paymentMethod" name="paymentMethod" required>
                       <option value="Cash Deposit">Cash Deposit</option>
                       <option value="Online Transfer">Online Transfer</option>
                     </select>
@@ -188,7 +250,7 @@ const MyPayments = () => {
                       Date of Payment <b>*</b>
                     </label>
                     <div className={slipStyles.inputWrap}>
-                      <input id="paymentDate" type="date" required />
+                      <input id="paymentDate" name="paymentDate" type="date" required />
                       <FaCalendarDays />
                     </div>
                   </div>
@@ -331,6 +393,7 @@ const MyPayments = () => {
           <div>
             <h1>My Payments</h1>
             <p>Track your payment history and invoices</p>
+            {error && <p className={styles.errorText}>{error}</p>}
           </div>
         </header>
 
@@ -426,7 +489,7 @@ const MyPayments = () => {
                       </td>
                       <td>
                         <span className={styles.dateText}>
-                          {new Date(payment.date).toLocaleDateString()}
+                          {payment.date ? new Date(payment.date).toLocaleDateString() : "N/A"}
                           <small>{payment.time}</small>
                         </span>
                       </td>
@@ -447,15 +510,15 @@ const MyPayments = () => {
                         <button
                           className={styles.actionBtn}
                           onClick={() => {
-                            if (payment.status === "Completed") {
+                            if (payment.status === "Completed" || payment.status === "Verified") {
                               alert("Open receipt for " + payment.reference);
                             } else {
                               openSlipForm(payment);
                             }
                           }}
                         >
-                          {payment.status === "Completed" ? <FaReceipt /> : <FaWallet />}
-                          {payment.status === "Completed" ? "Receipt" : "Pay Now"}
+                          {payment.status === "Completed" || payment.status === "Verified" ? <FaReceipt /> : <FaWallet />}
+                          {payment.status === "Completed" || payment.status === "Verified" ? "Receipt" : "Pay Now"}
                         </button>
                       </td>
                     </tr>
@@ -464,7 +527,7 @@ const MyPayments = () => {
               </table>
             ) : (
               <div className={styles.noResults}>
-                <p>No payments found</p>
+                <p>{loading ? "Loading payments..." : "No payments found"}</p>
               </div>
             )}
             <div className={styles.tableFooter}>

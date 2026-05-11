@@ -77,9 +77,22 @@ CREATE TABLE IF NOT EXISTS applications (
   reviewed_at TIMESTAMP WITH TIME ZONE,
   rejection_reason TEXT,
   notes TEXT,
+  documents_verified BOOLEAN DEFAULT false,
+  approved_at TIMESTAMP WITH TIME ZONE,
+  permit_no TEXT,
+  inspection_assigned_to UUID REFERENCES staff(id) ON DELETE SET NULL,
+  inspection_scheduled_at TIMESTAMP WITH TIME ZONE,
+  inspection_result TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE
 );
+
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS documents_verified BOOLEAN DEFAULT false;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP WITH TIME ZONE;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS permit_no TEXT;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS inspection_assigned_to UUID REFERENCES staff(id) ON DELETE SET NULL;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS inspection_scheduled_at TIMESTAMP WITH TIME ZONE;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS inspection_result TEXT;
 
 -- Application status history
 CREATE TABLE IF NOT EXISTS application_history (
@@ -99,11 +112,18 @@ CREATE TABLE IF NOT EXISTS payments (
   amount DECIMAL(10,2) NOT NULL,
   payment_method TEXT,
   transaction_id TEXT,
+  receipt_url TEXT,
+  receipt_name TEXT,
+  receipt_type TEXT,
   status TEXT DEFAULT 'PENDING',
   paid_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE
 );
+
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS receipt_url TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS receipt_name TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS receipt_type TEXT;
 
 -- Notifications table
 CREATE TABLE IF NOT EXISTS notifications (
@@ -128,6 +148,20 @@ CREATE TABLE IF NOT EXISTS contacts (
   updated_at TIMESTAMP WITH TIME ZONE
 );
 
+-- Settings table
+CREATE TABLE IF NOT EXISTS system_settings (
+  id TEXT PRIMARY KEY DEFAULT 'global',
+  settings JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Staff session table
+CREATE TABLE IF NOT EXISTS staff_sessions (
+  token TEXT PRIMARY KEY,
+  staff_id TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 -- Create indexes for better performance
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_users_nic ON users(nic);
@@ -138,6 +172,7 @@ CREATE INDEX IF NOT EXISTS idx_applications_permit_type ON applications(permit_t
 CREATE INDEX IF NOT EXISTS idx_payments_application_id ON payments(application_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON notifications(user_id);
 CREATE INDEX IF NOT EXISTS idx_application_history_application_id ON application_history(application_id);
+CREATE INDEX IF NOT EXISTS idx_staff_sessions_staff_id ON staff_sessions(staff_id);
 
 -- Insert default permits
 INSERT INTO permits (name, description, category, required_documents, fee) VALUES

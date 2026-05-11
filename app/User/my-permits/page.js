@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { jsPDF } from 'jspdf';
 import styles from "./myPermits.module.css";
 import UserSidebar from "@/app/components/UserSidebar";
+import { fetchApplications } from "@/lib/api";
 import {
   FaBuilding,
   FaCalendarAlt,
@@ -20,38 +21,54 @@ import {
 
 const MyPermits = () => {
   const [filterStatus, setFilterStatus] = useState("All");
-  const [permits] = useState([
-    {
-      id: 1,
-      permitNumber: "PERMIT-RES-2026-001",
-      name: "Residential Building Permit",
-      issueDate: "2026-04-05",
-      expiryDate: "2027-04-05",
-      status: "Active",
-      conditions: "None",
-      inspector: "S.M. Perera",
-    },
-    {
-      id: 2,
-      permitNumber: "PERMIT-LAND-2026-005",
-      name: "Land Use Conversion",
-      issueDate: "2026-03-20",
-      expiryDate: "2027-03-20",
-      status: "Active",
-      conditions: "Submit quarterly compliance reports",
-      inspector: "A.K. Fernando",
-    },
-    {
-      id: 3,
-      permitNumber: "PERMIT-OLD-2023-001",
-      name: "Old Industrial License",
-      issueDate: "2023-06-10",
-      expiryDate: "2024-06-10",
-      status: "Expired",
-      conditions: "None",
-      inspector: "M.J. Silva",
-    },
-  ]);
+  const [permits, setPermits] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadPermits = async () => {
+      try {
+        const rawUser = localStorage.getItem("user");
+        if (!rawUser) return;
+        const user = JSON.parse(rawUser);
+        const res = await fetchApplications(user.id);
+        const apps = res?.data || (Array.isArray(res) ? res : res?.applications || []);
+        const approvedApps = apps.filter((app) => String(app.status || "").toUpperCase() === "APPROVED");
+
+        if (!mounted) return;
+        setPermits(approvedApps.map((app) => {
+          const issueDate = app.updatedAt || app.updated_at || app.createdAt || app.created_at || new Date().toISOString();
+          const expiry = new Date(issueDate);
+          expiry.setFullYear(expiry.getFullYear() + 1);
+          const daysUntilExpiry = Math.ceil((expiry - new Date()) / (1000 * 60 * 60 * 24));
+          return {
+            id: app.id,
+            permitNumber: app.permitNumber || app.permit_number || `DS/${app.id}`,
+            name: app.permitType || app.permit_type || app.permitName || "Permit Application",
+            issueDate,
+            expiryDate: app.permitExpiry || app.permit_expiry || expiry.toISOString(),
+            status: daysUntilExpiry <= 0 ? "Expired" : daysUntilExpiry <= 30 ? "Expiring Soon" : "Active",
+            conditions: app.conditions || app.description || "None",
+            inspector: app.inspector || app.reviewed_by || "Divisional Secretariat",
+            location: app.location || "N/A",
+            holder: user.fullName || user.full_name || user.name || user.email,
+            nic: user.nic || "N/A",
+            address: user.address || "N/A",
+          };
+        }));
+      } catch (error) {
+        console.error("Failed to load permits", error);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    loadPermits();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleDownloadPermit = async (permit) => {
     try {
@@ -307,7 +324,7 @@ const MyPermits = () => {
             ))}
           </div>
           <p className={styles.resultCount}>
-            {filteredPermits.length} permit(s) found
+            {loading ? "Loading permits..." : `${filteredPermits.length} permit(s) found`}
           </p>
         </div>
 

@@ -28,7 +28,7 @@ export async function POST(request) {
     const defaultAccount = defaultAccounts[email.toLowerCase()];
     if (defaultAccount && password === 'password') {
       console.log(`[staff-login] applying dev shortcut for ${email}`);
-      const token = createStaffSession(defaultAccount.id);
+      const token = await createStaffSession(defaultAccount.id);
       const res = Response.json(
         { message: 'Logged in (dev shortcut)', staff: defaultAccount, token },
         { status: 200 }
@@ -51,7 +51,7 @@ export async function POST(request) {
       return Response.json({ error: 'Account inactive' }, { status: 403 });
     }
 
-    const token = createStaffSession(staff.id);
+    const token = await createStaffSession(staff.id);
     console.log(`[staff-login] created session token for staffId=${staff.id} tokenPrefix=${token.slice(0,8)}`);
 
     const staffSafe = { ...staff };

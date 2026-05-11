@@ -1,4 +1,4 @@
-import { getPaymentsByApplicationId, updatePayment, getPayments } from '@/lib/db';
+import { getApplications, getPaymentsByApplicationId, updatePayment, getPayments, getUsers } from '@/lib/db';
 import { getStaffFromRequest } from '@/lib/auth';
 
 export async function GET(request) {
@@ -15,7 +15,22 @@ export async function GET(request) {
     } else {
       payments = await getPayments();
     }
-    return Response.json({ payments }, { status: 200 });
+    const [applications, users] = await Promise.all([getApplications(), getUsers()]);
+    const applicationMap = new Map(applications.map((app) => [String(app.id), app]));
+    const userMap = new Map(users.map((user) => [String(user.id), user]));
+    const enriched = payments.map((payment) => {
+      const app = applicationMap.get(String(payment.application_id || payment.applicationId || ''));
+      const user = userMap.get(String(payment.user_id || payment.userId || app?.user_id || app?.userId || ''));
+      return {
+        ...payment,
+        application: app || null,
+        applicantName: user?.full_name || user?.fullName || user?.name || user?.email || 'Unknown',
+        applicantNic: user?.nic || 'N/A',
+        permitType: app?.permit_type || app?.permitType || app?.permitName || 'Permit Application',
+      };
+    });
+
+    return Response.json({ payments: enriched }, { status: 200 });
   } catch (error) {
     return Response.json({ error: 'Failed to fetch payments', details: error.message }, { status: 500 });
   }

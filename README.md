@@ -15,7 +15,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Database
 
-The app can use PostgreSQL/Neon when `NEON_DATABASE_URL` is configured. If no database URL is present, it falls back to local JSON files for development.
+The app stores runtime data in PostgreSQL/Neon. `NEON_DATABASE_URL` is required; local JSON storage is disabled for the application.
 
 Create a `.env.local` file and add:
 
@@ -23,4 +23,8 @@ Create a `.env.local` file and add:
 NEON_DATABASE_URL="postgresql://..."
 ```
 
-Then run the SQL in `db-schema.sql` against your database.
+Then create or update the database tables:
+
+```bash
+node scripts/setup-db.js
+```
