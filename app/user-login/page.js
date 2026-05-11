@@ -6,12 +6,11 @@ import { parseJsonResponse } from "@/lib/api";
 import styles from "./userLogin.module.css";
 import {
   FaBell,
-  FaBriefcase,
   FaCheck,
-  FaClipboardList,
-  FaFileAlt,
+  FaClipboardCheck,
+  FaFileSignature,
+  FaIdBadge,
   FaLock,
-  FaPaperPlane,
   FaRegClock,
   FaShieldAlt,
   FaSignInAlt,
@@ -49,30 +48,15 @@ const UserLogin = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      let data;
-      try {
-        data = await parseJsonResponse(res);
-      } catch (e) {
-        setError(e.message || "Login failed.");
-        setIsLoading(false);
-        return;
-      }
+      const data = await parseJsonResponse(res);
 
       localStorage.setItem("user", JSON.stringify(data.user));
       window.location.href = "/User/select-permit";
     } catch (err) {
       console.error("Login error", err);
-      setError("Login failed. Please try again.");
+      setError(err.message || "Login failed. Please try again.");
       setIsLoading(false);
     }
-  };
-
-  const handleForgotPassword = () => {
-    window.location.href = "/User/forgot-password";
-  };
-
-  const handleRegister = () => {
-    window.location.href = "/User/register";
   };
 
   const handleGoogleLogin = async (credentialResponse) => {
@@ -97,22 +81,31 @@ const UserLogin = () => {
   };
 
   return (
-    <div className={styles.container}>
+    <main className={styles.container}>
       <section className={styles.loginPanel}>
         <div className={styles.brand}>
-          <div className={styles.brandIcon}>
-            <FaClipboardList />
-          </div>
+          <span className={styles.brandIcon}>
+            <FaShieldAlt />
+          </span>
           <div>
             <h1>Divisional Secretariat Permit System</h1>
-            
+            <p>Citizen account access</p>
           </div>
         </div>
 
         <div className={styles.loginCard}>
           <div className={styles.loginHeader}>
-            <h2>Welcome Back!</h2>
-            <p>Please sign in to your account to continue</p>
+            <span className={styles.headerIcon}>
+              <FaIdBadge />
+            </span>
+            <h2>Welcome Back</h2>
+            <p>Sign in to apply for permits, track requests, and manage payments.</p>
+          </div>
+
+          <div className={styles.serviceStrip} aria-label="Permit services">
+            <span><FaFileSignature /> Apply</span>
+            <span><FaRegClock /> Track</span>
+            <span><FaShieldAlt /> Secure</span>
           </div>
 
           <form onSubmit={handleSubmit} className={styles.form}>
@@ -127,9 +120,10 @@ const UserLogin = () => {
                   id="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="staff@example.com"
+                  placeholder="yourname@example.com"
                   className={styles.input}
                   disabled={isLoading}
+                  autoComplete="email"
                 />
               </div>
             </div>
@@ -143,14 +137,16 @@ const UserLogin = () => {
                   id="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
+                  placeholder="Enter your password"
                   className={styles.input}
                   disabled={isLoading}
+                  autoComplete="current-password"
                 />
                 <button
                   type="button"
                   className={styles.showPasswordBtn}
-                  onClick={() => setShowPassword(!showPassword)}
+                  onClick={() => setShowPassword((current) => !current)}
+                  disabled={isLoading}
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
@@ -170,20 +166,20 @@ const UserLogin = () => {
               <button
                 type="button"
                 className={styles.forgotButton}
-                onClick={handleForgotPassword}
+                onClick={() => { window.location.href = "/User/forgot-password"; }}
               >
-                Forgot Password?
+                Forgot password?
               </button>
             </div>
 
             <button type="submit" className={styles.submitBtn} disabled={isLoading}>
               <FaSignInAlt />
-              {isLoading ? "Logging in..." : "Login"}
+              {isLoading ? "Signing in..." : "Sign In"}
             </button>
           </form>
 
           <div className={styles.divider}>
-            <span>OR</span>
+            <span>or continue with</span>
           </div>
 
           <div className={styles.googleButton}>
@@ -194,124 +190,82 @@ const UserLogin = () => {
             />
           </div>
 
-          <div className={styles.registerPrompt}>
-            <p>
-              Don&apos;t have an account?{" "}
-              <button
-                type="button"
-                className={styles.registerLink}
-                onClick={handleRegister}
-              >
-                Register here
-              </button>
-            </p>
-          </div>
+          <p className={styles.registerPrompt}>
+            New to the permit system?{" "}
+            <button
+              type="button"
+              className={styles.registerLink}
+              onClick={() => { window.location.href = "/User/register"; }}
+            >
+              Create an account
+            </button>
+          </p>
         </div>
 
         <p className={styles.secureNote}>
-          <FaLock /> Your data is secure with us
+          <FaLock /> Protected access for citizen permit services
         </p>
       </section>
 
       <section className={styles.infoPanel}>
-        <div className={styles.dotPatternTop} />
-        <div className={styles.dotPatternBottom} />
         <div className={styles.infoContent}>
           <div className={styles.infoHeader}>
-            
-            
+            <p>Online Permit Management</p>
+            <h2>Apply, review, and track every permit request in one place.</h2>
           </div>
 
-          <div className={styles.illustration} aria-hidden="true">
-            <div className={styles.windowShell}>
-              <div className={styles.windowSidebar}>
-                <span />
-                <span />
-                <span />
-                <span />
-              </div>
-              <div className={styles.windowBody}>
-                <div className={styles.windowDots}>
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <div className={styles.bigCheck}>
-                  <FaCheck />
-                </div>
-                <div className={styles.windowLineLarge} />
-                <div className={styles.windowLineSmall} />
-                <div className={styles.windowCards}>
-                  <div>
-                    <FaFileAlt />
-                  </div>
-                  <div>
-                    <FaRegClock />
-                  </div>
-                  <div>
-                    <FaCheck />
-                  </div>
-                </div>
-                <div className={styles.windowFooter} />
-              </div>
-            </div>
-
-            <div className={styles.documentCard}>
-              <FaShieldAlt />
+          <div className={styles.workflowPreview} aria-hidden="true">
+            <div className={styles.previewTop}>
               <span />
               <span />
               <span />
             </div>
-
-            <div className={styles.plant}>
-              <span />
-              <span />
-              <span />
-              <b />
+            <div className={styles.previewBody}>
+              <div className={styles.previewStatus}>
+                <FaClipboardCheck />
+                <div>
+                  <strong>Application Review</strong>
+                  <small>Documents verified</small>
+                </div>
+                <b>Active</b>
+              </div>
+              <div className={styles.progressTrack}>
+                <span />
+              </div>
+              <div className={styles.previewGrid}>
+                <div><FaFileSignature /><span>Submit</span></div>
+                <div><FaRegClock /><span>Track</span></div>
+                <div><FaCheck /><span>Approve</span></div>
+              </div>
             </div>
           </div>
 
           <div className={styles.features}>
             <div className={styles.feature}>
-              <span className={styles.featureIcon}>
-                <FaPaperPlane />
-              </span>
+              <span><FaFileSignature /></span>
               <div>
-                <h3>Apply for permits in minutes</h3>
-                <p>Simple and fast application process</p>
+                <h3>Fast applications</h3>
+                <p>Submit permit requests and required details online.</p>
               </div>
             </div>
             <div className={styles.feature}>
-              <span className={styles.featureIcon}>
-                <FaBriefcase />
-              </span>
+              <span><FaRegClock /></span>
               <div>
-                <h3>Track your applications</h3>
-                <p>Monitor the status in real-time</p>
+                <h3>Status tracking</h3>
+                <p>Follow each application from submission to approval.</p>
               </div>
             </div>
             <div className={styles.feature}>
-              <span className={styles.featureIcon}>
-                <FaShieldAlt />
-              </span>
+              <span><FaBell /></span>
               <div>
-                <h3>Secure document upload</h3>
-                <p>Your documents are always protected</p>
-              </div>
-            </div>
-            <div className={styles.feature}>
-              <span className={styles.featureIcon}>
-                <FaBell />
-              </span>
-              <div>
-                <h3>Get real-time notifications</h3>
-                <p>Stay updated on your application status</p>
+                <h3>Timely updates</h3>
+                <p>View important notifications from the secretariat office.</p>
               </div>
             </div>
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 };
 
