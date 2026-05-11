@@ -21,18 +21,8 @@ const normalizeUser = (user) => ({
   email: user.email || 'N/A',
   phone: user.phone || 'N/A',
   status: String(user.status || 'ACTIVE').toUpperCase() === 'SUSPENDED' ? 'SUSPENDED' : 'ACTIVE',
-  joinDate: user.joinDate || user.createdAt || user.created_at || new Date().toISOString(),
-  applications: user.applications || 0,
   permits: user.permits || 0,
-  lastLogin: user.lastLogin || user.last_login || null,
 });
-
-const formatDate = (value) => {
-  if (!value) return 'N/A';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString('en-US');
-};
 
 const getInitials = (name) => String(name || 'U')
   .split(' ')
@@ -191,9 +181,6 @@ export default function UserManagement() {
                     <th>NIC</th>
                     <th>Email</th>
                     <th>Phone</th>
-                    <th>Join Date</th>
-                    <th>Applications</th>
-                    <th>Last Login</th>
                     <th>Status</th>
                     <th>Actions</th>
                   </tr>
@@ -210,13 +197,6 @@ export default function UserManagement() {
                       <td>{user.nic}</td>
                       <td>{user.email}</td>
                       <td>{user.phone}</td>
-                      <td>{formatDate(user.joinDate)}</td>
-                      <td>
-                        <span className={styles.badge}>{user.applications || 0}</span>
-                      </td>
-                      <td>
-                        <span>{formatDate(user.lastLogin)}</span>
-                      </td>
                       <td>
                         <span className={user.status === 'ACTIVE' ? styles.statusActive : styles.statusSuspended}>
                           {user.status}
@@ -283,24 +263,12 @@ export default function UserManagement() {
                     <strong>{selectedUser.phone}</strong>
                   </div>
                   <div className={styles.detailItem}>
-                    <span>Join Date</span>
-                    <strong>{formatDate(selectedUser.joinDate)}</strong>
-                  </div>
-                  <div className={styles.detailItem}>
                     <span>Status</span>
                     <strong>{selectedUser.status}</strong>
                   </div>
                   <div className={styles.detailItem}>
-                    <span>Applications Submitted</span>
-                    <strong>{selectedUser.applications}</strong>
-                  </div>
-                  <div className={styles.detailItem}>
                     <span>Permits Approved</span>
                     <strong>{selectedUser.permits}</strong>
-                  </div>
-                  <div className={styles.detailItem}>
-                    <span>Last Login</span>
-                        <strong>{formatDate(selectedUser.lastLogin)}</strong>
                   </div>
                 </div>
               </div>
