@@ -1,12 +1,158 @@
 .staffShell {
   min-height: 100vh;
-  background: #f5f7fb;
+  background:
+    radial-gradient(circle at 88% 0%, rgba(18, 104, 232, 0.08), transparent 28%),
+    linear-gradient(135deg, #f8fbff 0%, #eef3fb 100%);
 }
 
 .staffContent {
   min-height: 100vh;
   width: calc(100% - 320px);
   margin-left: 320px;
+  padding: 28px;
+  color: #102750;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.staffContent > :global(*) {
+  max-width: 1500px;
+  margin-inline: auto;
+}
+
+.staffContent :global(h1) {
+  font-size: 28px !important;
+}
+
+.staffContent :global(h2) {
+  font-size: 18px !important;
+}
+
+.staffContent :global(h3) {
+  font-size: 16px !important;
+}
+
+.staffContent :global(p),
+.staffContent :global(label),
+.staffContent :global(input),
+.staffContent :global(select),
+.staffContent :global(textarea),
+.staffContent :global(button),
+.staffContent :global(td),
+.staffContent :global(li) {
+  font-size: 13px !important;
+}
+
+.staffContent :global(th),
+.staffContent :global(small) {
+  font-size: 12px !important;
+}
+
+.staffContent :global(.statusBadge),
+.staffContent :global(.statusActive),
+.staffContent :global(.statusInactive),
+.staffContent :global(.statusApproved),
+.staffContent :global(.statusRejected),
+.staffContent :global(.statusPending),
+.staffContent :global(.roleBadge) {
+  font-size: 11px !important;
+}
+
+.staffContent :global([class*="pageHeader"]),
+.staffContent :global([class*="headerArea"]),
+.staffContent :global([class*="hero"]) {
+  margin-bottom: 20px !important;
+  padding: 24px !important;
+  border: 1px solid #e3e9f2 !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07) !important;
+}
+
+.staffContent :global([class*="pageHeader"]) :global(h1),
+.staffContent :global([class*="headerArea"]) :global(h1),
+.staffContent :global([class*="hero"]) :global(h1) {
+  margin-bottom: 8px !important;
+  color: #0b1f49 !important;
+  font-weight: 850 !important;
+  letter-spacing: 0 !important;
+}
+
+.staffContent :global([class*="pageHeader"]) :global(p),
+.staffContent :global([class*="headerArea"]) :global(p),
+.staffContent :global([class*="hero"]) :global(p) {
+  color: #52627f !important;
+}
+
+.staffContent :global([class*="card"]),
+.staffContent :global([class*="panel"]),
+.staffContent :global([class*="tableContainer"]),
+.staffContent :global([class*="tableCard"]),
+.staffContent :global([class*="tableWrap"]),
+.staffContent :global([class*="filtersBar"]),
+.staffContent :global([class*="filterBar"]),
+.staffContent :global([class*="searchBar"]) {
+  border: 1px solid #e2e8f2 !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07) !important;
+}
+
+.staffContent :global([class*="filtersBar"]),
+.staffContent :global([class*="filterBar"]),
+.staffContent :global([class*="searchBar"]) {
+  margin-bottom: 18px !important;
+  padding: 18px !important;
+}
+
+.staffContent :global(table) {
+  width: 100%;
+  border-collapse: collapse;
+  color: #172544;
+}
+
+.staffContent :global(thead) {
+  background: #f6f8fc !important;
+}
+
+.staffContent :global(th) {
+  color: #203253 !important;
+  font-weight: 850 !important;
+  text-align: left !important;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.staffContent :global(th),
+.staffContent :global(td) {
+  border-bottom: 1px solid #e5ebf3 !important;
+}
+
+.staffContent :global(input),
+.staffContent :global(select),
+.staffContent :global(textarea) {
+  border: 1px solid #cfd8e6 !important;
+  border-radius: 8px !important;
+  color: #12254c !important;
+  background: #ffffff !important;
+}
+
+.staffContent :global(input:focus),
+.staffContent :global(select:focus),
+.staffContent :global(textarea:focus) {
+  border-color: #1268e8 !important;
+  box-shadow: 0 0 0 3px rgba(18, 104, 232, 0.12) !important;
+  outline: none !important;
+}
+
+.staffContent :global(button) {
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+}
+
+.staffContent :global([class*="status"]) {
+  border-radius: 999px !important;
+  font-weight: 850 !important;
 }
 
 @media (max-width: 1024px) {
@@ -20,5 +166,6 @@
   .staffContent {
     width: 100%;
     margin-left: 0;
+    padding: 16px;
   }
 }

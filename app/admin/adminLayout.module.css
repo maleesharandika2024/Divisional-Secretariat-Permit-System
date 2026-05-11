@@ -1,0 +1,168 @@
+.adminScope {
+  min-height: 100vh;
+  color: #102750;
+  background:
+    radial-gradient(circle at 88% 0%, rgba(18, 104, 232, 0.08), transparent 28%),
+    linear-gradient(135deg, #f8fbff 0%, #eef3fb 100%);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.adminScope :global([class*="mainContent"]),
+.adminScope :global([class*="content"]) {
+  color: #102750;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.adminScope :global([class*="mainContent"] > *),
+.adminScope :global([class*="content"] > *) {
+  max-width: 1500px;
+  margin-inline: auto;
+}
+
+.adminScope :global(h1) {
+  font-size: 28px !important;
+  letter-spacing: 0 !important;
+}
+
+.adminScope :global(h2) {
+  font-size: 18px !important;
+  letter-spacing: 0 !important;
+}
+
+.adminScope :global(h3) {
+  font-size: 16px !important;
+  letter-spacing: 0 !important;
+}
+
+.adminScope :global(p),
+.adminScope :global(a),
+.adminScope :global(span),
+.adminScope :global(strong),
+.adminScope :global(label),
+.adminScope :global(input),
+.adminScope :global(select),
+.adminScope :global(textarea),
+.adminScope :global(button),
+.adminScope :global(td),
+.adminScope :global(li),
+.adminScope :global(dt),
+.adminScope :global(dd) {
+  font-size: 13px !important;
+}
+
+.adminScope :global(th),
+.adminScope :global(small) {
+  font-size: 12px !important;
+}
+
+.adminScope :global([class*="pageHeader"]),
+.adminScope :global([class*="hero"]) {
+  margin-bottom: 20px !important;
+  padding: 24px !important;
+  border: 1px solid #e3e9f2 !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07) !important;
+}
+
+.adminScope :global([class*="pageHeader"]) :global(h1),
+.adminScope :global([class*="hero"]) :global(h1) {
+  margin-bottom: 8px !important;
+  color: #0b1f49 !important;
+  font-weight: 850 !important;
+}
+
+.adminScope :global([class*="pageHeader"]) :global(p),
+.adminScope :global([class*="hero"]) :global(p) {
+  color: #52627f !important;
+}
+
+.adminScope :global([class*="card"]),
+.adminScope :global([class*="panel"]),
+.adminScope :global([class*="tableContainer"]),
+.adminScope :global([class*="tableCard"]),
+.adminScope :global([class*="tableWrap"]),
+.adminScope :global([class*="tableWrapper"]),
+.adminScope :global([class*="filtersBar"]),
+.adminScope :global([class*="filterBar"]),
+.adminScope :global([class*="filterPanel"]),
+.adminScope :global([class*="tabsBar"]),
+.adminScope :global([class*="searchBar"]),
+.adminScope :global([class*="accessCard"]),
+.adminScope :global([class*="detailPanel"]) {
+  border: 1px solid #e2e8f2 !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07) !important;
+}
+
+.adminScope :global([class*="filtersBar"]),
+.adminScope :global([class*="filterBar"]),
+.adminScope :global([class*="filterPanel"]),
+.adminScope :global([class*="tabsBar"]),
+.adminScope :global([class*="searchBar"]) {
+  margin-bottom: 18px !important;
+  padding: 18px !important;
+}
+
+.adminScope :global(table) {
+  width: 100%;
+  border-collapse: collapse;
+  color: #172544;
+}
+
+.adminScope :global(thead) {
+  background: #f6f8fc !important;
+}
+
+.adminScope :global(th) {
+  color: #203253 !important;
+  font-weight: 850 !important;
+  text-align: left !important;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.adminScope :global(th),
+.adminScope :global(td) {
+  border-bottom: 1px solid #e5ebf3 !important;
+}
+
+.adminScope :global(input),
+.adminScope :global(select),
+.adminScope :global(textarea) {
+  border: 1px solid #cfd8e6 !important;
+  border-radius: 8px !important;
+  color: #12254c !important;
+  background: #ffffff !important;
+}
+
+.adminScope :global(input:focus),
+.adminScope :global(select:focus),
+.adminScope :global(textarea:focus) {
+  border-color: #1268e8 !important;
+  box-shadow: 0 0 0 3px rgba(18, 104, 232, 0.12) !important;
+  outline: none !important;
+}
+
+.adminScope :global(button) {
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+}
+
+.adminScope :global([class*="status"]),
+.adminScope :global([class*="Badge"]),
+.adminScope :global([class*="badge"]) {
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 850 !important;
+}
+
+@media (max-width: 768px) {
+  .adminScope :global([class*="mainContent"]),
+  .adminScope :global([class*="content"]) {
+    padding: 16px !important;
+  }
+}

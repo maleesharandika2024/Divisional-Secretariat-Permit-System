@@ -182,7 +182,7 @@ export default function ForgotPassword() {
 
               <div style={{ marginTop: 10 }}>
                 {resendSeconds > 0 ? (
-                  <p style={{ color: '#666' }}>Didn't receive the code? Resend OTP in <strong>{String(resendSeconds).padStart(2, '0')}</strong></p>
+                  <p style={{ color: '#666' }}>Didn&apos;t receive the code? Resend OTP in <strong>{String(resendSeconds).padStart(2, '0')}</strong></p>
                 ) : (
                   <button type="button" className={styles.submitBtn} onClick={handleResend} disabled={loading}>
                     Resend OTP

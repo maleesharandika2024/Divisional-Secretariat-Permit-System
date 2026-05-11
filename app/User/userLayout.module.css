@@ -1,0 +1,127 @@
+.userScope {
+  min-height: 100vh;
+  color: #102750;
+  background:
+    radial-gradient(circle at 86% 0%, rgba(18, 104, 232, 0.08), transparent 28%),
+    linear-gradient(135deg, #f8fbff 0%, #eef3fb 100%);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.userScope :global([class*="container"]),
+.userScope :global([class*="main"]),
+.userScope :global([class*="page"]) {
+  color: #102750;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.userScope :global(h1) {
+  font-size: 28px !important;
+  letter-spacing: 0 !important;
+}
+
+.userScope :global(h2) {
+  font-size: 18px !important;
+  letter-spacing: 0 !important;
+}
+
+.userScope :global(h3) {
+  font-size: 16px !important;
+  letter-spacing: 0 !important;
+}
+
+.userScope :global(p),
+.userScope :global(a),
+.userScope :global(span),
+.userScope :global(strong),
+.userScope :global(label),
+.userScope :global(input),
+.userScope :global(select),
+.userScope :global(textarea),
+.userScope :global(button),
+.userScope :global(td),
+.userScope :global(li),
+.userScope :global(dt),
+.userScope :global(dd) {
+  font-size: 13px !important;
+}
+
+.userScope :global(th),
+.userScope :global(small) {
+  font-size: 12px !important;
+}
+
+.userScope :global([class*="pageHeader"]),
+.userScope :global([class*="header"]),
+.userScope :global([class*="hero"]) {
+  border-radius: 12px !important;
+}
+
+.userScope :global([class*="card"]),
+.userScope :global([class*="panel"]),
+.userScope :global([class*="section"]),
+.userScope :global([class*="tableContainer"]),
+.userScope :global([class*="tableCard"]),
+.userScope :global([class*="tableWrap"]),
+.userScope :global([class*="tableWrapper"]),
+.userScope :global([class*="filters"]),
+.userScope :global([class*="search"]),
+.userScope :global([class*="summary"]),
+.userScope :global([class*="profile"]),
+.userScope :global([class*="notification"]),
+.userScope :global([class*="payment"]) {
+  border-color: #e2e8f2 !important;
+}
+
+.userScope :global(table) {
+  width: 100%;
+  border-collapse: collapse;
+  color: #172544;
+}
+
+.userScope :global(thead) {
+  background: #f6f8fc !important;
+}
+
+.userScope :global(th) {
+  color: #203253 !important;
+  font-weight: 850 !important;
+  text-align: left !important;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.userScope :global(th),
+.userScope :global(td) {
+  border-bottom-color: #e5ebf3 !important;
+}
+
+.userScope :global(input),
+.userScope :global(select),
+.userScope :global(textarea) {
+  border-color: #cfd8e6 !important;
+  border-radius: 8px !important;
+  color: #12254c !important;
+}
+
+.userScope :global(input:focus),
+.userScope :global(select:focus),
+.userScope :global(textarea:focus) {
+  border-color: #1268e8 !important;
+  box-shadow: 0 0 0 3px rgba(18, 104, 232, 0.12) !important;
+  outline: none !important;
+}
+
+.userScope :global(button) {
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+}
+
+.userScope :global([class*="status"]),
+.userScope :global([class*="Badge"]),
+.userScope :global([class*="badge"]) {
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 850 !important;
+}
