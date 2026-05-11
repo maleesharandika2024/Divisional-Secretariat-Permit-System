@@ -1,6 +1,9 @@
 import { getPermits, createPermit, updatePermit, deletePermit } from '@/lib/db';
 
-export async function GET(request) {
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export async function GET() {
   try {
     const permits = await getPermits();
     return Response.json({ permits }, { status: 200 });

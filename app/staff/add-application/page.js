@@ -22,7 +22,7 @@ import {
   FaRegTrashAlt,
   FaTrashAlt,
 } from 'react-icons/fa';
-import { createPermit } from '@/lib/api';
+import { createPermit, deletePermit, fetchPermits, updatePermit } from '@/lib/api';
 
 const defaultFields = [
   { id: 1, label: 'Owner Name', type: 'text', required: true },
@@ -75,8 +75,7 @@ export default function AddApplication() {
 
   const loadPermitsList = () => {
     try {
-      fetch('/api/permits')
-        .then((res) => res.json())
+      fetchPermits()
         .then((data) => {
           const rows = Array.isArray(data.permits) ? data.permits : [];
           setPermitsList(rows.map((permit) => ({
@@ -148,7 +147,9 @@ export default function AddApplication() {
     };
 
     try {
-      const result = await createPermit(payload);
+      const result = editingId
+        ? await updatePermit({ id: editingId, ...payload })
+        : await createPermit(payload);
       const permit = result?.permit || result || {};
       const newForm = {
         id: permit.id || editingId || Date.now(),
@@ -194,13 +195,18 @@ export default function AddApplication() {
     const target = permitsList.find((permit) => permit.id === permitId);
     if (!target) return;
 
-    fetch(`/api/permits?id=${encodeURIComponent(permitId)}`, { method: 'DELETE' })
-      .then(async (res) => {
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          throw new Error(data.error || 'Failed to delete permit');
-        }
+    deletePermit(permitId)
+      .then(() => {
         if (editingId === permitId) resetBuilder();
+        try {
+          const selectedPermit = JSON.parse(localStorage.getItem('selected_permit') || 'null');
+          if (String(selectedPermit?.id) === String(permitId)) {
+            localStorage.removeItem('selected_permit');
+          }
+          localStorage.setItem('permits-updated-at', String(Date.now()));
+        } catch (error) {
+          console.warn('Failed to update local permit cache', error);
+        }
         window.dispatchEvent(new Event('permits-updated'));
         loadPermitsList();
       })

@@ -6,6 +6,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import Link from 'next/link';
 import styles from './select-permit.module.css';
+import { fetchPermits } from '@/lib/api';
 import {
   FaArrowRight,
   FaBriefcase,
@@ -42,8 +43,7 @@ export default function SelectPermit() {
     }
     const reloadPermits = async () => {
       try {
-        const res = await fetch('/api/permits');
-        const data = await res.json();
+        const data = await fetchPermits();
         const rows = Array.isArray(data.permits) ? data.permits : [];
         setPermits(rows.map((permit) => ({
           id: permit.id,
@@ -64,9 +64,23 @@ export default function SelectPermit() {
 
     const onStorage = () => reloadPermits();
     const onCustom = () => reloadPermits();
+    const onPageShow = () => reloadPermits();
+    const onFocus = () => reloadPermits();
+    const onVisibilityChange = () => {
+      if (!document.hidden) reloadPermits();
+    };
     window.addEventListener('storage', onStorage);
     window.addEventListener('permits-updated', onCustom);
-    return () => { window.removeEventListener('storage', onStorage); window.removeEventListener('permits-updated', onCustom); };
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('permits-updated', onCustom);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [router]);
 
   
