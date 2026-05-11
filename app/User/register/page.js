@@ -5,9 +5,12 @@ import { GoogleLogin } from "@react-oauth/google";
 import { parseJsonResponse } from "@/lib/api";
 import styles from "./register.module.css";
 import {
+  FaBell,
   FaCheck,
+  FaClipboardCheck,
   FaEnvelope,
   FaEye,
+  FaFileSignature,
   FaIdCard,
   FaInfoCircle,
   FaLock,
@@ -118,10 +121,6 @@ const Register = () => {
     }
   };
 
-  const handleLogin = () => {
-    window.location.href = "/user-login";
-  };
-
   const handleGoogleRegister = async (credentialResponse) => {
     setError("");
     setIsLoading(true);
@@ -144,20 +143,33 @@ const Register = () => {
   };
 
   return (
-    <div className={styles.container}>
+    <main className={styles.container}>
       <section className={styles.registerPanel}>
+        <div className={styles.brand}>
+          <span className={styles.brandIcon}>
+            <FaShieldAlt />
+          </span>
+          <div>
+            <h1>Divisional Secretariat Permit System</h1>
+            <p>Citizen registration</p>
+          </div>
+        </div>
+
         <div className={styles.registerCard}>
-          <div className={styles.brand}>
-            
+          <div className={styles.registerHeader}>
+            <span className={styles.headerIcon}>
+              <FaUserPlus />
+            </span>
             <div>
-              <h1>Divisional Secretariat Permit System</h1>
-              
+              <h2>Create Account</h2>
+              <p>Register once to apply, track, and manage your permit applications online.</p>
             </div>
           </div>
 
-          <div className={styles.registerHeader}>
-            <h2>Create Account</h2>
-            <p>Join our permit management system and simplify your applications</p>
+          <div className={styles.serviceStrip} aria-label="Registration benefits">
+            <span><FaUser /> Profile</span>
+            <span><FaFileSignature /> Applications</span>
+            <span><FaBell /> Updates</span>
           </div>
 
           {success && (
@@ -166,9 +178,9 @@ const Register = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className={styles.form}>
-            {error && <div className={styles.errorAlert}>{error}</div>}
+          {error && <div className={styles.errorAlert}>{error}</div>}
 
+          <form onSubmit={handleSubmit} className={styles.form}>
             <div className={styles.formGrid}>
               <div className={styles.formGroup}>
                 <label htmlFor="fullName">Full Name <span>*</span></label>
@@ -183,6 +195,7 @@ const Register = () => {
                     placeholder="Enter your full name"
                     className={styles.input}
                     disabled={isLoading}
+                    autoComplete="name"
                   />
                 </div>
               </div>
@@ -197,9 +210,10 @@ const Register = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="Enter your email address"
+                    placeholder="yourname@example.com"
                     className={styles.input}
                     disabled={isLoading}
+                    autoComplete="email"
                   />
                 </div>
               </div>
@@ -217,6 +231,7 @@ const Register = () => {
                     placeholder="Enter your phone number"
                     className={styles.input}
                     disabled={isLoading}
+                    autoComplete="tel"
                   />
                 </div>
               </div>
@@ -231,7 +246,7 @@ const Register = () => {
                     name="nic"
                     value={formData.nic}
                     onChange={handleChange}
-                    placeholder="Enter your NIC (e.g., 123456789V)"
+                    placeholder="Enter your NIC"
                     className={styles.input}
                     disabled={isLoading}
                   />
@@ -251,12 +266,14 @@ const Register = () => {
                     placeholder="Enter your password"
                     className={styles.input}
                     disabled={isLoading}
+                    autoComplete="new-password"
                   />
                   <button
                     type="button"
                     className={styles.showPasswordBtn}
-                    onClick={() => setShowPassword(!showPassword)}
+                    onClick={() => setShowPassword((current) => !current)}
                     aria-label="Toggle password visibility"
+                    disabled={isLoading}
                   >
                     <FaEye />
                   </button>
@@ -277,12 +294,14 @@ const Register = () => {
                     placeholder="Confirm your password"
                     className={styles.input}
                     disabled={isLoading}
+                    autoComplete="new-password"
                   />
                   <button
                     type="button"
                     className={styles.showPasswordBtn}
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    onClick={() => setShowConfirmPassword((current) => !current)}
                     aria-label="Toggle confirm password visibility"
+                    disabled={isLoading}
                   >
                     <FaEye />
                   </button>
@@ -309,7 +328,7 @@ const Register = () => {
           </form>
 
           <div className={styles.divider}>
-            <span>OR</span>
+            <span>or continue with</span>
           </div>
 
           <div className={styles.googleButton}>
@@ -320,68 +339,67 @@ const Register = () => {
             />
           </div>
 
-          <div className={styles.loginPrompt}>
-            <p>
-              Already have an account?{" "}
-              <button type="button" className={styles.loginLink} onClick={handleLogin}>
-                Login here
-              </button>
-            </p>
-          </div>
+          <p className={styles.loginPrompt}>
+            Already have an account?{" "}
+            <button
+              type="button"
+              className={styles.loginLink}
+              onClick={() => { window.location.href = "/user-login"; }}
+            >
+              Login here
+            </button>
+          </p>
         </div>
+
+        <p className={styles.secureNote}>
+          <FaLock /> Protected registration for citizen permit services
+        </p>
       </section>
 
       <section className={styles.infoPanel}>
         <div className={styles.infoContent}>
-          <div className={styles.heroArt} aria-hidden="true">
-            <div className={styles.clipboard}>
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className={styles.profileBubble}>
-              <FaUser />
-            </div>
-            <div className={styles.shieldCheck}>
-              <FaCheck />
-            </div>
-          </div>
-
           <div className={styles.infoHeader}>
-            <h2>Get Started</h2>
-            <p>Create an account to apply for permits</p>
+            <p>Citizen Services</p>
+            <h2>Start your permit application with a secure citizen account.</h2>
           </div>
 
-          <div className={styles.steps}>
-            {[
-              ["Register your account", "Create your profile in a few easy steps"],
-              ["Browse available permits", "Explore and choose the right permit"],
-              ["Submit applications", "Fill in details and upload documents"],
-              ["Track your status", "Monitor your application in real-time"],
-            ].map(([title, text], index) => (
-              <div className={styles.step} key={title}>
-                <span className={styles.stepNumber}>{index + 1}</span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </div>
+          <div className={styles.portalPreview} aria-hidden="true">
+            <div className={styles.previewHeader}>
+              <FaClipboardCheck />
+              <div>
+                <strong>Registration Progress</strong>
+                <small>Profile details ready for review</small>
               </div>
-            ))}
+            </div>
+            <div className={styles.previewSteps}>
+              <span className={styles.activeStep}>1</span>
+              <span>2</span>
+              <span>3</span>
+            </div>
+            <div className={styles.previewCards}>
+              <div><FaUser /><span>Profile</span></div>
+              <div><FaFileSignature /><span>Apply</span></div>
+              <div><FaBell /><span>Updates</span></div>
+            </div>
           </div>
 
           <div className={styles.benefits}>
-            <h3>Why Register?</h3>
-            <ul>
-              <li><FaCheck /> Fast and secure registration</li>
-              <li><FaCheck /> 24/7 access to your account</li>
-              <li><FaCheck /> Real-time application tracking</li>
-              <li><FaCheck /> Document management</li>
-              <li><FaCheck /> Email notifications and updates</li>
-            </ul>
+            <div>
+              <span><FaCheck /></span>
+              <p>Submit permit applications online</p>
+            </div>
+            <div>
+              <span><FaCheck /></span>
+              <p>Track status and office notifications</p>
+            </div>
+            <div>
+              <span><FaCheck /></span>
+              <p>Keep your citizen profile ready for future requests</p>
+            </div>
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 };
 
