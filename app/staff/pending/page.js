@@ -15,13 +15,12 @@ export default function PendingPermits(){
     let mounted = true;
     const fetchApps = async () => {
       try {
-        const res = await fetch('/api/applications');
+        const res = await fetch('/api/applications?status=PENDING');
         if (!res.ok) throw new Error('Failed to fetch applications');
         const json = await res.json();
         const rows = json.data || [];
         if (!mounted) return;
-        const pendingRows = rows.filter((r) => String(r.status || 'PENDING').toUpperCase() === 'PENDING');
-        const mapped = pendingRows.map(r => ({
+        const mapped = rows.map(r => ({
           id: r.id || r.id,
           date: r.createdAt || r.created_at || (r.createdAt ? new Date(r.createdAt).toLocaleDateString() : ''),
           applicant: r.applicantName || r.user_full_name || r.fullName || r.name || 'Unknown',
@@ -63,7 +62,7 @@ export default function PendingPermits(){
     } catch (error) {
       console.error('Failed to mark application in review', error);
     } finally {
-      router.push(`/staff/document-verification?appId=${id}`);
+      router.push(`/staff/document-verification?appId=${encodeURIComponent(id)}`);
     }
   };
 

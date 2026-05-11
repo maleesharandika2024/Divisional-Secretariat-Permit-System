@@ -1,5 +1,10 @@
 import { getApplicationById, updateApplication, findUserById } from '@/lib/db';
 
+const getRouteId = async (params) => {
+  const resolvedParams = typeof params?.then === 'function' ? await params : params;
+  return resolvedParams?.id;
+};
+
 const enrichApplication = async (application) => {
   if (!application) return null;
 
@@ -22,7 +27,7 @@ const enrichApplication = async (application) => {
 
 export async function GET(request, { params }) {
   try {
-    const { id } = params;
+    const id = await getRouteId(params);
 
     if (!id) {
       return Response.json(
@@ -50,7 +55,7 @@ export async function GET(request, { params }) {
 
 export async function PATCH(request, { params }) {
   try {
-    const { id } = params;
+    const id = await getRouteId(params);
     const body = await request.json();
 
     if (!id) {

@@ -25,12 +25,14 @@ export async function PATCH(request) {
 
     if (action === 'verify') {
       const app = await updateApplication(applicationId, { documents_verified: true, status: 'DOCUMENTS_VERIFIED' });
+      if (!app) return Response.json({ error: 'Application not found' }, { status: 404 });
       await addApplicationHistory(applicationId, 'DOCUMENTS_VERIFIED', staff.id, notes || 'Documents verified');
       return Response.json({ message: 'Documents verified', application: app }, { status: 200 });
     }
 
     if (action === 'review') {
       const app = await updateApplication(applicationId, { documents_verified: false, status: 'IN_REVIEW' });
+      if (!app) return Response.json({ error: 'Application not found' }, { status: 404 });
       await addApplicationHistory(applicationId, 'IN_REVIEW', staff.id, notes || 'Application moved to document verification');
       return Response.json({ message: 'Application moved to review', application: app }, { status: 200 });
     }
@@ -43,6 +45,7 @@ export async function PATCH(request) {
       ));
       const permitNo = `PRM-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
       const app = await updateApplication(applicationId, { documents_verified: true, status: 'APPROVED', approved_at: new Date().toISOString(), permit_no: permitNo });
+      if (!app) return Response.json({ error: 'Application not found' }, { status: 404 });
       await addApplicationHistory(applicationId, 'APPROVED', staff.id, notes || 'Application approved');
       const userId =
         app?.userId ||
@@ -54,19 +57,30 @@ export async function PATCH(request) {
         existingApp?.applicantId ||
         existingApp?.applicant_id;
       if (userId) {
-        await createNotification({
-          userId,
-          title: 'Application Approved',
-          message: 'Application approved and payment of the prescribed fee is requested.',
-          type: 'approval',
-          is_read: false,
-        });
+        try {
+          await createNotification({
+            userId,
+            title: 'Application Approved',
+            message: 'Application approved and payment of the prescribed fee is requested.',
+            type: 'approval',
+            is_read: false,
+          });
+        } catch (notificationError) {
+          console.error('Failed to create approval notification', notificationError);
+        }
       }
       return Response.json({ message: 'Application approved', application: app }, { status: 200 });
     }
 
     if (action === 'reject') {
-      const app = await updateApplication(applicationId, { documents_verified: false, status: 'PENDING', rejection_reason: notes || 'Documents rejected' });
+      const app = await updateApplication(applicationId, {
+        documents_verified: false,
+        status: 'PENDING',
+        rejection_reason: notes || 'Documents rejected',
+        approved_at: null,
+        permit_no: null,
+      });
+      if (!app) return Response.json({ error: 'Application not found' }, { status: 404 });
       await addApplicationHistory(applicationId, 'PENDING', staff.id, notes || 'Documents rejected and returned to pending applications');
       return Response.json({ message: 'Documents rejected and returned to pending applications', application: app }, { status: 200 });
     }

@@ -32,8 +32,12 @@ export default function DocumentVerification(){
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!appId) return;
+    if (!appId) {
+      setError('Select an application before verifying documents.');
+      return;
+    }
     let cancelled = false;
+    setError(null);
     const load = async () => {
       try {
         const res = await fetchApplication(appId);
@@ -72,6 +76,10 @@ export default function DocumentVerification(){
   }, [appId]);
 
   const handleApprove = async () => {
+    if (!appId) {
+      setError('Select an application before submitting a decision.');
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch('/api/staff/documents', {
@@ -89,7 +97,7 @@ export default function DocumentVerification(){
           router.push('/staff-login');
           return;
         }
-        const msg = (body && (body.error || body.message)) ? (body.error || body.message) : `Request failed with status ${res.status}`;
+        const msg = (body && (body.details || body.error || body.message)) ? (body.details || body.error || body.message) : `Request failed with status ${res.status}`;
         throw new Error(msg);
       }
       router.push('/staff/approved');
@@ -103,6 +111,10 @@ export default function DocumentVerification(){
   };
 
   const handleReject = async () => {
+    if (!appId) {
+      setError('Select an application before submitting a decision.');
+      return;
+    }
     if (!comments.trim()) {
       alert('Please provide rejection comments');
       return;
@@ -122,7 +134,7 @@ export default function DocumentVerification(){
           router.push('/staff-login');
           return;
         }
-        const msg = (body && (body.error || body.message)) ? (body.error || body.message) : `Request failed with status ${res.status}`;
+        const msg = (body && (body.details || body.error || body.message)) ? (body.details || body.error || body.message) : `Request failed with status ${res.status}`;
         throw new Error(msg);
       }
       router.push('/staff/pending');
@@ -253,7 +265,7 @@ export default function DocumentVerification(){
               <button 
                 className={styles.btnSubmit}
                 onClick={() => decision === 'Approve' ? handleApprove() : handleReject()}
-                disabled={loading}
+                disabled={loading || !appId}
               >
                 {loading ? 'Processing...' : '✓ Submit Decision'}
               </button>

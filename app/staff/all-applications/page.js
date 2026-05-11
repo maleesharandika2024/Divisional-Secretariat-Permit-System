@@ -110,7 +110,7 @@ export default function AllApplicationsPage() {
     } catch (error) {
       console.error('Failed to mark application in review', error);
     } finally {
-      router.push(`/staff/document-verification?appId=${applicationId}`);
+      router.push(`/staff/document-verification?appId=${encodeURIComponent(applicationId)}`);
     }
   };
 
@@ -223,13 +223,19 @@ export default function AllApplicationsPage() {
                   </span>
                 </td>
                 <td>
-                  <button
-                    className={styles.viewBtn}
-                    onClick={() => handleReview(app.id)}
-                  >
-                    <FaEye />
-                    Review
-                  </button>
+                  {app.status === 'Approved' ? (
+                    <span className={`${styles.statusBadge} ${styles.statusApproved}`}>
+                      Approved
+                    </span>
+                  ) : (
+                    <button
+                      className={styles.viewBtn}
+                      onClick={() => handleReview(app.id)}
+                    >
+                      <FaEye />
+                      Review
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
