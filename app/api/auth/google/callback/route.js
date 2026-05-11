@@ -39,7 +39,7 @@ export async function GET(request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
-  if (!clientId || !clientSecret) {
+  if (!clientId || !clientSecret || clientSecret === 'your_google_client_secret_here') {
     return errorPage('Google sign in is not configured.');
   }
 
@@ -63,6 +63,8 @@ export async function GET(request) {
     });
 
     if (!tokenResponse.ok) {
+      const tokenError = await tokenResponse.text();
+      console.error('Google token exchange failed', tokenError);
       throw new Error('Failed to exchange Google authorization code');
     }
 

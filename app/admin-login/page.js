@@ -246,13 +246,6 @@ export default function AdminLogin() {
               {loading ? 'Logging in...' : 'Login'}
             </button>
 
-            <div className={styles.divider}>
-              <span>or</span>
-            </div>
-
-            <button type="button" className={styles.secureAccess}>
-              <FaShieldAlt /> Secure Government Access
-            </button>
           </form>
         </section>
       </main>

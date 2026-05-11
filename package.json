@@ -10,6 +10,7 @@
     "import:data": "node scripts/import-to-neon.js"
   },
   "dependencies": {
+    "@react-oauth/google": "^0.13.5",
     "jspdf": "^2.5.1",
     "next": "16.1.6",
     "nodemailer": "^6.9.7",

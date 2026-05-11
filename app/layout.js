@@ -1,4 +1,5 @@
 import "./globals.css";
+import GoogleOAuthProviderWrapper from "./GoogleOAuthProviderWrapper";
 
 export const metadata = {
   title: "Divisional Secretariat Permit System",
@@ -9,9 +10,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        {children}
+        <GoogleOAuthProviderWrapper>
+          {children}
+        </GoogleOAuthProviderWrapper>
       </body>
     </html>
   );
 }
-

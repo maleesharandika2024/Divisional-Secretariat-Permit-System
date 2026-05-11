@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { GoogleLogin } from "@react-oauth/google";
 import { parseJsonResponse } from "@/lib/api";
 import styles from "./userLogin.module.css";
 import {
@@ -9,7 +10,6 @@ import {
   FaCheck,
   FaClipboardList,
   FaFileAlt,
-  FaGoogle,
   FaLock,
   FaPaperPlane,
   FaRegClock,
@@ -75,8 +75,25 @@ const UserLogin = () => {
     window.location.href = "/User/register";
   };
 
-  const handleGoogleLogin = () => {
-    window.location.href = "/api/auth/google";
+  const handleGoogleLogin = async (credentialResponse) => {
+    setError("");
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: credentialResponse.credential }),
+      });
+      const data = await parseJsonResponse(res);
+
+      localStorage.setItem("user", JSON.stringify(data.user));
+      window.location.href = "/User/select-permit";
+    } catch (err) {
+      console.error("Google login error", err);
+      setError(err.message || "Google login failed. Please try again.");
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -87,8 +104,8 @@ const UserLogin = () => {
             <FaClipboardList />
           </div>
           <div>
-            <h1>Permit System</h1>
-            <p>Online Permit Management</p>
+            <h1>Divisional Secretariat Permit System</h1>
+            
           </div>
         </div>
 
@@ -169,10 +186,13 @@ const UserLogin = () => {
             <span>OR</span>
           </div>
 
-          <button type="button" className={styles.googleButton} onClick={handleGoogleLogin}>
-            <FaGoogle />
-            Continue with Google
-          </button>
+          <div className={styles.googleButton}>
+            <GoogleLogin
+              onSuccess={handleGoogleLogin}
+              onError={() => setError("Google login failed. Please try again.")}
+              width="100%"
+            />
+          </div>
 
           <div className={styles.registerPrompt}>
             <p>
@@ -198,8 +218,8 @@ const UserLogin = () => {
         <div className={styles.dotPatternBottom} />
         <div className={styles.infoContent}>
           <div className={styles.infoHeader}>
-            <h2>Manage Your Permits Online</h2>
-            <p>Fast, secure and easy way to manage your permit applications.</p>
+            
+            
           </div>
 
           <div className={styles.illustration} aria-hidden="true">

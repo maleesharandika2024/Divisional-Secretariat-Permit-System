@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { GoogleLogin } from "@react-oauth/google";
+import { parseJsonResponse } from "@/lib/api";
 import styles from "./register.module.css";
 import {
   FaCheck,
   FaEnvelope,
   FaEye,
-  FaGoogle,
   FaIdCard,
   FaInfoCircle,
   FaLock,
@@ -121,8 +122,25 @@ const Register = () => {
     window.location.href = "/user-login";
   };
 
-  const handleGoogleRegister = () => {
-    window.location.href = "/api/auth/google";
+  const handleGoogleRegister = async (credentialResponse) => {
+    setError("");
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: credentialResponse.credential }),
+      });
+      const data = await parseJsonResponse(res);
+
+      localStorage.setItem("user", JSON.stringify(data.user));
+      window.location.href = "/User/select-permit";
+    } catch (err) {
+      console.error("Google register error", err);
+      setError(err.message || "Google sign in failed. Please try again.");
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -130,12 +148,10 @@ const Register = () => {
       <section className={styles.registerPanel}>
         <div className={styles.registerCard}>
           <div className={styles.brand}>
-            <div className={styles.brandIcon}>
-              <FaShieldAlt />
-            </div>
+            
             <div>
-              <h1>Permit System</h1>
-              <p>Online Permit Management</p>
+              <h1>Divisional Secretariat Permit System</h1>
+              
             </div>
           </div>
 
@@ -296,10 +312,13 @@ const Register = () => {
             <span>OR</span>
           </div>
 
-          <button type="button" className={styles.googleButton} onClick={handleGoogleRegister}>
-            <FaGoogle />
-            Continue with Google
-          </button>
+          <div className={styles.googleButton}>
+            <GoogleLogin
+              onSuccess={handleGoogleRegister}
+              onError={() => setError("Google sign in failed. Please try again.")}
+              width="100%"
+            />
+          </div>
 
           <div className={styles.loginPrompt}>
             <p>
