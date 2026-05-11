@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import styles from "./staffManagement.module.css";
 import AdminSidebar from "../../components/AdminSidebar";
 import {
-  FaCalendarAlt,
   FaCheckCircle,
   FaCopy,
   FaEdit,
@@ -63,8 +62,6 @@ export default function StaffManagement() {
             email: s.email,
             role: normalizeRole(s.role),
             status: normalizeStatus(s.status),
-            joinDate: s.createdAt || s.created_at || new Date().toISOString(),
-            applications: s.applications || 0,
           }));
           setStaffMembers(mapped);
         }
@@ -93,8 +90,6 @@ export default function StaffManagement() {
           email: s.email,
           role: normalizeRole(s.role),
           status: normalizeStatus(s.status),
-          joinDate: s.createdAt || s.created_at || new Date().toISOString(),
-          applications: s.applications || 0,
         };
         setStaffMembers([added, ...staffMembers]);
         setStaffAccess({
@@ -362,8 +357,6 @@ export default function StaffManagement() {
                   <th>Name</th>
                   <th>Email</th>
                   <th>Role</th>
-                  <th>Join Date</th>
-                  <th>Applications</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -379,8 +372,6 @@ export default function StaffManagement() {
                     </td>
                     <td>{staff.email}</td>
                     <td><span className={styles.roleBadge}>{staff.role}</span></td>
-                    <td><span className={styles.dateCell}><FaCalendarAlt /> {new Date(staff.joinDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></td>
-                    <td><span className={styles.appCount}>{staff.applications}</span></td>
                     <td>
                       <span className={staff.status === 'Active' ? styles.statusActive : styles.statusInactive}>
                         <span />
