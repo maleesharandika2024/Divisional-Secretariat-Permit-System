@@ -35,6 +35,33 @@
   background: linear-gradient(180deg, #1f6f78, #3152a3 58%, #d8a23c);
 }
 
+.homeButton {
+  position: absolute;
+  top: clamp(16px, 2.8vw, 28px);
+  right: clamp(18px, 3.4vw, 52px);
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d6deeb;
+  border-radius: 8px;
+  padding: 0 14px;
+  color: #26334f;
+  background: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(28, 42, 70, 0.08);
+}
+
+.homeButton:hover {
+  color: #1f6f78;
+  border-color: #b9c8e4;
+  background: #f7faff;
+}
+
 .brand {
   width: min(520px, 100%);
   display: flex;
@@ -656,6 +683,12 @@
 @media (max-width: 640px) {
   .loginPanel {
     padding: 16px;
+  }
+
+  .homeButton {
+    position: static;
+    width: 100%;
+    margin: 0 auto 14px;
   }
 
   .brand {

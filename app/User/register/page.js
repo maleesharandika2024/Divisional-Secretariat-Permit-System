@@ -11,6 +11,7 @@ import {
   FaEnvelope,
   FaEye,
   FaFileSignature,
+  FaHome,
   FaIdCard,
   FaInfoCircle,
   FaLock,
@@ -145,6 +146,15 @@ const Register = () => {
   return (
     <main className={styles.container}>
       <section className={styles.registerPanel}>
+        <button
+          type="button"
+          className={styles.homeButton}
+          onClick={() => { window.location.href = "/"; }}
+        >
+          <FaHome />
+          Home
+        </button>
+
         <div className={styles.brand}>
           <span className={styles.brandIcon}>
             <FaShieldAlt />
