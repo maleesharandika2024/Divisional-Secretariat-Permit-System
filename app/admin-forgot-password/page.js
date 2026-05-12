@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import styles from '@/app/User/forgot-password/forgotPassword.module.css';
+import { FaEnvelope, FaKey, FaLock, FaShieldAlt, FaUserShield } from 'react-icons/fa';
+import styles from './adminForgotPassword.module.css';
 
 export default function AdminForgotPassword() {
   const router = useRouter();
@@ -94,76 +95,100 @@ export default function AdminForgotPassword() {
   const isError = message.toLowerCase().includes('please') || message.toLowerCase().includes('invalid') || message.toLowerCase().includes('failed');
 
   return (
-    <div className={styles.container}>
-      <div className={styles.formBox}>
-        <h1>{step === 1 ? 'Reset Admin Password' : 'Enter Admin OTP'}</h1>
-        <p className={styles.subtitle}>
-          {step === 1
-            ? "Enter your admin email address and we'll send you a 6-digit OTP code."
-            : `We've sent a 6-digit OTP code to ${email}`}
-        </p>
-
-        {message && <div className={`${styles.alert} ${isError ? styles.error : ''}`}>{message}</div>}
-
-        {step === 1 ? (
-          <form onSubmit={(event) => { event.preventDefault(); sendOtp(); }} className={styles.form}>
-            <div className={styles.formGroup}>
-              <label htmlFor="email">Admin Email Address</label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="admin@example.com"
-                className={styles.input}
-                disabled={loading}
-              />
-            </div>
-            <button type="submit" className={styles.submitBtn} disabled={loading}>
-              {loading ? 'Sending...' : 'Send OTP'}
-            </button>
-            <button type="button" className={styles.backBtn} onClick={() => router.push('/admin-login')} disabled={loading}>
-              Back to Admin Login
-            </button>
-          </form>
-        ) : (
-          <div className={styles.form}>
-            <div className={styles.formGroup} onPaste={handlePasteOtp}>
-              <label>OTP Code</label>
-              <div style={{ display: 'flex', gap: 10 }}>
-                {otp.map((digit, index) => (
-                  <input
-                    key={index}
-                    ref={(element) => (inputsRef.current[index] = element)}
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={1}
-                    value={digit}
-                    onChange={(event) => handleChangeOtp(index, event.target.value)}
-                    className={styles.input}
-                    style={{ width: 48, textAlign: 'center' }}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {resendSeconds > 0 ? (
-              <p style={{ color: '#666' }}>Didn&apos;t receive the code? Resend OTP in <strong>{String(resendSeconds).padStart(2, '0')}</strong></p>
-            ) : (
-              <button type="button" className={styles.submitBtn} onClick={sendOtp} disabled={loading}>
-                Resend OTP
-              </button>
-            )}
-
-            <button type="button" className={styles.submitBtn} onClick={verifyOtp} disabled={loading}>
-              {loading ? 'Verifying...' : 'Verify OTP'}
-            </button>
-            <button type="button" className={styles.backBtn} onClick={() => { setStep(1); setOtp(['', '', '', '', '', '']); }} disabled={loading}>
-              Change Email
-            </button>
+    <main className={styles.page}>
+      <section className={styles.formPanel}>
+        <div className={styles.brand}>
+          <span className={styles.brandIcon}><FaShieldAlt /></span>
+          <div>
+            <h1>Admin Portal</h1>
+            <p>Secure account recovery</p>
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+
+        <div className={styles.card}>
+          <span className={styles.headerIcon}>{step === 1 ? <FaEnvelope /> : <FaKey />}</span>
+          <h2>{step === 1 ? 'Reset Admin Password' : 'Enter Admin OTP'}</h2>
+          <p className={styles.subtitle}>
+            {step === 1
+              ? "Enter your admin email address and we'll send you a 6-digit OTP code."
+              : `We've sent a 6-digit OTP code to ${email}`}
+          </p>
+
+          {message && <div className={`${styles.alert} ${isError ? styles.error : ''}`}>{message}</div>}
+
+          {step === 1 ? (
+            <form onSubmit={(event) => { event.preventDefault(); sendOtp(); }} className={styles.form}>
+              <div className={styles.formGroup}>
+                <label htmlFor="email">Admin Email Address</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="admin@example.com"
+                  className={styles.input}
+                  disabled={loading}
+                />
+              </div>
+              <button type="submit" className={styles.submitBtn} disabled={loading}>
+                {loading ? 'Sending...' : 'Send OTP'}
+              </button>
+              <button type="button" className={styles.backBtn} onClick={() => router.push('/admin-login')} disabled={loading}>
+                Back to Admin Login
+              </button>
+            </form>
+          ) : (
+            <div className={styles.form}>
+              <div className={styles.formGroup} onPaste={handlePasteOtp}>
+                <label>OTP Code</label>
+                <div className={styles.otpRow}>
+                  {otp.map((digit, index) => (
+                    <input
+                      key={index}
+                      ref={(element) => (inputsRef.current[index] = element)}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      value={digit}
+                      onChange={(event) => handleChangeOtp(index, event.target.value)}
+                      className={`${styles.input} ${styles.otpInput}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {resendSeconds > 0 ? (
+                <p className={styles.timerText}>Didn&apos;t receive the code? Resend OTP in <strong>{String(resendSeconds).padStart(2, '0')}</strong></p>
+              ) : (
+                <button type="button" className={styles.submitBtn} onClick={sendOtp} disabled={loading}>
+                  Resend OTP
+                </button>
+              )}
+
+              <button type="button" className={styles.submitBtn} onClick={verifyOtp} disabled={loading}>
+                {loading ? 'Verifying...' : 'Verify OTP'}
+              </button>
+              <button type="button" className={styles.backBtn} onClick={() => { setStep(1); setOtp(['', '', '', '', '', '']); }} disabled={loading}>
+                Change Email
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className={styles.infoPanel}>
+        <div className={styles.infoContent}>
+          <div className={styles.infoHeader}>
+            <p>Administrative Recovery</p>
+            <h2>Restore secure access to system management tools.</h2>
+          </div>
+          <div className={styles.securityCard}>
+            <div className={styles.feature}><span><FaShieldAlt /></span><p>Admin account recovery is protected by OTP verification.</p></div>
+            <div className={styles.feature}><span><FaLock /></span><p>Reset tokens expire quickly to protect system access.</p></div>
+            <div className={styles.feature}><span><FaUserShield /></span><p>Use the email address assigned to your administrator account.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

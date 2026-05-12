@@ -2,17 +2,20 @@
 
 import React, { useState } from 'react';
 import { parseJsonResponse } from '@/lib/api';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
+  FaBell,
+  FaCheck,
+  FaClipboardList,
   FaEnvelope,
   FaEyeSlash,
+  FaFileAlt,
   FaHome,
   FaLock,
   FaRegUser,
   FaShieldAlt,
   FaSignInAlt,
-  FaUser,
+  FaUserCheck,
 } from 'react-icons/fa';
 import styles from './staffLogin.module.css';
 
@@ -72,54 +75,42 @@ export default function StaffLogin() {
   };
 
   return (
-    <div className={styles.page}>
-      <header className={styles.navbar}>
-        <button className={styles.logo} type="button" onClick={() => router.push('/')}>
-          <Image src="/logo.avif" alt="Permit System Logo" width={58} height={58} />
-          <span>Divisional Secretariat Permit System</span>
+    <main className={styles.container}>
+      <section className={styles.loginPanel}>
+        <button type="button" className={styles.homeButton} onClick={() => router.push('/')}>
+          <FaHome />
+          Home
         </button>
-        <button className={styles.homeLink} type="button" onClick={() => router.push('/')}>
-          <FaHome /> Home
-        </button>
-      </header>
 
-      <main className={styles.main}>
-        <section className={styles.heroPanel}>
-          <div className={styles.heroText}>
-            <h1>Welcome Back!</h1>
-            <p>Please sign in to your account to access the Divisional Secretariat Permit System.</p>
+        <div className={styles.brand}>
+          <span className={styles.brandIcon}>
+            <FaUserCheck />
+          </span>
+          <div>
+            <h1>Divisional Secretariat Permit System</h1>
+            <p>Staff account access</p>
+          </div>
+        </div>
+
+        <div className={styles.loginCard}>
+          <div className={styles.loginHeader}>
+            <span className={styles.headerIcon}>
+              <FaRegUser />
+            </span>
+            <h2>Staff Login</h2>
+            <p>Sign in to review permit requests, update records, and manage daily office work.</p>
           </div>
 
-          <div className={styles.heroArt} aria-hidden="true">
-            <div className={styles.dots} />
-            <div className={styles.ring} />
-            <div className={styles.laptop}>
-              <div className={styles.profileCircle}>
-                <FaUser />
-              </div>
-              <span />
-              <span />
-              <button type="button">
-                <FaLock />
-              </button>
-            </div>
-            <div className={styles.securityShield}>
-              <FaLock />
-            </div>
-            <div className={styles.plant}>
-              <i />
-              <i />
-              <b />
-            </div>
+          <div className={styles.serviceStrip} aria-label="Staff services">
+            <span><FaClipboardList /> Tasks</span>
+            <span><FaFileAlt /> Permits</span>
+            <span><FaBell /> Updates</span>
           </div>
-        </section>
 
-        <section className={styles.loginCard}>
-          <div className={styles.loginIcon}>
-            <FaRegUser />
+          <div className={styles.accessNote}>
+            <FaLock />
+            <span>Authorized staff sign in</span>
           </div>
-          <h2>Staff Login</h2>
-          <div className={styles.titleUnderline} />
 
           <div className={styles.switchLinks}>
             <button className={`${styles.switchBtn} ${styles.activeSwitch}`} type="button">
@@ -132,17 +123,18 @@ export default function StaffLogin() {
 
           {error && <div className={styles.errorMessage}>{error}</div>}
 
-          <form onSubmit={handleStaffLogin}>
+          <form onSubmit={handleStaffLogin} className={styles.form}>
             <div className={styles.formGroup}>
               <label htmlFor="email">Email Address</label>
               <div className={styles.inputWrapper}>
-                <span><FaEnvelope /></span>
+                <FaEnvelope />
                 <input
                   type="email"
                   id="email"
                   placeholder="staff@example.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(event) => setEmail(event.target.value)}
+                  disabled={loading}
                   required
                 />
               </div>
@@ -151,13 +143,14 @@ export default function StaffLogin() {
             <div className={styles.formGroup}>
               <label htmlFor="password">Password</label>
               <div className={styles.inputWrapper}>
-                <span><FaLock /></span>
+                <FaLock />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="password"
-                  placeholder="Password"
+                  placeholder="Enter your password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(event) => setPassword(event.target.value)}
+                  disabled={loading}
                   required
                 />
                 <button
@@ -165,6 +158,7 @@ export default function StaffLogin() {
                   className={styles.eyeButton}
                   onClick={() => setShowPassword((current) => !current)}
                   aria-label="Toggle password visibility"
+                  disabled={loading}
                 >
                   <FaEyeSlash />
                 </button>
@@ -176,12 +170,13 @@ export default function StaffLogin() {
                 <input
                   type="checkbox"
                   checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                  disabled={loading}
                 />
                 <span>Remember me</span>
               </label>
               <button type="button" className={styles.forgotButton} onClick={() => router.push('/staff-forgot-password')}>
-                Forgot Password?
+                Forgot password?
               </button>
             </div>
 
@@ -190,13 +185,56 @@ export default function StaffLogin() {
               {loading ? 'Logging in...' : 'Login'}
             </button>
           </form>
-        </section>
-      </main>
+        </div>
 
-      <footer className={styles.footer}>
-        <FaShieldAlt />
-        <span>© 2026 Divisional Secretariat Permit System. All rights reserved.</span>
-      </footer>
-    </div>
+        <p className={styles.secureNote}>
+          <FaLock /> Protected access for authorized staff members
+        </p>
+      </section>
+
+      <section className={styles.infoPanel}>
+        <div className={styles.infoContent}>
+          <div className={styles.infoHeader}>
+            <p>Staff Workspace</p>
+            <h2>Handle permit service work from one focused dashboard.</h2>
+          </div>
+
+          <div className={styles.dashboardPreview} aria-hidden="true">
+            <div className={styles.previewHeader}>
+              <FaUserCheck />
+              <div>
+                <strong>Daily Work Queue</strong>
+                <small>Staff controls ready</small>
+              </div>
+              <b>Active</b>
+            </div>
+            <div className={styles.previewGrid}>
+              <div><FaClipboardList /><span>Tasks</span></div>
+              <div><FaFileAlt /><span>Permits</span></div>
+              <div><FaBell /><span>Notices</span></div>
+            </div>
+            <div className={styles.previewFooter}>
+              <span><FaCheck /> Requests tracked</span>
+              <span><FaLock /> Staff access</span>
+            </div>
+          </div>
+
+          <div className={styles.features}>
+            <div className={styles.feature}>
+              <span><FaCheck /></span>
+              <p>Review applications, update statuses, and keep records accurate.</p>
+            </div>
+            <div className={styles.feature}>
+              <span><FaBell /></span>
+              <p>Stay aware of pending work, citizen messages, and new updates.</p>
+            </div>
+            <div className={styles.feature}>
+              <span><FaClipboardList /></span>
+              <p>Work through assigned tasks with a clear staff dashboard.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

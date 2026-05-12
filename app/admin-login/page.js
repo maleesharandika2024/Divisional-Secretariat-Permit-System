@@ -2,19 +2,21 @@
 
 import React, { useState } from 'react';
 import { parseJsonResponse } from '@/lib/api';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
+  FaBell,
   FaChartBar,
+  FaCheck,
+  FaCog,
   FaEnvelope,
   FaEyeSlash,
+  FaFileAlt,
   FaHome,
   FaLock,
   FaRegUser,
   FaShieldAlt,
   FaSignInAlt,
   FaUsers,
-  FaCog,
 } from 'react-icons/fa';
 import styles from './adminLogin.module.css';
 
@@ -78,104 +80,42 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className={styles.page}>
-      <header className={styles.navbar}>
-        <button className={styles.logo} type="button" onClick={() => router.push('/')}>
-          <Image src="/logo.avif" alt="Permit System Logo" width={58} height={58} />
-          <span>Divisional Secretariat Permit System</span>
+    <main className={styles.container}>
+      <section className={styles.loginPanel}>
+        <button type="button" className={styles.homeButton} onClick={() => router.push('/')}>
+          <FaHome />
+          Home
         </button>
-        <button className={styles.homeLink} type="button" onClick={() => router.push('/')}>
-          <FaHome /> Home
-        </button>
-      </header>
 
-      <main className={styles.main}>
-        <section className={styles.heroPanel}>
-          <div className={styles.dotsLeft} />
-          <div className={styles.dotsRight} />
-
-          <div className={styles.heroText}>
-            <h1>Welcome Back, Admin!</h1>
-            <p>
-              Securely access the Divisional Secretariat Permit System and manage permits,
-              staff, and system activities.
-            </p>
-            <span className={styles.heroLine} />
-          </div>
-
-          <div className={styles.capabilities}>
-            <article>
-              <span><FaShieldAlt /></span>
-              <div>
-                <h3>Secure Access</h3>
-                <p>Advanced security to protect sensitive information.</p>
-              </div>
-            </article>
-            <article>
-              <span><FaChartBar /></span>
-              <div>
-                <h3>Manage & Monitor</h3>
-                <p>Manage permits, staff, and system activities in one place.</p>
-              </div>
-            </article>
-            <article>
-              <span><FaUsers /></span>
-              <div>
-                <h3>Reports & Analytics</h3>
-                <p>Generate reports and gain insights with real-time analytics.</p>
-              </div>
-            </article>
-            <article>
-              <span><FaCog /></span>
-              <div>
-                <h3>System Control</h3>
-                <p>Configure system settings and manage user roles.</p>
-              </div>
-            </article>
-          </div>
-
-          <div className={styles.adminArt} aria-hidden="true">
-            <div className={styles.plant}>
-              <i />
-              <i />
-              <i />
-              <b />
-            </div>
-            <div className={styles.monitor}>
-              <aside>
-                <span />
-                <span />
-                <span />
-                <span />
-              </aside>
-              <section>
-                <div className={styles.topBar} />
-                <div className={styles.chartBars}>
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <div className={styles.dashboardCards}>
-                  <span />
-                  <span />
-                  <span />
-                </div>
-              </section>
-            </div>
-            <div className={styles.lockShield}>
-              <FaLock />
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.loginCard}>
-          <div className={styles.loginIcon}>
+        <div className={styles.brand}>
+          <span className={styles.brandIcon}>
             <FaShieldAlt />
+          </span>
+          <div>
+            <h1>Divisional Secretariat Permit System</h1>
+            <p>Administrator account access</p>
           </div>
-          <h2>Admin Login</h2>
-          <div className={styles.titleUnderline} />
+        </div>
+
+        <div className={styles.loginCard}>
+          <div className={styles.loginHeader}>
+            <span className={styles.headerIcon}>
+              <FaShieldAlt />
+            </span>
+            <h2>Admin Login</h2>
+            <p>Sign in to manage permits, staff, reports, settings, and system activity.</p>
+          </div>
+
+          <div className={styles.serviceStrip} aria-label="Admin services">
+            <span><FaUsers /> Users</span>
+            <span><FaChartBar /> Reports</span>
+            <span><FaCog /> Settings</span>
+          </div>
+
+          <div className={styles.accessNote}>
+            <FaLock />
+            <span>Authorized administrator sign in</span>
+          </div>
 
           <div className={styles.switchLinks}>
             <button className={styles.switchBtn} type="button" onClick={() => router.push('/staff-login')}>
@@ -188,17 +128,18 @@ export default function AdminLogin() {
 
           {error && <div className={styles.errorMessage}>{error}</div>}
 
-          <form onSubmit={handleAdminLogin}>
+          <form onSubmit={handleAdminLogin} className={styles.form}>
             <div className={styles.formGroup}>
               <label htmlFor="email">Email Address</label>
               <div className={styles.inputWrapper}>
-                <span><FaEnvelope /></span>
+                <FaEnvelope />
                 <input
                   type="email"
                   id="email"
                   placeholder="admin@example.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(event) => setEmail(event.target.value)}
+                  disabled={loading}
                   required
                 />
               </div>
@@ -207,13 +148,14 @@ export default function AdminLogin() {
             <div className={styles.formGroup}>
               <label htmlFor="password">Password</label>
               <div className={styles.inputWrapper}>
-                <span><FaLock /></span>
+                <FaLock />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="password"
-                  placeholder="Password"
+                  placeholder="Enter your password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(event) => setPassword(event.target.value)}
+                  disabled={loading}
                   required
                 />
                 <button
@@ -221,6 +163,7 @@ export default function AdminLogin() {
                   className={styles.eyeButton}
                   onClick={() => setShowPassword((current) => !current)}
                   aria-label="Toggle password visibility"
+                  disabled={loading}
                 >
                   <FaEyeSlash />
                 </button>
@@ -232,12 +175,13 @@ export default function AdminLogin() {
                 <input
                   type="checkbox"
                   checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                  disabled={loading}
                 />
                 <span>Remember me</span>
               </label>
               <button type="button" className={styles.forgotButton} onClick={() => router.push('/admin-forgot-password')}>
-                Forgot Password?
+                Forgot password?
               </button>
             </div>
 
@@ -245,15 +189,57 @@ export default function AdminLogin() {
               <FaSignInAlt />
               {loading ? 'Logging in...' : 'Login'}
             </button>
-
           </form>
-        </section>
-      </main>
+        </div>
 
-      <footer className={styles.footer}>
-        <FaShieldAlt />
-        <span>© 2026 Divisional Secretariat Permit System. All rights reserved.</span>
-      </footer>
-    </div>
+        <p className={styles.secureNote}>
+          <FaLock /> Protected access for authorized administrators
+        </p>
+      </section>
+
+      <section className={styles.infoPanel}>
+        <div className={styles.infoContent}>
+          <div className={styles.infoHeader}>
+            <p>Admin Workspace</p>
+            <h2>Control system operations from one secure dashboard.</h2>
+          </div>
+
+          <div className={styles.dashboardPreview} aria-hidden="true">
+            <div className={styles.previewHeader}>
+              <FaShieldAlt />
+              <div>
+                <strong>System Overview</strong>
+                <small>Administrative controls active</small>
+              </div>
+              <b>Secure</b>
+            </div>
+            <div className={styles.previewGrid}>
+              <div><FaUsers /><span>Users</span></div>
+              <div><FaFileAlt /><span>Permits</span></div>
+              <div><FaChartBar /><span>Reports</span></div>
+            </div>
+            <div className={styles.previewFooter}>
+              <span><FaBell /> Alerts monitored</span>
+              <span><FaLock /> Access protected</span>
+            </div>
+          </div>
+
+          <div className={styles.features}>
+            <div className={styles.feature}>
+              <span><FaCheck /></span>
+              <p>Manage citizens, staff records, and administrative permissions.</p>
+            </div>
+            <div className={styles.feature}>
+              <span><FaBell /></span>
+              <p>Review urgent updates, contact messages, and pending activity.</p>
+            </div>
+            <div className={styles.feature}>
+              <span><FaCog /></span>
+              <p>Configure system settings and monitor permit workflows.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

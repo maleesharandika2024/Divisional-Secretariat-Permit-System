@@ -2,7 +2,8 @@
 
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import styles from '@/app/User/forgot-password/forgotPassword.module.css';
+import { FaKey, FaLock, FaShieldAlt, FaUserShield } from 'react-icons/fa';
+import styles from '@/app/admin-forgot-password/adminForgotPassword.module.css';
 
 function AdminResetPasswordForm() {
   const router = useRouter();
@@ -43,28 +44,53 @@ function AdminResetPasswordForm() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.formBox}>
-        <h1>Set Admin Password</h1>
-        <p className={styles.subtitle}>Enter a new password to finish resetting your admin account.</p>
-
-        {message && <div className={`${styles.alert} ${styles.error}`}>{message}</div>}
-
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label>New Password</label>
-            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} className={styles.input} />
+    <main className={styles.page}>
+      <section className={styles.formPanel}>
+        <div className={styles.brand}>
+          <span className={styles.brandIcon}><FaShieldAlt /></span>
+          <div>
+            <h1>Admin Portal</h1>
+            <p>Secure account recovery</p>
           </div>
-          <div className={styles.formGroup}>
-            <label>Confirm Password</label>
-            <input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={styles.input} />
+        </div>
+
+        <div className={styles.card}>
+          <span className={styles.headerIcon}><FaKey /></span>
+          <h2>Set Admin Password</h2>
+          <p className={styles.subtitle}>Enter a new password to finish resetting your admin account.</p>
+
+          {message && <div className={`${styles.alert} ${styles.error}`}>{message}</div>}
+
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.formGroup}>
+              <label>New Password</label>
+              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} className={styles.input} />
+            </div>
+            <div className={styles.formGroup}>
+              <label>Confirm Password</label>
+              <input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={styles.input} />
+            </div>
+            <button type="submit" className={styles.submitBtn} disabled={loading}>
+              {loading ? 'Saving...' : 'Reset Password'}
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section className={styles.infoPanel}>
+        <div className={styles.infoContent}>
+          <div className={styles.infoHeader}>
+            <p>Administrative Recovery</p>
+            <h2>Create a strong password for secure system control.</h2>
           </div>
-          <button type="submit" className={styles.submitBtn} disabled={loading}>
-            {loading ? 'Saving...' : 'Reset Password'}
-          </button>
-        </form>
-      </div>
-    </div>
+          <div className={styles.securityCard}>
+            <div className={styles.feature}><span><FaShieldAlt /></span><p>Protect administrative access with a private password.</p></div>
+            <div className={styles.feature}><span><FaLock /></span><p>Your new password replaces the previous admin login password.</p></div>
+            <div className={styles.feature}><span><FaUserShield /></span><p>Only authorized administrators should complete this reset.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
 
