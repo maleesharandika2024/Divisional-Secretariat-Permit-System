@@ -236,7 +236,7 @@ export default function AdminLogin() {
                 />
                 <span>Remember me</span>
               </label>
-              <button type="button" className={styles.forgotButton}>
+              <button type="button" className={styles.forgotButton} onClick={() => router.push('/admin-forgot-password')}>
                 Forgot Password?
               </button>
             </div>
