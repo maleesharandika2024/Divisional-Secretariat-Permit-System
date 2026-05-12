@@ -1,6 +1,6 @@
 # Divisional Secretariat Permit System
 
-A management system for issuing and tracking permits in Divisional Secretariats.
+A Management Systems for Issuance of Permit in Divisional  Secretariats .
 
 ## Getting Started
 
