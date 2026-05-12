@@ -2,7 +2,8 @@
 
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import styles from '@/app/User/forgot-password/forgotPassword.module.css';
+import { FaKey, FaLock, FaShieldAlt, FaUserTie } from 'react-icons/fa';
+import styles from '@/app/staff-forgot-password/staffForgotPassword.module.css';
 
 function StaffResetPasswordForm() {
   const router = useRouter();
@@ -43,28 +44,52 @@ function StaffResetPasswordForm() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.formBox}>
-        <h1>Set Staff Password</h1>
-        <p className={styles.subtitle}>Enter a new password to finish resetting your staff account.</p>
-
-        {message && <div className={`${styles.alert} ${styles.error}`}>{message}</div>}
-
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label>New Password</label>
-            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} className={styles.input} />
+    <main className={styles.page}>
+      <section className={styles.formPanel}>
+        <div className={styles.brand}>
+          <span className={styles.brandIcon}><FaUserTie /></span>
+          <div>
+            <h1>Staff Portal</h1>
+            <p>Account recovery</p>
           </div>
-          <div className={styles.formGroup}>
-            <label>Confirm Password</label>
-            <input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={styles.input} />
+        </div>
+
+        <div className={styles.card}>
+          <span className={styles.headerIcon}><FaKey /></span>
+          <h2>Set Staff Password</h2>
+          <p className={styles.subtitle}>Enter a new password to finish resetting your staff account.</p>
+
+          {message && <div className={`${styles.alert} ${styles.error}`}>{message}</div>}
+
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.formGroup}>
+              <label>New Password</label>
+              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} className={styles.input} />
+            </div>
+            <div className={styles.formGroup}>
+              <label>Confirm Password</label>
+              <input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={styles.input} />
+            </div>
+            <button type="submit" className={styles.submitBtn} disabled={loading}>
+              {loading ? 'Saving...' : 'Reset Password'}
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section className={styles.infoPanel}>
+        <div className={styles.infoContent}>
+          <div className={styles.infoHeader}>
+            <p>Secure Staff Recovery</p>
+            <h2>Create a strong password for your staff workspace.</h2>
           </div>
-          <button type="submit" className={styles.submitBtn} disabled={loading}>
-            {loading ? 'Saving...' : 'Reset Password'}
-          </button>
-        </form>
-      </div>
-    </div>
+          <div className={styles.securityCard}>
+            <div className={styles.feature}><span><FaShieldAlt /></span><p>Use at least 6 characters and keep your password private.</p></div>
+            <div className={styles.feature}><span><FaLock /></span><p>Your new password replaces the previous staff login password.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
 
