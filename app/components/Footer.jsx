@@ -72,7 +72,7 @@ export default function Footer() {
             <li><Link href="/" className={styles.link}>Help Center</Link></li>
             <li><Link href="/" className={styles.link}>Documentation</Link></li>
             <li><Link href="/" className={styles.link}>Terms of Service</Link></li>
-            <li><Link href="/" className={styles.link}>Privacy Policy</Link></li>
+            <li><Link href="/User/PrivacyPolicy" className={styles.link}>Privacy Policy</Link></li>
           </ul>
         </div>
 
