@@ -12,9 +12,14 @@
     "id": "2",
     "email": "staff@example.com",
     "name": "Officer Admin",
-    "password": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
+    "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
     "role": "staff",
     "status": "active",
-    "createdAt": "2026-04-30T00:00:00.000Z"
+    "createdAt": "2026-04-30T00:00:00.000Z",
+    "otp": null,
+    "otp_expiry": null,
+    "updatedAt": "2026-05-12T04:36:31.863Z",
+    "reset_token": null,
+    "reset_token_expiry": null
   }
 ]

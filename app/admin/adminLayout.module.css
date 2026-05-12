@@ -8,6 +8,18 @@
   line-height: 1.45;
 }
 
+.adminTopbarWrap {
+  position: relative;
+  z-index: 45;
+  margin-left: 280px;
+  padding-top: 18px;
+}
+
+.adminScope :global([class*="mainContent"]),
+.adminScope :global([class*="content"]) {
+  padding-top: 22px !important;
+}
+
 .adminScope :global([class*="mainContent"]),
 .adminScope :global([class*="content"]) {
   color: #102750;
@@ -161,6 +173,11 @@
 }
 
 @media (max-width: 768px) {
+  .adminTopbarWrap {
+    margin-left: 0;
+    padding-top: 16px;
+  }
+
   .adminScope :global([class*="mainContent"]),
   .adminScope :global([class*="content"]) {
     padding: 16px !important;

@@ -15,9 +15,14 @@
   line-height: 1.45;
 }
 
-.staffContent > :global(*) {
+.staffContent > :global(*),
+.staffPageContent > :global(*) {
   max-width: 1500px;
   margin-inline: auto;
+}
+
+.staffPageContent {
+  padding-top: 22px;
 }
 
 .staffContent :global(h1) {

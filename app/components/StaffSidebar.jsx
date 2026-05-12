@@ -8,10 +8,12 @@ import {
   FaCheckCircle,
   FaClock,
   FaClipboardList,
+  FaEnvelope,
   FaFileAlt,
   FaMoneyBill,
   FaSignOutAlt,
   FaThLarge,
+  FaUserTie,
   FaUsers,
 } from 'react-icons/fa';
 
@@ -25,9 +27,19 @@ const menuItems = [
   { key: 'payments', label: 'Payment', href: '/staff/payments', icon: FaMoneyBill },
 ];
 
-export default function StaffSidebar({ active }) {
+export default function StaffSidebar({ active, staff, showProfile = true }) {
   const router = useRouter();
   const pathname = usePathname();
+  const displayName = staff?.name || staff?.fullName || staff?.email || 'Staff Member';
+  const displayEmail = staff?.email || 'staff account';
+  const displayRole = staff?.role || 'staff';
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase() || 'S';
 
   const handleLogout = () => {
     // call backend logout and redirect
@@ -51,6 +63,23 @@ export default function StaffSidebar({ active }) {
         </span>
         <h2>Staff Portal</h2>
       </div>
+
+      {showProfile && (
+        <section className={styles.profileCard} aria-label="Logged in staff profile">
+          <div className={styles.profileAvatar}>
+            {initials}
+          </div>
+          <div className={styles.profileDetails}>
+            <p className={styles.profileName}>{displayName}</p>
+            <span className={styles.profileRole}>
+              <FaUserTie /> {displayRole}
+            </span>
+            <span className={styles.profileEmail}>
+              <FaEnvelope /> {displayEmail}
+            </span>
+          </div>
+        </section>
+      )}
 
       <nav className={styles.nav} aria-label="Staff navigation">
         {menuItems.map((item) => {

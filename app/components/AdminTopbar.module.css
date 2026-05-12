@@ -1,0 +1,370 @@
+.topbar {
+  position: sticky;
+  top: 18px;
+  z-index: 35;
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 28px;
+  padding: 16px 20px;
+  border: 1px solid #e2e8f2;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+}
+
+.titleArea {
+  min-width: 0;
+}
+
+.titleArea span {
+  display: block;
+  margin-bottom: 5px;
+  color: #1268e8;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.titleArea h1 {
+  margin: 0;
+  color: #0b1f49;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.profileArea {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.profileAvatar {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #1386ff 0%, #2145cf 100%);
+  box-shadow: 0 14px 24px rgba(18, 104, 232, 0.2);
+  font-size: 15px;
+  font-weight: 900;
+  overflow: hidden;
+}
+
+.profileAvatar img,
+.avatarPreview img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.profileDetails {
+  min-width: 190px;
+  display: grid;
+  gap: 4px;
+}
+
+.profileDetails p {
+  margin: 0;
+  overflow: hidden;
+  color: #102750;
+  font-size: 14px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileDetails span {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: #52627f;
+  font-size: 12px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.profileDetails span:last-child {
+  text-transform: none;
+}
+
+.profileDetails svg {
+  flex: 0 0 auto;
+  color: #1268e8;
+}
+
+.editButton,
+.logoutButton {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.editButton {
+  border: 1px solid #c8d7f0;
+  color: #0b4cb3;
+  background: #f4f8ff;
+}
+
+.editButton:hover {
+  background: #eaf2ff;
+}
+
+.logoutButton {
+  border: 1px solid #f2c4c7;
+  color: #b4232a;
+  background: #fff6f7;
+}
+
+.logoutButton:hover {
+  background: #ffecee;
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(7, 20, 42, 0.48);
+}
+
+.profileModal {
+  width: min(620px, 100%);
+  padding: 22px;
+  border: 1px solid #dbe5f3;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.24);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.modalHeader span {
+  display: block;
+  margin-bottom: 5px;
+  color: #1268e8;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.modalHeader h2 {
+  margin: 0;
+  color: #0b1f49;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.closeButton {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dce4ef;
+  border-radius: 8px;
+  color: #52627f;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.modalMessage {
+  margin-bottom: 14px;
+  padding: 11px 12px;
+  border: 1px solid #f1b8b8;
+  border-left: 4px solid #cf3535;
+  border-radius: 8px;
+  color: #9f2424;
+  background: #fff1f1;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.avatarEditor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #e2e8f2;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.avatarPreview {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #1386ff 0%, #2145cf 100%);
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.avatarUpload {
+  display: grid;
+  gap: 8px;
+  color: #26334f;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.avatarUpload input {
+  max-width: 100%;
+  color: #52627f;
+  font-size: 13px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.formGrid label {
+  display: grid;
+  gap: 7px;
+}
+
+.formGrid label span {
+  color: #26334f;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.formGrid input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #cfd8e6;
+  border-radius: 8px;
+  padding: 0 12px;
+  color: #12254c;
+  background: #ffffff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.formGrid input:focus {
+  border-color: #1268e8;
+  box-shadow: 0 0 0 3px rgba(18, 104, 232, 0.12);
+  outline: none;
+}
+
+.fullField {
+  grid-column: 1 / -1;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cancelButton,
+.saveButton {
+  min-height: 42px;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.cancelButton {
+  border: 1px solid #d6deeb;
+  color: #52627f;
+  background: #ffffff;
+}
+
+.saveButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1386ff 0%, #2145cf 100%);
+}
+
+.cancelButton:disabled,
+.saveButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+@media (max-width: 1024px) {
+  .topbar {
+    margin: 0 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    position: relative;
+    top: auto;
+    align-items: flex-start;
+    flex-direction: column;
+    margin: 0 16px;
+  }
+
+  .profileArea {
+    width: 100%;
+  }
+
+  .profileDetails {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    padding: 14px;
+  }
+
+  .titleArea h1 {
+    font-size: 18px;
+  }
+
+  .profileDetails span:last-child,
+  .editButton span,
+  .logoutButton span {
+    display: none;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+}

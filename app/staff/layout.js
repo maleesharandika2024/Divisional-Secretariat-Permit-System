@@ -1,6 +1,7 @@
 'use server';
 
 import StaffSidebar from '@/app/components/StaffSidebar';
+import StaffTopbar from '@/app/components/StaffTopbar';
 import '../globals.css';
 import styles from './staffLayout.module.css';
 import { getStaffFromRequest } from '@/lib/auth';
@@ -14,8 +15,11 @@ export default async function StaffLayout({ children }) {
 
   return (
     <div className={styles.staffShell}>
-      <StaffSidebar />
-      <main className={styles.staffContent}>{children}</main>
+      <StaffSidebar staff={staff} showProfile={false} />
+      <main className={styles.staffContent}>
+        <StaffTopbar staff={staff} />
+        <div className={styles.staffPageContent}>{children}</div>
+      </main>
     </div>
   );
 }

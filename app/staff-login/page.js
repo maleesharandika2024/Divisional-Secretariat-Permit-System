@@ -180,7 +180,7 @@ export default function StaffLogin() {
                 />
                 <span>Remember me</span>
               </label>
-              <button type="button" className={styles.forgotButton}>
+              <button type="button" className={styles.forgotButton} onClick={() => router.push('/staff-forgot-password')}>
                 Forgot Password?
               </button>
             </div>
