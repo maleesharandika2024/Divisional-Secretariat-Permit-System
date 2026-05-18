@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { fetchApplication } from '@/lib/api';
+import { formatApplicationId } from '@/lib/application-id';
 import styles from './detail.module.css';
 
 export default function ApplicationDetail() {
@@ -32,7 +33,7 @@ export default function ApplicationDetail() {
       } else {
         setApplication(result.data);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to load application');
     } finally {
       setLoading(false);
@@ -71,7 +72,7 @@ export default function ApplicationDetail() {
             <div className={styles.header}>
               <div className={styles.headerContent}>
                 <h1>{application.permitType}</h1>
-                <p className={styles.appId}>Application ID: {application.id}</p>
+                <p className={styles.appId}>Application ID: {formatApplicationId(application.id)}</p>
               </div>
               <span 
                 className={styles.status}

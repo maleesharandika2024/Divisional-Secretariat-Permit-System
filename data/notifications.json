@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "NOT-1778929869513",
+    "userId": "1771416527084",
+    "title": "Application Approved",
+    "message": "Application approved and payment of the prescribed fee is requested.",
+    "type": "approval",
+    "is_read": false,
+    "createdAt": "2026-05-16T11:11:09.513Z"
+  }
+]

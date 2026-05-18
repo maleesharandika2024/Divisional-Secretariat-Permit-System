@@ -257,7 +257,7 @@ export default function AdminReports() {
             <p>Monitor permit activity, staff capacity, users, application decisions, and revenue across the permit system.</p>
           </div>
           <div className={styles.heroActions}>
-            <span><FaChartBar /> {visibleRows.length} records</span>
+            
             <button type="button" onClick={handleExport} className={styles.primaryAction}><FaDownload /> Export</button>
           </div>
         </header>

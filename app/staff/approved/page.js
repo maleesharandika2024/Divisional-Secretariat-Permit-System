@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { FaAngleLeft, FaAngleRight } from 'react-icons/fa';
 import styles from './approved.module.css';
+import { formatApplicationId } from '@/lib/application-id';
+
+const APPROVED_PER_PAGE = 10;
 
 export default function ApprovedPermits(){
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [approvedApplications, setApprovedApplications] = useState([]);
 
   useEffect(() => {
@@ -18,6 +23,7 @@ export default function ApprovedPermits(){
         if (!mounted) return;
         const mapped = rows.map(r => ({
           id: r.id,
+          displayId: formatApplicationId(r.id),
           date: r.createdAt || r.created_at || null,
           applicant: r.applicantName || r.fullName || r.name || 'Unknown',
           nic: r.applicantNic || r.nic || '',
@@ -38,8 +44,14 @@ export default function ApprovedPermits(){
   const filteredApps = approvedApplications.filter(app => 
     app.applicant.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (app.id || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (app.displayId || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
     (app.permitNo || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
+  const totalPages = Math.max(1, Math.ceil(filteredApps.length / APPROVED_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pageStart = (safeCurrentPage - 1) * APPROVED_PER_PAGE;
+  const pageEnd = pageStart + APPROVED_PER_PAGE;
+  const paginatedApps = filteredApps.slice(pageStart, pageEnd);
 
   return (
     <main className={styles.mainContent}>
@@ -55,7 +67,10 @@ export default function ApprovedPermits(){
           type="text" 
           placeholder="Search by applicant name or permit ID..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setCurrentPage(1);
+          }}
           className={styles.searchInput}
         />
       </div>
@@ -74,9 +89,9 @@ export default function ApprovedPermits(){
             </tr>
           </thead>
           <tbody>
-            {filteredApps.map((app, idx) => (
-              <tr key={idx}>
-                <td><strong>{app.id}</strong></td>
+            {paginatedApps.map((app) => (
+              <tr key={app.id}>
+                <td><strong>{app.displayId}</strong></td>
                 <td className={styles.permitNo}>{app.permitNo}</td>
                 <td>
                   <div className={styles.applicantInfo}>
@@ -96,6 +111,37 @@ export default function ApprovedPermits(){
             ))}
           </tbody>
         </table>
+        {filteredApps.length > 0 && (
+          <div className={styles.paginationFooter}>
+            <p>
+              Showing {pageStart + 1} to {Math.min(pageEnd, filteredApps.length)} of {filteredApps.length} approved permits
+            </p>
+            <nav className={styles.pagination} aria-label="Approved permits pagination">
+              <button type="button" onClick={() => setCurrentPage(1)} disabled={safeCurrentPage === 1}>
+                <FaAngleLeft /><FaAngleLeft />
+              </button>
+              <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1}>
+                <FaAngleLeft />
+              </button>
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  className={safeCurrentPage === page ? styles.currentPage : ''}
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </button>
+              ))}
+              <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages}>
+                <FaAngleRight />
+              </button>
+              <button type="button" onClick={() => setCurrentPage(totalPages)} disabled={safeCurrentPage === totalPages}>
+                <FaAngleRight /><FaAngleRight />
+              </button>
+            </nav>
+          </div>
+        )}
       </div>
     </main>
   );

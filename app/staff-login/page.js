@@ -21,8 +21,8 @@ import styles from './staffLogin.module.css';
 
 export default function StaffLogin() {
   const router = useRouter();
-  const [email, setEmail] = useState('staff@example.com');
-  const [password, setPassword] = useState('password');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -43,7 +43,7 @@ export default function StaffLogin() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, loginAs: 'staff' }),
       });
       let json;
       try {
@@ -63,7 +63,7 @@ export default function StaffLogin() {
             console.warn('Unable to set staff token cookie', e);
           }
         }
-        if (json.staff) localStorage.setItem('user', JSON.stringify(json.staff));
+        if (json.staff) localStorage.setItem('staff', JSON.stringify(json.staff));
         window.location.href = '/staff/dashboard';
       }
     } catch (err) {

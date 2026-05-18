@@ -7,7 +7,11 @@ import UserSidebar from "@/app/components/UserSidebar";
 import { fetchApplications } from "@/lib/api";
 import {
   FaBuilding,
+  FaAngleLeft,
+  FaAngleRight,
   FaCalendarAlt,
+  FaCheckCircle,
+  FaClipboardList,
   FaClock,
   FaDownload,
   FaExclamationTriangle,
@@ -16,13 +20,43 @@ import {
   FaIndustry,
   FaMapMarkedAlt,
   FaRedoAlt,
+  FaTimes,
   FaUser,
 } from "react-icons/fa";
 
+const isVerifiedPaymentStatus = (status) => {
+  const normalized = String(status || "").toUpperCase();
+  return normalized === "VERIFIED" || normalized === "COMPLETED";
+};
+
+const PERMITS_PER_PAGE = 5;
+
+const DEFAULT_CONDITIONS = [
+  "This permit is valid only for the approved holder, location, activity, and period.",
+  "The permit holder must follow all Divisional Secretariat instructions and applicable laws.",
+  "This permit must be presented for inspection when requested by an authorized officer.",
+];
+
+const parsePermitConditions = (value) => {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item || "").trim()).filter(Boolean);
+  }
+
+  const text = String(value || "").trim();
+  if (!text) return DEFAULT_CONDITIONS;
+
+  return text
+    .split(/\r?\n|[;•]/)
+    .map((item) => item.replace(/^[-*\d.)\s]+/, "").trim())
+    .filter(Boolean);
+};
+
 const MyPermits = () => {
   const [filterStatus, setFilterStatus] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
   const [permits, setPermits] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedPermit, setSelectedPermit] = useState(null);
 
   useEffect(() => {
     let mounted = true;
@@ -32,9 +66,21 @@ const MyPermits = () => {
         const rawUser = localStorage.getItem("user");
         if (!rawUser) return;
         const user = JSON.parse(rawUser);
-        const res = await fetchApplications(user.id);
+        const [res, paymentsResponse] = await Promise.all([
+          fetchApplications(user.id),
+          fetch(`/api/payments?userId=${encodeURIComponent(user.id)}`),
+        ]);
         const apps = res?.data || (Array.isArray(res) ? res : res?.applications || []);
-        const approvedApps = apps.filter((app) => String(app.status || "").toUpperCase() === "APPROVED");
+        const paymentsJson = paymentsResponse.ok ? await paymentsResponse.json() : { payments: [] };
+        const verifiedPaymentApplicationIds = new Set(
+          (paymentsJson.payments || [])
+            .filter((payment) => isVerifiedPaymentStatus(payment.status))
+            .map((payment) => String(payment.application_id || payment.applicationId || ""))
+        );
+        const approvedApps = apps.filter((app) => (
+          String(app.status || "").toUpperCase() === "APPROVED" &&
+          verifiedPaymentApplicationIds.has(String(app.id))
+        ));
 
         if (!mounted) return;
         setPermits(approvedApps.map((app) => {
@@ -44,12 +90,12 @@ const MyPermits = () => {
           const daysUntilExpiry = Math.ceil((expiry - new Date()) / (1000 * 60 * 60 * 24));
           return {
             id: app.id,
-            permitNumber: app.permitNumber || app.permit_number || `DS/${app.id}`,
+            permitNumber: app.permitNo || app.permit_no || app.permitNumber || app.permit_number || `DS/${app.id}`,
             name: app.permitType || app.permit_type || app.permitName || "Permit Application",
             issueDate,
             expiryDate: app.permitExpiry || app.permit_expiry || expiry.toISOString(),
             status: daysUntilExpiry <= 0 ? "Expired" : daysUntilExpiry <= 30 ? "Expiring Soon" : "Active",
-            conditions: app.conditions || app.description || "None",
+            conditions: parsePermitConditions(app.conditions),
             inspector: app.inspector || app.reviewed_by || "Divisional Secretariat",
             location: app.location || "N/A",
             holder: user.fullName || user.full_name || user.name || user.email,
@@ -208,20 +254,24 @@ const MyPermits = () => {
         doc.text(permit.expiryDate ? new Date(permit.expiryDate).toLocaleDateString() : fallbackExpiry.toLocaleDateString(), rightX, y);
         y += lineHeight + 10;
 
-        // Terms & Conditions box
+        // Permit conditions are part of the official permit body.
         const boxY = y;
-        const boxHeight = 80;
+        const conditionItems = permit.conditions?.length ? permit.conditions : DEFAULT_CONDITIONS;
+        const conditionLines = conditionItems.flatMap((condition, index) => (
+          doc.splitTextToSize(`${index + 1}. ${condition}`, w - 160)
+        ));
+        const boxHeight = Math.max(96, Math.min(170, 34 + (conditionLines.length * 13)));
         doc.setLineWidth(0.8);
-        doc.setDrawColor(150);
-        doc.setLineDash([3, 3], 0);
+        doc.setDrawColor(255, 138, 0);
+        doc.setFillColor(255, 250, 240);
         doc.rect(60, boxY, w - 120, boxHeight);
-        doc.setLineDash([], 0);
-        doc.setFont(undefined, 'bold');
-        doc.text('Terms & Conditions:', 70, boxY + 18);
-        doc.setFont(undefined, 'normal');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text('Permit Conditions:', 70, boxY + 20);
+        doc.setFont('helvetica', 'normal');
         doc.setFontSize(10);
-        const terms = permit.conditions || 'This permit is only valid for the specified location and time. The holder must comply with environmental regulations of the Divisional Secretariat.';
-        doc.text(terms, 70, boxY + 36, { maxWidth: w - 160 });
+        doc.text(conditionLines.slice(0, 10), 70, boxY + 39, { lineHeightFactor: 1.25 });
         y = boxY + boxHeight + 30;
 
         // QR placeholder and seal/signature area
@@ -273,6 +323,11 @@ const MyPermits = () => {
   const filteredPermits = permits.filter(
     (p) => filterStatus === "All" || p.status === filterStatus
   );
+  const totalPages = Math.max(1, Math.ceil(filteredPermits.length / PERMITS_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pageStart = (safeCurrentPage - 1) * PERMITS_PER_PAGE;
+  const pageEnd = pageStart + PERMITS_PER_PAGE;
+  const paginatedPermits = filteredPermits.slice(pageStart, pageEnd);
 
   const getPermitIcon = (permitName) => {
     if (permitName.toLowerCase().includes("land")) return FaMapMarkedAlt;
@@ -316,7 +371,10 @@ const MyPermits = () => {
                 className={`${styles.statusBtn} ${
                   filterStatus === status.label ? styles.active : ""
                 }`}
-                onClick={() => setFilterStatus(status.label)}
+                onClick={() => {
+                  setFilterStatus(status.label);
+                  setCurrentPage(1);
+                }}
               >
                 {status.dotClass && <span className={`${styles.filterDot} ${status.dotClass}`} />}
                 {status.label}
@@ -329,7 +387,7 @@ const MyPermits = () => {
         </div>
 
         <section className={styles.permitsList}>
-          {filteredPermits.map((permit) => {
+          {paginatedPermits.map((permit) => {
             const daysUntilExpiry = Math.ceil(
               (new Date(permit.expiryDate) - new Date()) / (1000 * 60 * 60 * 24)
             );
@@ -392,15 +450,24 @@ const MyPermits = () => {
                   ></div>
                 </div>
 
-                {permit.conditions !== "None" && (
-                  <div className={styles.conditions}>
-                    <FaExclamationTriangle />
-                    <div>
-                      <strong>Conditions:</strong>
-                      <p>{permit.conditions}</p>
-                    </div>
+                <div className={styles.conditions}>
+                  <FaExclamationTriangle />
+                  <div>
+                    <strong>Conditions:</strong>
+                    <ul>
+                      {permit.conditions.slice(0, 3).map((condition, index) => (
+                        <li key={`${permit.id}-condition-${index}`}>{condition}</li>
+                      ))}
+                    </ul>
                   </div>
-                )}
+                </div>
+
+                <div className={styles.conditionSummary}>
+                  <span><FaClipboardList /> {permit.conditions.length} condition(s)</span>
+                  <button type="button" onClick={() => setSelectedPermit(permit)}>
+                    View conditions
+                  </button>
+                </div>
 
                 <div className={styles.actions}>
                   <button
@@ -410,7 +477,7 @@ const MyPermits = () => {
                     <FaDownload />
                     Download Permit
                   </button>
-                  <button className={styles.viewBtn}>
+                  <button className={styles.viewBtn} onClick={() => setSelectedPermit(permit)}>
                     <FaEye />
                     View Details
                   </button>
@@ -430,8 +497,98 @@ const MyPermits = () => {
               </div>
             );
           })}
+          {!loading && filteredPermits.length === 0 && (
+            <div className={styles.emptyState}>
+              <FaFileAlt />
+              <h2>No issued permits yet</h2>
+              <p>Approved applications appear here after payment verification.</p>
+            </div>
+          )}
+          <div className={styles.paginationFooter}>
+            <p>
+              Showing {filteredPermits.length ? pageStart + 1 : 0} to {Math.min(pageEnd, filteredPermits.length)} of {filteredPermits.length} permits
+            </p>
+            <nav className={styles.pagination} aria-label="Permits pagination">
+              <button type="button" onClick={() => setCurrentPage(1)} disabled={safeCurrentPage === 1}>
+                <FaAngleLeft /><FaAngleLeft />
+              </button>
+              <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1}>
+                <FaAngleLeft />
+              </button>
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  className={safeCurrentPage === page ? styles.currentPage : ""}
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </button>
+              ))}
+              <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages}>
+                <FaAngleRight />
+              </button>
+              <button type="button" onClick={() => setCurrentPage(totalPages)} disabled={safeCurrentPage === totalPages}>
+                <FaAngleRight /><FaAngleRight />
+              </button>
+            </nav>
+          </div>
         </section>
       </main>
+
+      {selectedPermit && (
+        <div className={styles.modalOverlay} role="presentation" onClick={() => setSelectedPermit(null)}>
+          <section
+            className={styles.detailsModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="permit-details-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>Permit conditions</span>
+                <h2 id="permit-details-title">{selectedPermit.name}</h2>
+                <p>{selectedPermit.permitNumber}</p>
+              </div>
+              <button type="button" className={styles.closeButton} onClick={() => setSelectedPermit(null)} aria-label="Close details">
+                <FaTimes />
+              </button>
+            </header>
+
+            <div className={styles.modalGrid}>
+              <div>
+                <span>Holder</span>
+                <strong>{selectedPermit.holder}</strong>
+              </div>
+              <div>
+                <span>Location</span>
+                <strong>{selectedPermit.location}</strong>
+              </div>
+              <div>
+                <span>Issued</span>
+                <strong>{new Date(selectedPermit.issueDate).toLocaleDateString()}</strong>
+              </div>
+              <div>
+                <span>Expires</span>
+                <strong>{new Date(selectedPermit.expiryDate).toLocaleDateString()}</strong>
+              </div>
+            </div>
+
+            <div className={styles.modalConditions}>
+              <h3><FaClipboardList /> Conditions</h3>
+              <ul>
+                {selectedPermit.conditions.map((condition, index) => (
+                  <li key={`modal-condition-${index}`}>
+                    <FaCheckCircle />
+                    <span>{condition}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
+      )}
       </div>
     </>
   );

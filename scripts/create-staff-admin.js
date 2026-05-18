@@ -36,31 +36,17 @@ async function run() {
     await client.connect();
     console.log('Connected to DB');
 
-    const createSql = `
-      CREATE TABLE IF NOT EXISTS staff (
-        id serial PRIMARY KEY,
-        email text UNIQUE NOT NULL,
-        name text NOT NULL,
-        nic text UNIQUE,
-        phone text,
-        password text NOT NULL,
-        role text DEFAULT 'staff',
-        department text,
-        designation text,
-        status text DEFAULT 'active',
-        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-      );
-    `;
-    await client.query(createSql);
+    const schema = require('fs').readFileSync(require('path').join(process.cwd(), 'db-schema.sql'), 'utf8');
+    await client.query(schema);
 
     // Admin
     const adminHashed = sha256(adminPassword);
-    const existingAdmin = await client.query('SELECT id FROM staff WHERE lower(email)=lower($1) LIMIT 1', [adminEmail]);
+    const existingAdmin = await client.query('SELECT id FROM admins WHERE lower(email)=lower($1) LIMIT 1', [adminEmail]);
     if (existingAdmin.rowCount) {
-      await client.query('UPDATE staff SET password=$1, name=$2, role=$3, status=$4 WHERE id=$5', [adminHashed, adminName, 'admin', 'active', existingAdmin.rows[0].id]);
+      await client.query('UPDATE admins SET password=$1, name=$2, role=$3, status=$4, updated_at=NOW() WHERE id=$5', [adminHashed, adminName, 'admin', 'active', existingAdmin.rows[0].id]);
       console.log(`Updated admin: ${adminEmail}`);
     } else {
-      await client.query('INSERT INTO staff (email, name, password, role, status, created_at) VALUES ($1,$2,$3,$4,$5,NOW())', [adminEmail, adminName, adminHashed, 'admin', 'active']);
+      await client.query('INSERT INTO admins (email, name, password, role, status, created_at) VALUES ($1,$2,$3,$4,$5,NOW())', [adminEmail, adminName, adminHashed, 'admin', 'active']);
       console.log(`Inserted admin: ${adminEmail}`);
     }
 

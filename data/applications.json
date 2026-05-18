@@ -8,7 +8,7 @@
     "documents": [],
     "status": "IN_REVIEW",
     "createdAt": "2026-02-18T12:09:24.118Z",
-    "updatedAt": "2026-05-11T09:26:37.396Z"
+    "updatedAt": "2026-05-16T07:35:20.214Z"
   },
   {
     "id": "APP-1771688667851",
@@ -29,5 +29,20 @@
     "documents": [],
     "status": "PENDING",
     "createdAt": "2026-04-26T16:49:35.281Z"
+  },
+  {
+    "id": "APP-1778929798657",
+    "userId": "1771416527084",
+    "permitType": "Tree Felling",
+    "permitId": 1,
+    "location": "Colombo",
+    "description": "[{\"label\":\"Location/Area\",\"type\":\"text\",\"value\":\"Colombo\"},{\"label\":\"Description of Request\",\"type\":\"textarea\",\"value\":\"Tree Felling\"},{\"label\":\"Upload NIC Copy\",\"type\":\"file\",\"value\":\"\"},{\"label\":\"Supporting Evidence\",\"type\":\"file\",\"value\":\"\"}]",
+    "documents": [],
+    "status": "APPROVED",
+    "createdAt": "2026-05-16T11:09:58.657Z",
+    "updatedAt": "2026-05-16T11:11:09.509Z",
+    "documents_verified": true,
+    "approved_at": "2026-05-16T11:11:09.508Z",
+    "permit_no": "PRM-2026-869508"
   }
 ]

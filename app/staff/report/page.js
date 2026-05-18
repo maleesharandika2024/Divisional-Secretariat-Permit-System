@@ -215,7 +215,7 @@ export default function StaffReportPage() {
           <p>Review permit activity, staff workload, revenue, and application decisions for the selected period.</p>
         </div>
         <div className={styles.heroActions}>
-          <span><FaChartBar /> {visibleRows.length} records</span>
+         
           <button type="button" onClick={handleExport} className={styles.primaryAction}>
             <FaDownload /> Export CSV
           </button>

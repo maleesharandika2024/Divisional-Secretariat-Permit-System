@@ -199,10 +199,7 @@ export default function AdminDashboard() {
             <h1>Dashboard</h1>
             <p>Track users, staff workload, permit activity, and urgent administrative tasks from one workspace.</p>
           </div>
-          <div className={styles.heroMeta}>
-            <span><FaBell /> {alertCount} alerts</span>
-            <strong>{formatDate(new Date())}</strong>
-          </div>
+          
         </header>
 
         {error ? (

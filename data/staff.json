@@ -1,25 +1,29 @@
 [
   {
-    "id": "1",
-    "email": "admin@example.com",
-    "name": "Administrator",
-    "password": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
-    "role": "admin",
-    "status": "active",
-    "createdAt": "2026-04-30T00:00:00.000Z"
-  },
-  {
     "id": "2",
     "email": "staff@example.com",
-    "name": "Officer Admin",
+    "name": "Staff 01",
     "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
     "role": "staff",
     "status": "active",
     "createdAt": "2026-04-30T00:00:00.000Z",
     "otp": null,
     "otp_expiry": null,
-    "updatedAt": "2026-05-12T04:36:31.863Z",
+    "updatedAt": "2026-05-16T11:31:00.732Z",
     "reset_token": null,
     "reset_token_expiry": null
+  },
+  {
+    "id": "1778930054308",
+    "email": "staff02@gmail.com",
+    "name": "staff 02",
+    "nic": "200212401730",
+    "phone": null,
+    "password": "b1892ae04d49c03a5947ebee6341636ecd14a87ed9bba2f40a7430adde71b9ba",
+    "role": "staff",
+    "department": null,
+    "designation": null,
+    "status": "active",
+    "createdAt": "2026-05-16T11:14:14.308Z"
   }
 ]

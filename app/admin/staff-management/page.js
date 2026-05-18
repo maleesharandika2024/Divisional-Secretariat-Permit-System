@@ -25,7 +25,6 @@ const normalizeStatus = (status) => {
 
 const normalizeRole = (role) => {
   const value = String(role || 'staff').toLowerCase();
-  if (value === 'admin') return 'admin';
   if (value === 'manager') return 'manager';
   if (value === 'supervisor') return 'supervisor';
   if (value === 'inspector') return 'inspector';
@@ -40,6 +39,13 @@ export default function StaffManagement() {
   const [filterRole, setFilterRole] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');
   const [staffAccess, setStaffAccess] = useState(null);
+  const [editingStaffId, setEditingStaffId] = useState(null);
+  const [editingStaff, setEditingStaff] = useState({
+    name: '',
+    email: '',
+    role: 'staff',
+    status: 'Active',
+  });
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -127,6 +133,7 @@ export default function StaffManagement() {
         body: JSON.stringify({
           email: staffAccess.email,
           password: staffAccess.password,
+          loginAs: 'staff',
         }),
       });
       const json = await res.json();
@@ -149,6 +156,73 @@ export default function StaffManagement() {
           alert('Failed to delete');
         }
       })();
+    }
+  };
+
+  const handleEditStaff = (staff) => {
+    setEditingStaffId(staff.id);
+    setEditingStaff({
+      name: staff.name || '',
+      email: staff.email || '',
+      role: staff.role || 'staff',
+      status: staff.status || 'Active',
+    });
+  };
+
+  const handleCancelEditStaff = () => {
+    setEditingStaffId(null);
+    setEditingStaff({
+      name: '',
+      email: '',
+      role: 'staff',
+      status: 'Active',
+    });
+  };
+
+  const handleSaveStaff = async (id) => {
+    if (!editingStaff.name.trim() || !editingStaff.email.trim()) {
+      alert('Name and email are required.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/staff/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: editingStaff.name.trim(),
+          email: editingStaff.email.trim(),
+          role: editingStaff.role,
+          status: editingStaff.status.toLowerCase(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || json.details || 'Failed to update staff');
+
+      const s = json.staff;
+      const updated = {
+        id: s.id,
+        name: s.name || s.full_name || s.fullName || s.email,
+        email: s.email,
+        role: normalizeRole(s.role),
+        status: normalizeStatus(s.status),
+      };
+
+      setStaffMembers((current) => current.map((staff) => (staff.id === id ? updated : staff)));
+
+      try {
+        const storedStaff = JSON.parse(localStorage.getItem('staff') || 'null');
+        if (String(storedStaff?.id) === String(id)) {
+          localStorage.setItem('staff', JSON.stringify(json.staff));
+        }
+      } catch {
+        // ignore local profile sync failures
+      }
+
+      handleCancelEditStaff();
+      alert('Staff member updated successfully.');
+    } catch (error) {
+      alert(error.message || 'Failed to update staff');
     }
   };
 
@@ -254,7 +328,6 @@ export default function StaffManagement() {
                   <label>Role *</label>
                   <select value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})}>
                     <option value="staff">staff</option>
-                    <option value="admin">admin</option>
                     <option value="officer">officer</option>
                     <option value="inspector">inspector</option>
                     <option value="supervisor">supervisor</option>
@@ -329,7 +402,6 @@ export default function StaffManagement() {
             <FaUserCheck />
             <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)} className={styles.filterSelect}>
               <option value="All">All Roles</option>
-              <option value="admin">admin</option>
               <option value="staff">staff</option>
               <option value="officer">officer</option>
               <option value="inspector">inspector</option>
@@ -362,35 +434,95 @@ export default function StaffManagement() {
                 </tr>
               </thead>
               <tbody>
-                {filteredStaff.map(staff => (
-                  <tr key={staff.id} className={staff.status === 'Inactive' ? styles.inactive : ''}>
-                    <td>
-                      <div className={styles.nameCell}>
-                        <span className={styles.avatar}>{staff.name?.charAt(0)?.toUpperCase() || 'S'}</span>
-                        <strong>{staff.name}</strong>
-                      </div>
-                    </td>
-                    <td>{staff.email}</td>
-                    <td><span className={styles.roleBadge}>{staff.role}</span></td>
-                    <td>
-                      <span className={staff.status === 'Active' ? styles.statusActive : styles.statusInactive}>
-                        <span />
-                        {staff.status}
-                      </span>
-                    </td>
-                    <td className={styles.actions}>
-                      <button className={styles.btnEdit}><FaEdit /> Edit</button>
-                      <button 
-                        className={styles.btnToggle}
-                        onClick={() => handleToggleStatus(staff.id)}
-                      >
-                        <FaUserPlus />
-                        {staff.status === 'Active' ? 'Deactivate' : 'Activate'}
-                      </button>
-                      <button className={styles.btnDelete} onClick={() => handleRemoveStaff(staff.id)}><FaTrashAlt /> Remove</button>
-                    </td>
-                  </tr>
-                ))}
+                {filteredStaff.map(staff => {
+                  const isEditing = editingStaffId === staff.id;
+
+                  return (
+                    <tr key={staff.id} className={staff.status === 'Inactive' ? styles.inactive : ''}>
+                      <td>
+                        {isEditing ? (
+                          <input
+                            className={styles.tableInput}
+                            value={editingStaff.name}
+                            onChange={(event) => setEditingStaff((current) => ({ ...current, name: event.target.value }))}
+                          />
+                        ) : (
+                          <div className={styles.nameCell}>
+                            <span className={styles.avatar}>{staff.name?.charAt(0)?.toUpperCase() || 'S'}</span>
+                            <strong>{staff.name}</strong>
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        {isEditing ? (
+                          <input
+                            className={styles.tableInput}
+                            type="email"
+                            value={editingStaff.email}
+                            onChange={(event) => setEditingStaff((current) => ({ ...current, email: event.target.value }))}
+                          />
+                        ) : (
+                          staff.email
+                        )}
+                      </td>
+                      <td>
+                        {isEditing ? (
+                          <select
+                            className={styles.tableInput}
+                            value={editingStaff.role}
+                            onChange={(event) => setEditingStaff((current) => ({ ...current, role: event.target.value }))}
+                          >
+                            <option value="staff">staff</option>
+                            <option value="officer">officer</option>
+                            <option value="inspector">inspector</option>
+                            <option value="supervisor">supervisor</option>
+                            <option value="manager">manager</option>
+                          </select>
+                        ) : (
+                          <span className={styles.roleBadge}>{staff.role}</span>
+                        )}
+                      </td>
+                      <td>
+                        {isEditing ? (
+                          <select
+                            className={styles.tableInput}
+                            value={editingStaff.status}
+                            onChange={(event) => setEditingStaff((current) => ({ ...current, status: event.target.value }))}
+                          >
+                            <option>Active</option>
+                            <option>Inactive</option>
+                          </select>
+                        ) : (
+                          <span className={staff.status === 'Active' ? styles.statusActive : styles.statusInactive}>
+                            <span />
+                            {staff.status}
+                          </span>
+                        )}
+                      </td>
+                      <td className={styles.actions}>
+                        {isEditing ? (
+                          <>
+                            <button type="button" className={styles.btnEdit} onClick={() => handleSaveStaff(staff.id)}>Save</button>
+                            <button type="button" className={styles.btnDelete} onClick={handleCancelEditStaff}>Cancel</button>
+                          </>
+                        ) : (
+                          <>
+                            <button type="button" className={styles.btnEdit} onClick={() => handleEditStaff(staff)}><FaEdit /> Edit</button>
+                            <button
+                              type="button"
+                              className={styles.btnToggle}
+                              onClick={() => handleToggleStatus(staff.id)}
+                            >
+                              <FaUserPlus />
+                              {staff.status === 'Active' ? 'Deactivate' : 'Activate'}
+                            </button>
+                            <button type="button" className={styles.btnDelete} onClick={() => handleRemoveStaff(staff.id)}><FaTrashAlt /> Remove</button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

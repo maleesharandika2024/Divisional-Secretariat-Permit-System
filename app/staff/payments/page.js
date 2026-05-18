@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import {
+  FaAngleLeft,
+  FaAngleRight,
   FaCheckCircle,
   FaClock,
   FaExternalLinkAlt,
@@ -11,6 +13,8 @@ import {
   FaTimesCircle,
 } from 'react-icons/fa';
 import styles from './payments.module.css';
+
+const PAYMENTS_PER_PAGE = 10;
 
 const makeSampleReceipt = (reference, method, amount) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(`
@@ -29,9 +33,20 @@ const makeSampleReceipt = (reference, method, amount) =>
     </svg>
   `)}`;
 
+const getReceiptKind = (payment) => {
+  const type = String(payment.receipt_type || payment.receiptType || '').toLowerCase();
+  const url = String(payment.receipt_url || payment.receiptUrl || payment.receipt || '').toLowerCase();
+
+  if (type.includes('pdf') || url.includes('application/pdf') || url.endsWith('.pdf')) {
+    return 'pdf';
+  }
+  return 'image';
+};
+
 export default function Payments() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
   const [activePayment, setActivePayment] = useState(null);
   const [receiptStatus, setReceiptStatus] = useState('Pending');
   const [payments, setPayments] = useState([]);
@@ -66,8 +81,8 @@ export default function Payments() {
             time: paidDate && !Number.isNaN(paidDate.getTime()) ? paidDate.toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit' }) : '',
             status: payment.status || 'Pending',
             transId: payment.transaction_id || payment.transactionId || payment.id,
-            receiptType: payment.receipt_type || payment.receiptType || (String(payment.receipt_url || payment.receiptUrl || '').toLowerCase().includes('.pdf') ? 'pdf' : 'image'),
-            receiptUrl: payment.receipt_url || payment.receiptUrl || payment.receipt || '',
+            receiptType: getReceiptKind(payment),
+            receiptUrl: payment.receipt_data || payment.receiptData || payment.receipt_url || payment.receiptUrl || payment.receipt || '',
           };
         }));
       } catch (loadError) {
@@ -91,6 +106,7 @@ export default function Payments() {
         ...payment,
         receiptUrl:
           payment.receiptUrl ||
+          payment.receiptData ||
           (payment.receiptType === 'pdf'
             ? `/api/permits/download/${payment.id}`
             : makeSampleReceipt(payment.transId, payment.method, payment.amount)),
@@ -106,6 +122,11 @@ export default function Payments() {
     const matchesStatus = filterStatus === 'all' || pay.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
+  const totalPages = Math.max(1, Math.ceil(filteredPayments.length / PAYMENTS_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pageStart = (safeCurrentPage - 1) * PAYMENTS_PER_PAGE;
+  const pageEnd = pageStart + PAYMENTS_PER_PAGE;
+  const paginatedPayments = filteredPayments.slice(pageStart, pageEnd);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -185,14 +206,20 @@ export default function Payments() {
       <div className={styles.filterContainer}>
         <input
           type="text"
-          placeholder="Search by APP ID, Applicant, or NIC..."
+          placeholder="Search by application ID, applicant, or NIC..."
           value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
+          onChange={(event) => {
+            setSearchTerm(event.target.value);
+            setCurrentPage(1);
+          }}
           className={styles.searchInput}
         />
         <select
           value={filterStatus}
-          onChange={(event) => setFilterStatus(event.target.value)}
+          onChange={(event) => {
+            setFilterStatus(event.target.value);
+            setCurrentPage(1);
+          }}
           className={styles.filterSelect}
         >
           <option value="all">All Payments</option>
@@ -207,19 +234,19 @@ export default function Payments() {
         <table className={styles.paymentsTable}>
           <thead>
             <tr>
-              <th>App ID</th>
+              <th>Application ID</th>
               <th>Applicant</th>
               <th>Payment Method</th>
               <th>Amount</th>
-              <th>Transaction ID</th>
+              <th>Reference Number</th>
               <th>Date & Time</th>
               <th>Status</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody>
-            {filteredPayments.map((payment) => (
-              <tr key={payment.id}>
+            {paginatedPayments.map((payment) => (
+              <tr key={payment.rawId || payment.id}>
                 <td><strong>{payment.id}</strong></td>
                 <td>
                   <div className={styles.applicantInfo}>
@@ -257,6 +284,37 @@ export default function Payments() {
             )}
           </tbody>
         </table>
+        {filteredPayments.length > 0 && (
+          <div className={styles.paginationFooter}>
+            <p>
+              Showing {pageStart + 1} to {Math.min(pageEnd, filteredPayments.length)} of {filteredPayments.length} payments
+            </p>
+            <nav className={styles.pagination} aria-label="Payments pagination">
+              <button type="button" onClick={() => setCurrentPage(1)} disabled={safeCurrentPage === 1}>
+                <FaAngleLeft /><FaAngleLeft />
+              </button>
+              <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1}>
+                <FaAngleLeft />
+              </button>
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  className={safeCurrentPage === page ? styles.currentPage : ''}
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </button>
+              ))}
+              <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages}>
+                <FaAngleRight />
+              </button>
+              <button type="button" onClick={() => setCurrentPage(totalPages)} disabled={safeCurrentPage === totalPages}>
+                <FaAngleRight /><FaAngleRight />
+              </button>
+            </nav>
+          </div>
+        )}
       </div>
 
       {activePayment && (
@@ -272,17 +330,21 @@ export default function Payments() {
                   {activePayment.receiptType === 'image' ? <FaImage /> : <FaFilePdf />}
                   {activePayment.receiptType.toUpperCase()}
                 </span>
-                <a className={styles.openReceiptLink} href={activePayment.receiptUrl} target="_blank" rel="noreferrer">
-                  <FaExternalLinkAlt />
-                  Open
-                </a>
+                {activePayment.receiptUrl && (
+                  <a className={styles.openReceiptLink} href={activePayment.receiptUrl} target="_blank" rel="noreferrer">
+                    <FaExternalLinkAlt />
+                    Open
+                  </a>
+                )}
                 <button className={styles.closeModalBtn} onClick={closeModal}>Close</button>
               </div>
             </div>
 
             <div className={styles.modalBody}>
               <div className={styles.receiptPreview}>
-                {activePayment.receiptType === 'image' ? (
+                {!activePayment.receiptUrl ? (
+                  <p className={styles.emptyReceipt}>No receipt file was uploaded for this payment.</p>
+                ) : activePayment.receiptType === 'image' ? (
                   <Image
                     src={activePayment.receiptUrl}
                     alt={`Receipt for ${activePayment.id}`}
@@ -307,7 +369,7 @@ export default function Payments() {
                   <div><dt>NIC</dt><dd>{activePayment.nic}</dd></div>
                   <div><dt>Method</dt><dd>{activePayment.method}</dd></div>
                   <div><dt>Amount</dt><dd>{activePayment.amount}</dd></div>
-                  <div><dt>Transaction ID</dt><dd>{activePayment.transId}</dd></div>
+                  <div><dt>Reference Number</dt><dd>{activePayment.transId}</dd></div>
                   <div><dt>Date & Time</dt><dd>{activePayment.date} at {activePayment.time}</dd></div>
                 </dl>
 

@@ -31,6 +31,7 @@ yarn-error.log*
 
 # local app data and sessions
 data/staff-sessions.json
+data/admin-sessions.json
 
 # caches
 .npm

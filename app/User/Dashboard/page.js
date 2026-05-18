@@ -21,6 +21,7 @@ import {
 } from "react-icons/fa";
 import UserSidebar from "@/app/components/UserSidebar";
 import { fetchApplications } from "@/lib/api";
+import { formatApplicationId } from "@/lib/application-id";
 import styles from "./dashboard.module.css";
 
 const getStoredUser = () => {
@@ -294,7 +295,7 @@ export default function UserDashboard() {
                     <span className={styles.fileIcon}><FaFileAlt /></span>
                     <div>
                       <h3>{app.permitName}</h3>
-                      <p>{app.id || "New application"} | {formatDate(app.submittedDate)}</p>
+                      <p>{app.id ? formatApplicationId(app.id) : "New application"} | {formatDate(app.submittedDate)}</p>
                       <small><FaMapMarkerAlt /> {app.location}</small>
                     </div>
                     <span className={`${styles.statusBadge} ${styles[`status${app.statusLabel.replace(" ", "")}`]}`}>

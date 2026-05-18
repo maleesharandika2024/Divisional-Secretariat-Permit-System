@@ -270,6 +270,61 @@
   font-weight: 800;
 }
 
+.paginationFooter {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px;
+}
+
+.paginationFooter p {
+  margin: 0;
+  color: #60719c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pagination button {
+  min-width: 42px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #60719c;
+  background: #fff;
+  border: 1px solid #dbe4f2;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pagination button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.pagination button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination .currentPage {
+  color: #fff;
+  background: #255ddd;
+  border-color: #255ddd;
+}
+
 @media (max-width: 1200px) {
   .statsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -292,5 +347,14 @@
   .tab,
   .exportBtn {
     width: 100%;
+  }
+
+  .paginationFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
   }
 }

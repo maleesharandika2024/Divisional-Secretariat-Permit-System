@@ -9,7 +9,7 @@ export default function AdminAddApplicationPage() {
     <div className={styles.page}>
       <AdminSidebar active="add-application" />
       <main className={styles.content}>
-        <AddApplication />
+        <AddApplication openApplicationOnPreviewSubmit={false} />
       </main>
     </div>
   );

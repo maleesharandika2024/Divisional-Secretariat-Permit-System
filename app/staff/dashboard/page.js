@@ -17,6 +17,7 @@ import {
   FaUserCheck,
 } from 'react-icons/fa';
 import styles from './dashboard.module.css';
+import { formatApplicationId } from '@/lib/application-id';
 
 const fallbackStats = {
   total: 0,
@@ -259,7 +260,7 @@ export default function StaffDashboard() {
                   const status = normalizeStatus(app.status);
                   return (
                     <tr key={app.id}>
-                      <td><span className={styles.fileIcon}><FaFileAlt /></span>{app.id}</td>
+                      <td><span className={styles.fileIcon}><FaFileAlt /></span>{formatApplicationId(app.id)}</td>
                       <td>{getApplicantName(app)}</td>
                       <td>{getPermitName(app)}</td>
                       <td>

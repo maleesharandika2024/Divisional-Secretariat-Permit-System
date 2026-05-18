@@ -17,10 +17,7 @@
   text-align: center;
   color: #ffffff;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 90% 20%, rgba(255, 255, 255, 0.12), transparent 18%),
-    radial-gradient(circle at 7% 80%, rgba(255, 255, 255, 0.12), transparent 24%),
-    linear-gradient(135deg, #075be6 0%, #0753d1 50%, #0868ef 100%);
+  background:whitesmoke;
 }
 
 .pageHeader::before,

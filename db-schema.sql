@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS users (
   full_name TEXT,
   nic TEXT UNIQUE,
   phone TEXT,
+  address TEXT,
+  dob TEXT,
+  avatar TEXT,
   password TEXT NOT NULL,
   role TEXT DEFAULT 'citizen',
   status TEXT DEFAULT 'active',
@@ -30,6 +33,9 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS otp TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expiry BIGINT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expiry BIGINT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS address TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS dob TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT;
 
 -- Staff/Admin users table
 CREATE TABLE IF NOT EXISTS staff (
@@ -42,10 +48,52 @@ CREATE TABLE IF NOT EXISTS staff (
   role TEXT DEFAULT 'staff',
   department TEXT,
   designation TEXT,
+  avatar TEXT,
   status TEXT DEFAULT 'active',
+  otp TEXT,
+  otp_expiry BIGINT,
+  reset_token TEXT,
+  reset_token_expiry BIGINT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE
 );
+
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS otp TEXT;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS otp_expiry BIGINT;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS reset_token TEXT;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS reset_token_expiry BIGINT;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS avatar TEXT;
+
+-- Admin users table
+CREATE TABLE IF NOT EXISTS admins (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  nic TEXT UNIQUE,
+  phone TEXT,
+  password TEXT NOT NULL,
+  role TEXT DEFAULT 'admin',
+  department TEXT DEFAULT 'Administration',
+  designation TEXT DEFAULT 'System Administrator',
+  avatar TEXT,
+  status TEXT DEFAULT 'active',
+  otp TEXT,
+  otp_expiry BIGINT,
+  reset_token TEXT,
+  reset_token_expiry BIGINT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE
+);
+
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS nic TEXT UNIQUE;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS department TEXT DEFAULT 'Administration';
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS designation TEXT DEFAULT 'System Administrator';
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS avatar TEXT;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS otp TEXT;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS otp_expiry BIGINT;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS reset_token TEXT;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS reset_token_expiry BIGINT;
 
 -- Permits table
 CREATE TABLE IF NOT EXISTS permits (
@@ -70,6 +118,7 @@ CREATE TABLE IF NOT EXISTS applications (
   location TEXT,
   description TEXT,
   documents JSONB,
+  fee DECIMAL(10,2) DEFAULT 0,
   status TEXT DEFAULT 'PENDING',
   assigned_to UUID REFERENCES staff(id) ON DELETE SET NULL,
   assigned_at TIMESTAMP WITH TIME ZONE,
@@ -77,6 +126,8 @@ CREATE TABLE IF NOT EXISTS applications (
   reviewed_at TIMESTAMP WITH TIME ZONE,
   rejection_reason TEXT,
   notes TEXT,
+  conditions TEXT,
+  processing_stats JSONB,
   documents_verified BOOLEAN DEFAULT false,
   approved_at TIMESTAMP WITH TIME ZONE,
   permit_no TEXT,
@@ -88,6 +139,9 @@ CREATE TABLE IF NOT EXISTS applications (
 );
 
 ALTER TABLE applications ADD COLUMN IF NOT EXISTS documents_verified BOOLEAN DEFAULT false;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS fee DECIMAL(10,2) DEFAULT 0;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS conditions TEXT;
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS processing_stats JSONB;
 ALTER TABLE applications ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP WITH TIME ZONE;
 ALTER TABLE applications ADD COLUMN IF NOT EXISTS permit_no TEXT;
 ALTER TABLE applications ADD COLUMN IF NOT EXISTS inspection_assigned_to UUID REFERENCES staff(id) ON DELETE SET NULL;
@@ -113,6 +167,7 @@ CREATE TABLE IF NOT EXISTS payments (
   payment_method TEXT,
   transaction_id TEXT,
   receipt_url TEXT,
+  receipt_data TEXT,
   receipt_name TEXT,
   receipt_type TEXT,
   status TEXT DEFAULT 'PENDING',
@@ -122,6 +177,7 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS receipt_url TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS receipt_data TEXT;
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS receipt_name TEXT;
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS receipt_type TEXT;
 
@@ -162,10 +218,18 @@ CREATE TABLE IF NOT EXISTS staff_sessions (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Admin session table
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token TEXT PRIMARY KEY,
+  admin_id TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 -- Create indexes for better performance
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_users_nic ON users(nic);
 CREATE INDEX IF NOT EXISTS idx_staff_email ON staff(email);
+CREATE INDEX IF NOT EXISTS idx_admins_email ON admins(email);
 CREATE INDEX IF NOT EXISTS idx_applications_user_id ON applications(user_id);
 CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status);
 CREATE INDEX IF NOT EXISTS idx_applications_permit_type ON applications(permit_type);
@@ -173,6 +237,7 @@ CREATE INDEX IF NOT EXISTS idx_payments_application_id ON payments(application_i
 CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON notifications(user_id);
 CREATE INDEX IF NOT EXISTS idx_application_history_application_id ON application_history(application_id);
 CREATE INDEX IF NOT EXISTS idx_staff_sessions_staff_id ON staff_sessions(staff_id);
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_admin_id ON admin_sessions(admin_id);
 
 -- Insert default permits
 INSERT INTO permits (name, description, category, required_documents, fee) VALUES

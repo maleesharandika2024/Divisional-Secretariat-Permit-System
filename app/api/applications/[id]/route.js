@@ -1,4 +1,10 @@
-import { getApplicationById, updateApplication, findUserById } from '@/lib/db';
+import {
+  findUserById,
+  getApplicationById,
+  getPaymentsByApplicationId,
+  updateApplication,
+  updatePayment,
+} from '@/lib/db';
 
 const getRouteId = async (params) => {
   const resolvedParams = typeof params?.then === 'function' ? await params : params;
@@ -71,6 +77,16 @@ export async function PATCH(request, { params }) {
         { error: 'Application not found' },
         { status: 404 }
       );
+    }
+
+    if (body.fee !== undefined && body.fee !== null && body.fee !== '') {
+      const amount = Number(body.fee);
+      if (Number.isFinite(amount)) {
+        const payments = await getPaymentsByApplicationId(id);
+        await Promise.all(
+          payments.map((payment) => updatePayment(payment.id, { amount }))
+        );
+      }
     }
 
     return Response.json(

@@ -2,22 +2,54 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import styles from './Navbar.module.css';
 import Image from 'next/image';
 
+const getStoredValue = (key) => {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const subscribeToStorage = (callback) => {
+  if (typeof window === 'undefined') return () => {};
+
+  window.addEventListener('storage', callback);
+  window.addEventListener('local-storage-change', callback);
+
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener('local-storage-change', callback);
+  };
+};
+
+const useStoredJson = (key) => {
+  const storedValue = useSyncExternalStore(
+    subscribeToStorage,
+    () => getStoredValue(key),
+    () => null
+  );
+
+  return useMemo(() => {
+    if (!storedValue) return null;
+
+    try {
+      return JSON.parse(storedValue);
+    } catch {
+      return null;
+    }
+  }, [storedValue]);
+};
+
 export default function Navbar({ hideMainLinks = false, hideAccount = false }) {
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [staff, setStaff] = useState(null);
+  const user = useStoredJson('user');
+  const staff = useStoredJson('staff');
   const [showMenu, setShowMenu] = useState(false);
-
-  useEffect(() => {
-    const userData = localStorage.getItem('user');
-    const staffData = localStorage.getItem('staff');
-    if (userData) setUser(JSON.parse(userData));
-    if (staffData) setStaff(JSON.parse(staffData));
-  }, []);
 
   const handleLogout = () => {
     (async () => {
@@ -26,13 +58,13 @@ export default function Navbar({ hideMainLinks = false, hideAccount = false }) {
         if (localStorage.getItem('staff')) {
           await fetch('/api/staff/auth/logout', { method: 'POST' });
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
       localStorage.removeItem('user');
       localStorage.removeItem('staff');
-      setUser(null);
-      setStaff(null);
+      localStorage.removeItem('admin');
+      window.dispatchEvent(new Event('local-storage-change'));
       setShowMenu(false);
       router.push('/');
     })();
@@ -66,38 +98,11 @@ export default function Navbar({ hideMainLinks = false, hideAccount = false }) {
               {user && user.role !== 'STAFF' && (
                 <>
                   <li><Link href="/User/select-permit">New Application</Link></li>
-                  <li><Link href="/User/my-applications">My Applications</Link></li>
+                  <li><Link href="/User/my-applications">My Profile</Link></li>
                 </>
               )}
 
-              <li className={styles.userMenu}>
-                <button 
-                  className={styles.userBtn}
-                  onClick={() => setShowMenu(!showMenu)}
-                >
-                  {(staff && (staff.fullName || staff.name)) ? (staff.fullName || staff.name).split(' ')[0] : (user && user.fullName ? user.fullName.split(' ')[0] : 'Account')} ▼
-                </button>
-                {showMenu && (
-                  <div className={styles.dropdown}>
-                    {user && (
-                      <Link href="/User/Profile" onClick={() => setShowMenu(false)}>
-                        My Profile
-                      </Link>
-                    )}
-                    {staff && (
-                      <Link href="/staff/dashboard" onClick={() => setShowMenu(false)}>
-                        Staff Dashboard
-                      </Link>
-                    )}
-                    <button 
-                      className={styles.logoutLink}
-                      onClick={handleLogout}
-                    >
-                      Logout
-                    </button>
-                  </div>
-                )}
-              </li>
+              
             </>
           ) : (!hideAccount ? (
             <>

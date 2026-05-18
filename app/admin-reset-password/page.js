@@ -23,7 +23,7 @@ function AdminResetPasswordForm() {
 
     setLoading(true);
     try {
-      const res = await fetch('/api/staff/auth/reset', {
+      const res = await fetch('/api/admin/auth/reset', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, password, confirmPassword }),

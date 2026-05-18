@@ -7,8 +7,7 @@
 }
 
 .bankSummary,
-.slipCard,
-.exampleCard {
+.slipCard {
   background: #ffffff;
   border: 1px solid #e2e8f2;
   border-radius: 8px;
@@ -100,8 +99,7 @@
   color: #5b4ce6;
 }
 
-.paymentSummary p,
-.exampleCard > p {
+.paymentSummary p {
   margin: 10px 0 0;
   font-size: 14px;
   color: #425276;
@@ -109,14 +107,13 @@
 
 .slipGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(380px, 0.95fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
-  max-width: 1220px;
+  max-width: 900px;
   margin: 0 auto;
 }
 
-.slipCard,
-.exampleCard {
+.slipCard {
   padding: 26px;
 }
 
@@ -135,17 +132,23 @@
   background: #eeeaff;
 }
 
-.sectionTitle .successIcon {
-  color: #1eaf70;
-  background: #dcf6e8;
-}
-
 .formGroup {
   margin-bottom: 24px;
 }
 
 .formGroup label {
   margin-bottom: 10px;
+}
+
+.uploadFieldLabel {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.uploadFieldLabel svg {
+  color: #5b4ce6;
+  font-size: 18px;
 }
 
 .formGroup b {
@@ -241,6 +244,24 @@
   color: #526487;
 }
 
+.uploadPrompt,
+.uploadFormatHint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.uploadPrompt svg {
+  color: #5b4ce6;
+  font-size: 16px;
+}
+
+.uploadFormatHint svg {
+  color: #1eaf70;
+  font-size: 15px;
+}
+
 .uploadBox img {
   width: 100%;
   max-height: 150px;
@@ -315,95 +336,6 @@
   transform: translateY(-1px);
 }
 
-.receiptExample {
-  margin-top: 22px;
-  border: 1px solid #d8e0ec;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 8px 20px rgba(15, 27, 61, 0.06);
-}
-
-.receiptHeader {
-  min-height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 22px;
-  border-bottom: 1px solid #e5ebf4;
-}
-
-.receiptHeader strong {
-  font-size: 15px;
-  color: #0f1b3d;
-}
-
-.receiptHeader span {
-  color: #f0c400;
-  font-size: 24px;
-  font-weight: 900;
-  text-shadow: 1px 1px #0f1b3d;
-}
-
-.receiptExample dl {
-  margin: 0;
-  padding: 16px 22px;
-}
-
-.receiptExample dl div {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 8px;
-  padding: 8px 0;
-}
-
-.receiptExample dt,
-.receiptExample dd {
-  margin: 0;
-  font-size: 14px;
-  color: #0f1b3d;
-}
-
-.receiptAmount {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 8px;
-  padding: 16px 22px;
-  border-top: 1px solid #d8e0ec;
-  background: #fbfcff;
-}
-
-.receiptAmount span {
-  color: #5b4ce6;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.receiptAmount strong {
-  color: #18a965;
-  font-size: 15px;
-}
-
-.checkList {
-  list-style: none;
-  margin: 22px 0 0;
-  padding: 20px 0 0;
-  border-top: 1px solid #e5ebf4;
-}
-
-.checkList li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  font-size: 14px;
-  color: #425276;
-}
-
-.checkList svg {
-  color: #1eaf70;
-  flex: 0 0 auto;
-}
-
 @media (max-width: 1100px) {
   .paymentPage {
     margin-left: 0;
@@ -440,8 +372,7 @@
   }
 
   .bankSummary,
-  .slipCard,
-  .exampleCard {
+  .slipCard {
     padding: 18px;
   }
 
@@ -467,10 +398,5 @@
   .submitButton {
     width: 100%;
     min-width: 0;
-  }
-
-  .receiptExample dl div,
-  .receiptAmount {
-    grid-template-columns: 1fr;
   }
 }

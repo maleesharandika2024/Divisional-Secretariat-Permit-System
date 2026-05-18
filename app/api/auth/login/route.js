@@ -3,10 +3,8 @@ import { verifyPassword } from '@/lib/auth';
 
 const isRegisteredUser = (user) => {
   const role = String(user?.role || '').trim().toLowerCase();
-  const hasRegistrationName = Boolean(user?.fullName || user?.full_name || user?.name);
-  const hasRegistrationNic = Boolean(user?.nic || user?.nicNumber || user?.nic_number);
 
-  return Boolean(user?.email && user?.password && hasRegistrationName && hasRegistrationNic) &&
+  return Boolean(user?.email && user?.password) &&
     role !== 'admin' &&
     role !== 'staff';
 };
@@ -15,15 +13,16 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const { email, password } = body;
+    const normalizedEmail = String(email || '').trim().toLowerCase();
 
-    if (!email || !password) {
+    if (!normalizedEmail || !password) {
       return Response.json(
         { error: 'Email and password are required' },
         { status: 400 }
       );
     }
 
-    const user = await findUserByEmail(email);
+    const user = await findUserByEmail(normalizedEmail);
 
     if (!user) {
       return Response.json(

@@ -29,7 +29,7 @@ export default function AdminForgotPassword() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMessage('Please enter a valid email address');
     setLoading(true);
     try {
-      const res = await fetch('/api/staff/auth/forgot', {
+      const res = await fetch('/api/admin/auth/forgot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
@@ -73,7 +73,7 @@ export default function AdminForgotPassword() {
     if (code.length !== 6) return setMessage('Please enter the 6-digit OTP');
     setLoading(true);
     try {
-      const res = await fetch('/api/staff/auth/verify-otp', {
+      const res = await fetch('/api/admin/auth/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, otp: code }),

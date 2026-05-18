@@ -1,21 +1,18 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./payments.module.css";
 import slipStyles from "./paymentSlip.module.css";
 import UserSidebar from "@/app/components/UserSidebar";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { formatApplicationId } from "@/lib/application-id";
 import {
-  FaAngleDown,
   FaAngleLeft,
   FaAngleRight,
   FaBuildingColumns,
   FaCalendarDays,
-  FaCircleCheck,
-  FaCircleInfo,
   FaCloudArrowUp,
-  FaDownload,
   FaFileInvoiceDollar,
   FaPaperPlane,
   FaReceipt,
@@ -23,13 +20,27 @@ import {
   FaWallet,
 } from "react-icons/fa6";
 
+const getReceiptKind = (payment) => {
+  const type = String(payment.receiptType || payment.receipt_type || "").toLowerCase();
+  const url = String(payment.receiptUrl || payment.receipt_url || payment.receipt || "").toLowerCase();
+
+  if (type.includes("pdf") || url.includes("application/pdf") || url.endsWith(".pdf")) {
+    return "pdf";
+  }
+  return "image";
+};
+
+const PAYMENTS_PER_PAGE = 5;
+
 const MyPayments = () => {
   const [filterStatus, setFilterStatus] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
   const router = useRouter();
   const [showSlipForm, setShowSlipForm] = useState(false);
   const [slipData, setSlipData] = useState(null);
   const [uploadedFile, setUploadedFile] = useState(null);
   const [payments, setPayments] = useState([]);
+  const [activeReceipt, setActiveReceipt] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -66,9 +77,12 @@ const MyPayments = () => {
         setPayments((json.payments || []).map((payment) => {
           const paidAt = payment.paid_at || payment.paidAt || payment.created_at || payment.createdAt;
           const paidDate = paidAt ? new Date(paidAt) : null;
+          const receiptUrl = payment.receipt_data || payment.receiptData || payment.receipt_url || payment.receiptUrl || payment.receipt || "";
+          const receiptType = payment.receipt_type || payment.receiptType || "";
           return {
             id: payment.id,
             applicationId: payment.application_id || payment.applicationId,
+            displayApplicationId: formatApplicationId(payment.application_id || payment.applicationId),
             reference: payment.transaction_id || payment.transactionId || payment.id,
             permitName: payment.permit_type || payment.permitType || "Permit Payment",
             amount: Number(payment.amount || 0),
@@ -77,6 +91,8 @@ const MyPayments = () => {
             status: payment.status || "Pending",
             paymentMethod: payment.payment_method || payment.paymentMethod || "Cash Deposit",
             receiptName: payment.receipt_name || payment.receiptName || "",
+            receiptUrl,
+            receiptType,
           };
         }));
       } catch (loadError) {
@@ -98,17 +114,19 @@ const MyPayments = () => {
   const filteredPayments = payments.filter(
     (p) => filterStatus === "All" || p.status === filterStatus
   );
-  const totalPaid = useMemo(
-    () => payments.filter((payment) => payment.status === "Completed" || payment.status === "Verified").reduce((sum, payment) => sum + payment.amount, 0),
-    [payments]
-  );
-  const totalPending = useMemo(
-    () => payments.filter((payment) => payment.status === "Pending").reduce((sum, payment) => sum + payment.amount, 0),
-    [payments]
-  );
-  const recentPayment = payments
-    .filter((payment) => payment.status === "Completed" || payment.status === "Verified")
-    .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+  const totalPages = Math.max(1, Math.ceil(filteredPayments.length / PAYMENTS_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pageStart = (safeCurrentPage - 1) * PAYMENTS_PER_PAGE;
+  const pageEnd = pageStart + PAYMENTS_PER_PAGE;
+  const paginatedPayments = filteredPayments.slice(pageStart, pageEnd);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterStatus]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
 
   const getStatusColor = (status) => {
     if (status === "Completed") return styles.statusCompleted;
@@ -124,6 +142,18 @@ const MyPayments = () => {
     setShowSlipForm(true);
   };
 
+  const openReceiptViewer = (payment) => {
+    if (!payment.receiptUrl) {
+      alert("Receipt file is not available for " + payment.reference);
+      return;
+    }
+
+    setActiveReceipt({
+      ...payment,
+      receiptKind: getReceiptKind(payment),
+    });
+  };
+
   const handleSlipSubmit = async (e) => {
     e.preventDefault();
     if (!currentUser?.id || !slipData?.applicationId) {
@@ -136,6 +166,11 @@ const MyPayments = () => {
     const paymentMethod = String(form.get("paymentMethod") || "Cash Deposit");
     const paymentDate = String(form.get("paymentDate") || new Date().toISOString().slice(0, 10));
 
+    if (!uploadedFile?.dataUrl) {
+      alert("Please wait until the receipt file is ready, then submit again.");
+      return;
+    }
+
     try {
       const res = await fetch("/api/payments", {
         method: "POST",
@@ -146,6 +181,7 @@ const MyPayments = () => {
           amount: slipData.amount,
           paymentMethod,
           transactionId: reference,
+          receiptUrl: uploadedFile?.dataUrl || null,
           receiptName: uploadedFile?.name || null,
           receiptType: uploadedFile?.type || null,
           status: "Pending",
@@ -264,17 +300,17 @@ const MyPayments = () => {
                 </div>
 
                 <div className={slipStyles.formGroup}>
-                  <label htmlFor="slip-upload">
+                  <label htmlFor="slip-upload" className={slipStyles.uploadFieldLabel}>
+                    <FaCloudArrowUp />
                     Upload Scanned Slip / Photo <b>*</b>
                   </label>
                   <label className={slipStyles.uploadBox} htmlFor="slip-upload">
-                    <span className={slipStyles.uploadIcon}>
+                    
+                    <strong className={slipStyles.uploadPrompt}>
                       <FaCloudArrowUp />
-                    </span>
-                    <strong>
                       {uploadedFile ? uploadedFile.name : "Click to upload or drag and drop"}
                     </strong>
-                    <small>JPG, PNG or PDF (Max size: 2MB)</small>
+                    
                     {uploadedFile?.preview && (
                       <Image
                         src={uploadedFile.preview}
@@ -294,11 +330,17 @@ const MyPayments = () => {
                     onChange={(e) => {
                       const f = e.target.files && e.target.files[0];
                       if (f) {
-                        const preview =
-                          f.type && f.type.startsWith("image/")
-                            ? URL.createObjectURL(f)
-                            : null;
-                        setUploadedFile({ name: f.name, type: f.type, preview });
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          const dataUrl = String(reader.result || "");
+                          setUploadedFile({
+                            name: f.name,
+                            type: f.type,
+                            preview: f.type && f.type.startsWith("image/") ? dataUrl : null,
+                            dataUrl,
+                          });
+                        };
+                        reader.readAsDataURL(f);
                       }
                     }}
                   />
@@ -323,59 +365,6 @@ const MyPayments = () => {
               </form>
             </section>
 
-            <aside className={slipStyles.exampleCard}>
-              <div className={slipStyles.sectionTitle}>
-                <span className={slipStyles.successIcon}>
-                  <FaCircleCheck />
-                </span>
-                <h2>Payment Slip Example</h2>
-              </div>
-              <p>Your payment slip should include the following details</p>
-
-              <div className={slipStyles.receiptExample}>
-                <div className={slipStyles.receiptHeader}>
-                  <strong>BANK OF CEYLON</strong>
-                  <span>BOC</span>
-                </div>
-                <dl>
-                  <div>
-                    <dt>Date</dt>
-                    <dd>20/03/2026</dd>
-                  </div>
-                  <div>
-                    <dt>Reference No.</dt>
-                    <dd>20260320001</dd>
-                  </div>
-                  <div>
-                    <dt>Account Name</dt>
-                    <dd>Divisional Secretariat</dd>
-                  </div>
-                  <div>
-                    <dt>Account No.</dt>
-                    <dd>000123456789</dd>
-                  </div>
-                </dl>
-                <div className={slipStyles.receiptAmount}>
-                  <span>Amount</span>
-                  <strong>LKR {slipData.amount.toLocaleString()}.00</strong>
-                </div>
-              </div>
-
-              <ul className={slipStyles.checkList}>
-                <li>
-                  <FaCircleCheck /> Clear and readable image
-                </li>
-                <li>
-                  <FaCircleCheck /> All details must be visible
-                </li>
-                <li>
-                  <FaCircleCheck /> Supported formats: JPG, PNG, PDF
-                </li>
-                <li>
-                  <FaCircleCheck /> Maximum file size: 2MB
-                </li>
-              </ul>
-            </aside>
           </div>
         </div>
       </>
@@ -398,45 +387,6 @@ const MyPayments = () => {
         </header>
 
         <main className={styles.main}>
-          <section className={styles.summaryGrid}>
-            <div className={styles.summaryCard}>
-              <div className={styles.summaryIcon}>
-                <FaWallet />
-              </div>
-              <div>
-                <h3>Total Paid</h3>
-                <p className={styles.summaryAmount}>LKR {totalPaid.toLocaleString()}</p>
-                <span className={styles.period}>All time <FaCircleInfo /></span>
-              </div>
-            </div>
-
-            <div className={styles.summaryCard}>
-              <div className={`${styles.summaryIcon} ${styles.pendingIcon}`}>
-                <FaRegClock />
-              </div>
-              <div>
-                <h3>Pending Payments</h3>
-                <p className={styles.summaryAmount}>LKR {totalPending.toLocaleString()}</p>
-                <span className={`${styles.period} ${styles.warningText}`}>Due now <FaCircleInfo /></span>
-              </div>
-            </div>
-
-            <div className={styles.summaryCard}>
-              <div className={`${styles.summaryIcon} ${styles.recentIcon}`}>
-                <FaReceipt />
-              </div>
-              <div>
-                <h3>Recent Payment</h3>
-                <p className={styles.summaryAmount}>
-                  LKR {(recentPayment?.amount || 0).toLocaleString()}
-                </p>
-                <span className={`${styles.period} ${styles.successText}`}>
-                  {recentPayment?.date || "N/A"} <FaCircleInfo />
-                </span>
-              </div>
-            </div>
-          </section>
-
           <section className={styles.filterSection}>
             <div className={styles.statusFilters}>
               {statuses.map((status) => (
@@ -451,11 +401,6 @@ const MyPayments = () => {
                 </button>
               ))}
             </div>
-            <button className={styles.exportBtn}>
-              <FaDownload />
-              Export
-              <FaAngleDown />
-            </button>
           </section>
 
           <section className={styles.paymentsList}>
@@ -463,7 +408,7 @@ const MyPayments = () => {
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>Reference</th>
+                    <th>Application ID</th>
                     <th>Permit</th>
                     <th>Amount</th>
                     <th>Date</th>
@@ -473,14 +418,14 @@ const MyPayments = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredPayments.map((payment) => (
+                  {paginatedPayments.map((payment) => (
                     <tr key={payment.id}>
                       <td>
                         <div className={styles.referenceCell}>
                           <span className={`${styles.rowIcon} ${getStatusColor(payment.status)}`}>
                             <FaRegClock />
                           </span>
-                          <span className={styles.reference}>{payment.reference}</span>
+                          <span className={styles.reference}>{payment.displayApplicationId}</span>
                         </div>
                       </td>
                       <td>{payment.permitName}</td>
@@ -511,7 +456,7 @@ const MyPayments = () => {
                           className={styles.actionBtn}
                           onClick={() => {
                             if (payment.status === "Completed" || payment.status === "Verified") {
-                              alert("Open receipt for " + payment.reference);
+                              openReceiptViewer(payment);
                             } else {
                               openSlipForm(payment);
                             }
@@ -531,17 +476,87 @@ const MyPayments = () => {
               </div>
             )}
             <div className={styles.tableFooter}>
-              <p>Showing 1 to {filteredPayments.length} of {filteredPayments.length} results</p>
+              <p>
+                Showing {filteredPayments.length ? pageStart + 1 : 0} to {Math.min(pageEnd, filteredPayments.length)} of {filteredPayments.length} results
+              </p>
               <nav className={styles.pagination} aria-label="Payment pagination">
-                <button><FaAngleLeft /><FaAngleLeft /></button>
-                <button><FaAngleLeft /></button>
-                <button className={styles.currentPage}>1</button>
-                <button><FaAngleRight /></button>
-                <button><FaAngleRight /><FaAngleRight /></button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(1)}
+                  disabled={safeCurrentPage === 1}
+                >
+                  <FaAngleLeft /><FaAngleLeft />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                  disabled={safeCurrentPage === 1}
+                >
+                  <FaAngleLeft />
+                </button>
+                {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                  <button
+                    key={page}
+                    type="button"
+                    className={safeCurrentPage === page ? styles.currentPage : ""}
+                    onClick={() => setCurrentPage(page)}
+                  >
+                    {page}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                  disabled={safeCurrentPage === totalPages}
+                >
+                  <FaAngleRight />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(totalPages)}
+                  disabled={safeCurrentPage === totalPages}
+                >
+                  <FaAngleRight /><FaAngleRight />
+                </button>
               </nav>
             </div>
           </section>
         </main>
+
+        {activeReceipt && (
+          <div className={styles.receiptModalOverlay} onClick={() => setActiveReceipt(null)}>
+            <div className={styles.receiptModal} onClick={(event) => event.stopPropagation()}>
+              <div className={styles.receiptModalHeader}>
+                <div>
+                  <strong>Receipt - {activeReceipt.reference}</strong>
+                  <span>{activeReceipt.permitName}</span>
+                </div>
+                <div className={styles.receiptModalActions}>
+                  <a href={activeReceipt.receiptUrl} target="_blank" rel="noreferrer">
+                    Open
+                  </a>
+                  <button type="button" onClick={() => setActiveReceipt(null)}>
+                    Close
+                  </button>
+                </div>
+              </div>
+
+              <div className={styles.receiptViewer}>
+                {activeReceipt.receiptKind === "pdf" ? (
+                  <iframe title={`Receipt ${activeReceipt.reference}`} src={activeReceipt.receiptUrl} />
+                ) : (
+                  <Image
+                    src={activeReceipt.receiptUrl}
+                    alt={`Receipt for ${activeReceipt.reference}`}
+                    width={900}
+                    height={1100}
+                    unoptimized
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

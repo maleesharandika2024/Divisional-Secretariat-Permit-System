@@ -43,7 +43,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { userId, permitType, permitId, location, description, documents } = body;
+    const { userId, permitType, permitId, location, description, documents, fee } = body;
 
     if (!userId || !permitType || !location) {
       return Response.json(
@@ -59,6 +59,7 @@ export async function POST(request) {
       location,
       description: description || '',
       documents: documents || [],
+      fee: fee || 0,
     });
 
     return Response.json(

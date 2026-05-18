@@ -19,7 +19,6 @@ export async function POST(request) {
 
     await updateUser(user.id, { otp: String(otp), otp_expiry: expiry });
 
-    // Send OTP via email
     const emailResult = await sendOTP(email, otp);
 
     return Response.json({

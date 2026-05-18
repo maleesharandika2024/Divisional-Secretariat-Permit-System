@@ -1,4 +1,4 @@
-import { getUsers, findUserById, updateUserStatus, deleteUser } from '@/lib/db';
+import { getUsers, findUserById, updateUser, updateUserStatus, deleteUser } from '@/lib/db';
 
 const getUserRole = (user) => String(user?.role || '').trim().toLowerCase();
 
@@ -53,9 +53,9 @@ export async function PUT(request) {
     const body = await request.json();
     const { id, status } = body;
 
-    if (!id || !status) {
+    if (!id) {
       return Response.json(
-        { error: 'id and status are required' },
+        { error: 'id is required' },
         { status: 400 }
       );
     }
@@ -68,7 +68,26 @@ export async function PUT(request) {
       );
     }
 
-    const updatedUser = await updateUserStatus(id, status);
+    const updates = {};
+    if (status !== undefined) updates.status = status;
+    if (body.fullName !== undefined) updates.fullName = body.fullName;
+    if (body.full_name !== undefined) updates.full_name = body.full_name;
+    if (body.phone !== undefined) updates.phone = body.phone;
+    if (body.address !== undefined) updates.address = body.address;
+    if (body.dob !== undefined) updates.dob = body.dob;
+    if (body.dateOfBirth !== undefined) updates.dateOfBirth = body.dateOfBirth;
+    if (body.avatar !== undefined) updates.avatar = body.avatar;
+
+    if (Object.keys(updates).length === 0) {
+      return Response.json(
+        { error: 'No supported fields were provided' },
+        { status: 400 }
+      );
+    }
+
+    const updatedUser = Object.keys(updates).length === 1 && status !== undefined
+      ? await updateUserStatus(id, status)
+      : await updateUser(id, updates);
     if (!updatedUser) {
       return Response.json(
         { error: 'User not found' },

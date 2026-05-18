@@ -1,11 +1,12 @@
 .wrapper {
   min-height: 100vh;
-  background: #f6f9fd;
-}
+  background:
+    linear-gradient(180deg, rgba(220, 234, 255, 0.72), rgba(243, 246, 251, 0) 360px),
+    #f3f6fb;}
 
 .mainContent {
   min-height: 100vh;
-  margin-left: 320px;
+  margin-left: 280px;
   padding: 44px 36px;
   color: #102750;
   font-size: 13px;
@@ -379,6 +380,25 @@
   font-size: 12px;
   font-weight: 500;
   vertical-align: middle;
+}
+
+.tableInput {
+  width: 100%;
+  min-width: 150px;
+  min-height: 38px;
+  padding: 0 10px;
+  color: #102750;
+  background: #fff;
+  border: 1px solid #cfd8e6;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tableInput:focus {
+  outline: none;
+  border-color: #1268e8;
+  box-shadow: 0 0 0 4px rgba(18, 104, 232, 0.1);
 }
 
 .staffTable tr.inactive {

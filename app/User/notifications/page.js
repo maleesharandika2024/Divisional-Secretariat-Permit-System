@@ -10,7 +10,6 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaCreditCard,
-  FaEllipsisV,
   FaExclamationTriangle,
   FaFileAlt,
   FaInfo,
@@ -34,6 +33,8 @@ const typeIcons = {
   document: FaFileAlt,
 };
 
+const NOTIFICATIONS_PER_PAGE = 5;
+
 const formatDate = (date) =>
   new Date(date).toLocaleDateString("en-US", {
     month: "long",
@@ -44,10 +45,16 @@ const formatDate = (date) =>
 export default function Notifications() {
   const [notifications, setNotifications] = useState([]);
   const [filterType, setFilterType] = useState("All");
+  const [readFilter, setReadFilter] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [markingIds, setMarkingIds] = useState(new Set());
 
   useEffect(() => {
     const loadNotifications = async () => {
+      setLoading(true);
+      setError("");
       try {
         const rawUser = localStorage.getItem("user");
         if (!rawUser) return;
@@ -77,6 +84,7 @@ export default function Notifications() {
         setNotifications(serverNotifications);
       } catch (error) {
         console.error("Failed to load notifications", error);
+        setError("Notifications could not be loaded.");
       } finally {
         setLoading(false);
       }
@@ -85,25 +93,52 @@ export default function Notifications() {
     loadNotifications();
   }, []);
 
-  const filteredNotifications = notifications.filter(
-    (notification) => filterType === "All" || notification.type === filterType
-  );
+  const filteredNotifications = notifications.filter((notification) => {
+    const matchesType = filterType === "All" || notification.type === filterType;
+    const matchesRead =
+      readFilter === "All" ||
+      (readFilter === "Unread" && !notification.read) ||
+      (readFilter === "Read" && notification.read);
+    return matchesType && matchesRead;
+  });
+  const totalPages = Math.max(1, Math.ceil(filteredNotifications.length / NOTIFICATIONS_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pageStart = (safeCurrentPage - 1) * NOTIFICATIONS_PER_PAGE;
+  const pageEnd = pageStart + NOTIFICATIONS_PER_PAGE;
+  const paginatedNotifications = filteredNotifications.slice(pageStart, pageEnd);
   const unreadCount = notifications.filter((notification) => !notification.read).length;
 
   const handleMarkAsRead = async (id) => {
+    if (!id || markingIds.has(id)) return;
+
+    const previousNotifications = notifications;
+    setMarkingIds((current) => new Set(current).add(id));
+    setError("");
     setNotifications((current) =>
       current.map((notification) =>
         notification.id === id ? { ...notification, read: true } : notification
       )
     );
     try {
-      await fetch("/api/notifications", {
+      const response = await fetch("/api/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || data.details || "Failed to mark notification as read");
+      }
     } catch (error) {
       console.error("Failed to mark notification as read", error);
+      setNotifications(previousNotifications);
+      setError(error.message || "Notification could not be marked as read.");
+    } finally {
+      setMarkingIds((current) => {
+        const next = new Set(current);
+        next.delete(id);
+        return next;
+      });
     }
   };
 
@@ -115,13 +150,18 @@ export default function Notifications() {
       const rawUser = localStorage.getItem("user");
       const user = rawUser ? JSON.parse(rawUser) : null;
       if (!user?.id) return;
-      await fetch("/api/notifications", {
+      const response = await fetch("/api/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: user.id, markAll: true }),
       });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || data.details || "Failed to mark all notifications as read");
+      }
     } catch (error) {
       console.error("Failed to mark notifications as read", error);
+      setError(error.message || "Notifications could not be marked as read.");
     }
   };
 
@@ -156,7 +196,10 @@ export default function Notifications() {
                     className={`${styles.typeBtn} ${
                       filterType === filter.key ? styles.active : ""
                     }`}
-                    onClick={() => setFilterType(filter.key)}
+                    onClick={() => {
+                      setFilterType(filter.key);
+                      setCurrentPage(1);
+                    }}
                   >
                     {Icon && <Icon />}
                     {filter.label}
@@ -164,11 +207,28 @@ export default function Notifications() {
                 );
               })}
             </div>
+            <div className={styles.readFilters}>
+              {["All", "Unread", "Read"].map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  className={`${styles.readFilterBtn} ${readFilter === status ? styles.active : ""}`}
+                  onClick={() => {
+                    setReadFilter(status);
+                    setCurrentPage(1);
+                  }}
+                >
+                  {status}
+                  {status === "Unread" && unreadCount > 0 ? ` (${unreadCount})` : ""}
+                </button>
+              ))}
+            </div>
           </section>
 
           <section className={styles.notificationsList}>
-            {filteredNotifications.length > 0 ? (
-              filteredNotifications.map((notification) => {
+            {error && <div className={styles.noResults}><p>{error}</p></div>}
+            {!error && filteredNotifications.length > 0 ? (
+              paginatedNotifications.map((notification) => {
                 const Icon = typeIcons[notification.type] || FaBell;
                 const typeClass = styles[`type${notification.type[0].toUpperCase()}${notification.type.slice(1)}`];
 
@@ -196,22 +256,22 @@ export default function Notifications() {
                     {!notification.read && (
                       <span className={`${styles.newBadge} ${typeClass}`}>New</span>
                     )}
+                    {notification.read && (
+                      <span className={styles.readBadge}>Read</span>
+                    )}
 
                     <button
                       className={`${styles.markBtn} ${typeClass}`}
                       onClick={() => handleMarkAsRead(notification.id)}
-                      disabled={notification.read}
+                      disabled={notification.read || markingIds.has(notification.id)}
                     >
-                      Mark as read
+                      {notification.read ? "Read" : markingIds.has(notification.id) ? "Saving..." : "Mark as read"}
                     </button>
 
-                    <button className={styles.moreBtn} aria-label="More notification options">
-                      <FaEllipsisV />
-                    </button>
                   </article>
                 );
               })
-            ) : (
+            ) : !error && (
               <div className={styles.noResults}>
                 <p>{loading ? "Loading notifications..." : "No notifications found"}</p>
               </div>
@@ -219,22 +279,27 @@ export default function Notifications() {
           </section>
 
           <nav className={styles.pagination} aria-label="Notifications pagination">
-            <button>
+            <button type="button" onClick={() => setCurrentPage(1)} disabled={safeCurrentPage === 1}>
               <FaChevronLeft />
               <FaChevronLeft />
             </button>
-            <button>
+            <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1}>
               <FaChevronLeft />
             </button>
-            <button className={styles.currentPage}>1</button>
-            <button>2</button>
-            <button>3</button>
-            <span>...</span>
-            <button>8</button>
-            <button>
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+              <button
+                key={page}
+                type="button"
+                className={safeCurrentPage === page ? styles.currentPage : ""}
+                onClick={() => setCurrentPage(page)}
+              >
+                {page}
+              </button>
+            ))}
+            <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages}>
               <FaChevronRight />
             </button>
-            <button>
+            <button type="button" onClick={() => setCurrentPage(totalPages)} disabled={safeCurrentPage === totalPages}>
               <FaChevronRight />
               <FaChevronRight />
             </button>

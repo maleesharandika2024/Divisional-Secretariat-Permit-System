@@ -105,6 +105,39 @@
   margin: 0;
 }
 
+.reasonDetails {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 14px;
+  border: 1px solid #e5ebf4;
+  border-radius: 8px;
+  background: #f8fbff;
+}
+
+.reasonDetails div {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.reasonDetails dt,
+.reasonDetails dd {
+  margin: 0;
+  font-size: 13px;
+}
+
+.reasonDetails dt {
+  color: #60719c;
+  font-weight: 800;
+}
+
+.reasonDetails dd {
+  color: #1a2a4e;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .documentsList {
   display: flex;
   flex-direction: column;
@@ -283,6 +316,26 @@
   border-color: #1976d2;
 }
 
+.conditionsTextarea {
+  min-height: 132px;
+  border-color: #bbdefb;
+  background: #f8fbff;
+}
+
+.conditionsTextarea:disabled {
+  color: #7a8799;
+  background: #f2f5f9;
+  cursor: not-allowed;
+}
+
+.fieldHint {
+  margin: 7px 0 0;
+  color: #607086;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .actionButtons {
   display: flex;
   flex-direction: column;
@@ -356,6 +409,203 @@
 .statItem strong {
   color: #1976d2;
   font-weight: 700;
+}
+
+.statItem input {
+  width: 130px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #cfd8e6;
+  border-radius: 6px;
+  color: #1a2a4e;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.statItem input:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+}
+
+.editStatsBtn {
+  width: 100%;
+  min-height: 36px;
+  margin: -4px 0 8px;
+  border: 1px solid #bbdefb;
+  border-radius: 6px;
+  background: #e3f2fd;
+  color: #0d47a1;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.editStatsBtn:hover {
+  background: #bbdefb;
+}
+
+.statsActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.saveStatsBtn,
+.cancelStatsBtn {
+  min-height: 38px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.saveStatsBtn {
+  border: 0;
+  background: #1976d2;
+  color: #ffffff;
+}
+
+.cancelStatsBtn {
+  border: 1px solid #d7dfeb;
+  background: #ffffff;
+  color: #1a2a4e;
+}
+
+.saveStatsBtn:hover {
+  background: #0d47a1;
+}
+
+.cancelStatsBtn:hover {
+  background: #f5f7fa;
+}
+
+.documentModalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(7, 20, 42, 0.58);
+}
+
+.documentModal {
+  width: min(980px, 96vw);
+  height: min(900px, 94vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.26);
+}
+
+.documentModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5edf7;
+  background: #f8fbff;
+}
+
+.documentModalHeader strong,
+.documentModalHeader span {
+  display: block;
+}
+
+.documentModalHeader strong {
+  color: #10213f;
+  font-size: 18px;
+}
+
+.documentModalHeader span {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.documentModalActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.documentModalActions a,
+.documentModalActions button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid #cfd9e8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #10213f;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.documentViewer {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+  padding: 18px;
+  background: #eef3f9;
+}
+
+.documentViewer img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(94vh - 104px);
+  object-fit: contain;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.documentViewer iframe {
+  width: 100%;
+  height: calc(94vh - 104px);
+  min-height: 640px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.documentUnavailable {
+  width: min(560px, 100%);
+  margin: auto;
+  padding: 28px;
+  border: 1px dashed #b8c6d8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #526487;
+  text-align: center;
+}
+
+.documentUnavailable strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #10213f;
+  font-size: 17px;
+}
+
+.documentUnavailable p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 @media (max-width: 1024px) {

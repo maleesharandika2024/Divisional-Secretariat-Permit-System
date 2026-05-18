@@ -12,7 +12,7 @@ const subscribeToStorage = (callback) => {
 };
 
 const getStoredProfileSnapshot = () => {
-  return localStorage.getItem('user') || localStorage.getItem('staff') || '';
+  return localStorage.getItem('admin') || '';
 };
 
 const getServerProfileSnapshot = () => '';
@@ -109,13 +109,14 @@ export default function AdminTopbar() {
       phone: formData.phone.trim(),
       department: formData.department.trim(),
       designation: formData.designation.trim(),
+      avatar: formData.avatar,
     };
 
     try {
-      let nextProfile = { ...(adminProfile || {}), ...updates, avatar: formData.avatar };
+      let nextProfile = { ...(adminProfile || {}), ...updates };
 
       if (adminProfile?.id && !String(adminProfile.id).startsWith('dev-')) {
-        const res = await fetch(`/api/staff/${adminProfile.id}`, {
+        const res = await fetch(`/api/admins/${adminProfile.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(updates),
@@ -124,12 +125,11 @@ export default function AdminTopbar() {
         if (!res.ok) {
           throw new Error(data.error || data.details || 'Failed to update profile');
         }
-        nextProfile = { ...(data.staff || nextProfile), avatar: formData.avatar };
+        nextProfile = { ...(data.admin || nextProfile) };
       }
 
-      localStorage.setItem('user', JSON.stringify(nextProfile));
-      localStorage.setItem('staff', JSON.stringify(nextProfile));
-      window.dispatchEvent(new StorageEvent('storage', { key: 'user', newValue: JSON.stringify(nextProfile) }));
+      localStorage.setItem('admin', JSON.stringify(nextProfile));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'admin', newValue: JSON.stringify(nextProfile) }));
       setIsEditing(false);
     } catch (error) {
       setMessage(error.message || 'Failed to update profile.');
@@ -141,12 +141,13 @@ export default function AdminTopbar() {
   const handleLogout = () => {
     (async () => {
       try {
-        await fetch('/api/staff/auth/logout', { method: 'POST' });
+        await fetch('/api/admin/auth/logout', { method: 'POST' });
       } catch {
         // ignore
       }
       localStorage.removeItem('user');
       localStorage.removeItem('staff');
+      localStorage.removeItem('admin');
       router.push('/');
     })();
   };

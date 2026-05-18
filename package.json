@@ -7,10 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "admin:create": "node scripts/add-admin-to-neon.js",
+    "db:setup": "node scripts/setup-db.js",
     "import:data": "node scripts/import-to-neon.js"
   },
   "dependencies": {
     "@react-oauth/google": "^0.13.5",
+    "axios": "^1.16.1",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
     "jspdf": "^2.5.1",
     "next": "16.1.6",
     "nodemailer": "^6.9.7",

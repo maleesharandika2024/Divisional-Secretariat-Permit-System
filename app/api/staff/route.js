@@ -24,6 +24,9 @@ export async function POST(request) {
     if (!email || !name || !password) {
       return Response.json({ error: 'email, name and password are required' }, { status: 400 });
     }
+    if (String(role || '').toLowerCase() === 'admin') {
+      return Response.json({ error: 'Use /api/admins to create administrator accounts' }, { status: 400 });
+    }
 
     const existing = await findStaffByEmail(email);
     if (existing) {

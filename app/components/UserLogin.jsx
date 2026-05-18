@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
+import Link from "next/link";
 import styles from "./UserLogin.module.css";
 
 const UserLogin = () => {
@@ -14,11 +16,11 @@ const UserLogin = () => {
     <div>
       <header className={styles.navbar}>
         <div className={styles.logo}>
-          <img src="/logo.avif" alt="Logo" />
+          <Image src="/logo.avif" alt="Logo" width={90} height={90} />
           <h2>Divisional Secretariat Permit System</h2>
         </div>
         <nav>
-          <a href="/">Back to Home</a>
+          <Link href="/">Back to Home</Link>
         </nav>
       </header>
 
@@ -47,13 +49,13 @@ const UserLogin = () => {
             </div>
 
             <button type="submit" className={styles.loginBtn}>Login</button>
-            <a href="/User/Forget-password" className={styles.forgotPw}>
+            <Link href="/User/Forget-password" className={styles.forgotPw}>
               Forgot Password?
-            </a>
+            </Link>
           </form>
 
           <div className={styles.registerLink}>
-            Don't have an account? <a href="/User/register">Register here</a>
+            Don&apos;t have an account? <Link href="/User/register">Register here</Link>
           </div>
         </div>
       </main>

@@ -40,9 +40,7 @@ export default function ForgotPassword() {
       const data = await res.json();
       if (data.success) {
         setStep(2);
-        if (data.devOtp) {
-          setMessage(`Development OTP: ${data.devOtp}`);
-        }
+        setMessage(data.devOtp ? `Development OTP: ${data.devOtp}` : data.message || 'OTP sent to email');
         startResendTimer();
         // focus first otp input after small delay
         setTimeout(() => inputsRef.current[0]?.focus(), 150);

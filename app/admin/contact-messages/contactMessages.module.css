@@ -1,9 +1,11 @@
 .mainContent {
   min-height: 100vh;
-  margin-left: 320px;
+  margin-left: 280px;
   padding: 30px;
   color: #102750;
-  background: #f5f7fb;
+   background:
+    linear-gradient(180deg, rgba(220, 234, 255, 0.72), rgba(243, 246, 251, 0) 360px),
+    #f3f6fb;
 }
 
 .pageHeader {

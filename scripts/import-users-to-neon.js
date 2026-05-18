@@ -30,7 +30,7 @@ async function run() {
           user.email,
           user.name || user.fullName || null,
           user.fullName || user.name || null,
-          null,
+          user.nic || null,
           user.phone || null,
           user.password,
           user.role || 'citizen',

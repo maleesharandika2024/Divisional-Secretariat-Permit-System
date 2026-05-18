@@ -1,0 +1,53 @@
+[
+  {
+    "id": "1",
+    "email": "admin@example.com",
+    "name": "Administrator",
+    "password": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
+    "role": "admin",
+    "department": "Administration",
+    "designation": "System Administrator",
+    "status": "active",
+    "createdAt": "2026-04-30T00:00:00.000Z",
+    "updatedAt": "2026-05-16T11:35:51.941Z"
+  },
+  {
+    "id": "1778931407318",
+    "email": "admin001@gmail.com",
+    "name": "Admin 01",
+    "nic": null,
+    "phone": null,
+    "password": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+    "role": "admin",
+    "department": "Administration",
+    "designation": "System Administrator",
+    "status": "active",
+    "createdAt": "2026-05-16T11:36:47.318Z"
+  },
+  {
+    "id": "1778931443473",
+    "email": "admin002@gmail.com",
+    "name": "admin 02",
+    "nic": null,
+    "phone": null,
+    "password": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+    "role": "admin",
+    "department": "Administration",
+    "designation": "System Administrator",
+    "status": "active",
+    "createdAt": "2026-05-16T11:37:23.473Z"
+  },
+  {
+    "id": "1778931671671",
+    "email": "admin003@gmail.com",
+    "name": "admin 03",
+    "nic": null,
+    "phone": null,
+    "password": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+    "role": "admin",
+    "department": "Administration",
+    "designation": "System Administrator",
+    "status": "active",
+    "createdAt": "2026-05-16T11:41:11.671Z"
+  }
+]

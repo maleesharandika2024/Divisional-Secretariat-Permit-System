@@ -27,6 +27,13 @@ export default function AdminSettings() {
   const [newAdmin, setNewAdmin] = useState({ name: '', email: '', role: 'System Administrator', password: '' });
   const [adminAccess, setAdminAccess] = useState(null);
   const [loadingAdmins, setLoadingAdmins] = useState(false);
+  const [editingAdminId, setEditingAdminId] = useState(null);
+  const [editingAdmin, setEditingAdmin] = useState({
+    name: '',
+    email: '',
+    role: 'System Administrator',
+    status: 'Active',
+  });
 
   const normalizeAdmin = (admin) => ({
     id: admin.id,
@@ -53,12 +60,10 @@ export default function AdminSettings() {
     const loadAdmins = async () => {
       setLoadingAdmins(true);
       try {
-        const res = await fetch('/api/staff');
+        const res = await fetch('/api/admins');
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Failed to load administrators');
-        const adminRows = (json.staff || [])
-          .filter((member) => String(member.role || '').toLowerCase() === 'admin')
-          .map(normalizeAdmin);
+        const adminRows = (json.admins || []).map(normalizeAdmin);
         setAdmins(adminRows);
       } catch (error) {
         console.error('Failed to load administrators', error);
@@ -96,14 +101,13 @@ export default function AdminSettings() {
     if (!newAdmin.name || !newAdmin.email || !newAdmin.password) return;
 
     try {
-      const res = await fetch('/api/staff', {
+      const res = await fetch('/api/admins', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: newAdmin.name,
           email: newAdmin.email,
           password: newAdmin.password,
-          role: 'admin',
           department: 'Administration',
           designation: newAdmin.role,
         }),
@@ -111,7 +115,7 @@ export default function AdminSettings() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || json.details || 'Failed to create administrator');
 
-      const added = normalizeAdmin(json.staff);
+      const added = normalizeAdmin(json.admin);
       setAdmins((prev) => [added, ...prev.filter((admin) => admin.id !== added.id)]);
       setAdminAccess({
         name: added.name,
@@ -125,9 +129,76 @@ export default function AdminSettings() {
     }
   };
 
-  const handleRemoveAdmin = (id) => {
+  const handleRemoveAdmin = async (id) => {
     if (confirm('Are you sure you want to remove this admin?')) {
-      setAdmins(admins.filter(a => a.id !== id));
+      try {
+        const res = await fetch(`/api/admins/${id}`, { method: 'DELETE' });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || json.details || 'Failed to remove administrator');
+        setAdmins(admins.filter(a => a.id !== id));
+      } catch (error) {
+        alert(error.message || 'Failed to remove administrator');
+      }
+    }
+  };
+
+  const handleEditAdmin = (admin) => {
+    setEditingAdminId(admin.id);
+    setEditingAdmin({
+      name: admin.name || '',
+      email: admin.email || '',
+      role: admin.role || 'System Administrator',
+      status: admin.status || 'Active',
+    });
+  };
+
+  const handleCancelEditAdmin = () => {
+    setEditingAdminId(null);
+    setEditingAdmin({
+      name: '',
+      email: '',
+      role: 'System Administrator',
+      status: 'Active',
+    });
+  };
+
+  const handleSaveAdmin = async (id) => {
+    if (!editingAdmin.name.trim() || !editingAdmin.email.trim()) {
+      alert('Name and email are required.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admins/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: editingAdmin.name.trim(),
+          email: editingAdmin.email.trim(),
+          designation: editingAdmin.role,
+          status: editingAdmin.status.toLowerCase(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || json.details || 'Failed to update administrator');
+
+      const updated = normalizeAdmin(json.admin);
+      setAdmins((current) => current.map((admin) => (admin.id === id ? updated : admin)));
+
+      try {
+        const storedAdmin = JSON.parse(localStorage.getItem('admin') || 'null');
+        if (String(storedAdmin?.id) === String(id)) {
+          localStorage.setItem('admin', JSON.stringify(json.admin));
+          window.dispatchEvent(new StorageEvent('storage', { key: 'admin', newValue: JSON.stringify(json.admin) }));
+        }
+      } catch {
+        // ignore local profile sync failures
+      }
+
+      handleCancelEditAdmin();
+      alert('Administrator updated successfully.');
+    } catch (error) {
+      alert(error.message || 'Failed to update administrator');
     }
   };
 
@@ -145,7 +216,7 @@ export default function AdminSettings() {
   const handleAccessAdminSide = async () => {
     if (!adminAccess) return;
     try {
-      const res = await fetch('/api/staff/auth/login', {
+      const res = await fetch('/api/admin/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -156,10 +227,10 @@ export default function AdminSettings() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || json.details || 'Admin login failed');
-      if (String(json.staff?.role || '').toLowerCase() !== 'admin') {
+      if (String(json.admin?.role || '').toLowerCase() !== 'admin') {
         throw new Error('This account is not an administrator account');
       }
-      localStorage.setItem('staff', JSON.stringify(json.staff));
+      localStorage.setItem('admin', JSON.stringify(json.admin));
       window.location.href = '/admin/dashboard';
     } catch (error) {
       alert(error.message || 'Unable to access administrator side with these credentials.');
@@ -397,19 +468,80 @@ export default function AdminSettings() {
                     </tr>
                   </thead>
                   <tbody>
-                    {admins.map(admin => (
-                      <tr key={admin.id}>
-                        <td><strong>{admin.name}</strong></td>
-                        <td>{admin.email}</td>
-                        <td><span className={styles.roleBadge}>{admin.role}</span></td>
-                        <td><span className={styles.statusActive}>{admin.status}</span></td>
-                        <td>{admin.lastLogin}</td>
-                        <td>
-                          <button className={styles.btnEdit}>Edit</button>
-                          <button className={styles.btnDelete} onClick={() => handleRemoveAdmin(admin.id)}>Remove</button>
-                        </td>
-                      </tr>
-                    ))}
+                    {admins.map(admin => {
+                      const isEditing = editingAdminId === admin.id;
+
+                      return (
+                        <tr key={admin.id}>
+                          <td>
+                            {isEditing ? (
+                              <input
+                                className={styles.tableInput}
+                                value={editingAdmin.name}
+                                onChange={(event) => setEditingAdmin((current) => ({ ...current, name: event.target.value }))}
+                              />
+                            ) : (
+                              <strong>{admin.name}</strong>
+                            )}
+                          </td>
+                          <td>
+                            {isEditing ? (
+                              <input
+                                className={styles.tableInput}
+                                type="email"
+                                value={editingAdmin.email}
+                                onChange={(event) => setEditingAdmin((current) => ({ ...current, email: event.target.value }))}
+                              />
+                            ) : (
+                              admin.email
+                            )}
+                          </td>
+                          <td>
+                            {isEditing ? (
+                              <select
+                                className={styles.tableInput}
+                                value={editingAdmin.role}
+                                onChange={(event) => setEditingAdmin((current) => ({ ...current, role: event.target.value }))}
+                              >
+                                <option>System Administrator</option>
+                                <option>Permit Manager</option>
+                                <option>Officer Supervisor</option>
+                              </select>
+                            ) : (
+                              <span className={styles.roleBadge}>{admin.role}</span>
+                            )}
+                          </td>
+                          <td>
+                            {isEditing ? (
+                              <select
+                                className={styles.tableInput}
+                                value={editingAdmin.status}
+                                onChange={(event) => setEditingAdmin((current) => ({ ...current, status: event.target.value }))}
+                              >
+                                <option>Active</option>
+                                <option>Inactive</option>
+                              </select>
+                            ) : (
+                              <span className={styles.statusActive}>{admin.status}</span>
+                            )}
+                          </td>
+                          <td>{admin.lastLogin}</td>
+                          <td>
+                            {isEditing ? (
+                              <>
+                                <button type="button" className={styles.btnEdit} onClick={() => handleSaveAdmin(admin.id)}>Save</button>
+                                <button type="button" className={styles.btnDelete} onClick={handleCancelEditAdmin}>Cancel</button>
+                              </>
+                            ) : (
+                              <>
+                                <button type="button" className={styles.btnEdit} onClick={() => handleEditAdmin(admin)}>Edit</button>
+                                <button type="button" className={styles.btnDelete} onClick={() => handleRemoveAdmin(admin.id)}>Remove</button>
+                              </>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
                 )}

@@ -82,10 +82,11 @@ export default function StaffTopbar({ staff }) {
       phone: formData.phone.trim(),
       department: formData.department.trim(),
       designation: formData.designation.trim(),
+      avatar: formData.avatar,
     };
 
     try {
-      let nextProfile = { ...profile, ...updates, avatar: formData.avatar };
+      let nextProfile = { ...profile, ...updates };
 
       if (profile?.id && !String(profile.id).startsWith('dev-')) {
         const res = await fetch(`/api/staff/${profile.id}`, {
@@ -97,7 +98,7 @@ export default function StaffTopbar({ staff }) {
         if (!res.ok) {
           throw new Error(data.error || data.details || 'Failed to update profile');
         }
-        nextProfile = { ...(data.staff || nextProfile), avatar: formData.avatar };
+        nextProfile = { ...(data.staff || nextProfile) };
       }
 
       setProfile(nextProfile);

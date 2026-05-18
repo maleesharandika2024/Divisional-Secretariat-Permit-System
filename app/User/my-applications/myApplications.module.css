@@ -1,20 +1,20 @@
 .container {
   min-height: 100vh;
   margin-left: 260px;
-  padding: 0 26px 30px;
+   padding: 32px 48px 36px;
   color: #091536;
   background:
-    radial-gradient(circle at 82% -2%, rgba(91, 76, 230, 0.14) 0 2px, transparent 3px),
-    linear-gradient(120deg, #f8fbff 0%, #f2f6ff 54%, #f8f4ff 100%);
+    linear-gradient(180deg, rgba(219, 233, 255, 0.85), rgba(247, 249, 253, 0) 360px),
+    #f7f9fd;
   background-size: 18px 18px, 100% 100%;
 }
 
 .header {
-  min-height: 100px;
+  min-height: 90px;
   display: flex;
   align-items: center;
-  gap: 26px;
-  margin-bottom: 14px;
+  gap: 28px;
+  margin-bottom: 28px;
 }
 
 .headerIcon {
@@ -32,7 +32,7 @@
 
 .header h1 {
   margin: 0 0 6px;
-  color: #071334;
+  color: #0b3bc1;
   font-size: 34px;
   line-height: 1.1;
   font-weight: 800;
@@ -410,6 +410,63 @@
   font-weight: 800;
 }
 
+.paginationFooter {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 4px;
+  padding: 16px 4px 0;
+}
+
+.paginationFooter p {
+  margin: 0;
+  color: #60719c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pagination button {
+  min-width: 44px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  color: #60719c;
+  background: #fff;
+  border: 1px solid #dbe4f2;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pagination button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.pagination button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination .currentPage {
+  color: #fff;
+  background: linear-gradient(135deg, #4b41e6 0%, #5b4ce6 100%);
+  border-color: transparent;
+}
+
 @media (max-width: 1024px) {
   .main {
     max-width: none;
@@ -477,5 +534,14 @@
   .downloadBtn,
   .reapplyBtn {
     width: 100%;
+  }
+
+  .paginationFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./profile.module.css";
 import UserSidebar from "@/app/components/UserSidebar";
@@ -20,18 +20,31 @@ import {
 } from "react-icons/fa";
 import Image from "next/image";
 
-const getStoredUser = () => {
+const getStoredUserRaw = () => {
   if (typeof window === "undefined") return null;
+  return localStorage.getItem("user");
+};
 
-  const userData = localStorage.getItem("user");
+const parseStoredUser = (userData) => {
   if (!userData) return null;
-
   try {
     return JSON.parse(userData);
   } catch (error) {
     console.error("Failed to parse user data:", error);
     return null;
   }
+};
+
+const subscribeToUserStore = (callback) => {
+  if (typeof window === "undefined") return () => {};
+
+  window.addEventListener("storage", callback);
+  window.addEventListener("local-storage-change", callback);
+
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("local-storage-change", callback);
+  };
 };
 
 const getFormDataFromUser = (storedUser) => ({
@@ -46,9 +59,14 @@ const getFormDataFromUser = (storedUser) => ({
 
 const UserProfile = () => {
   const router = useRouter();
-  const [user, setUser] = useState(() => getStoredUser());
+  const rawUser = useSyncExternalStore(
+    subscribeToUserStore,
+    getStoredUserRaw,
+    () => null
+  );
+  const user = useMemo(() => parseStoredUser(rawUser), [rawUser]);
   const [editMode, setEditMode] = useState(false);
-  const [formData, setFormData] = useState(() => getFormDataFromUser(getStoredUser()));
+  const [formData, setFormData] = useState(() => getFormDataFromUser(null));
   const [profileData, setProfileData] = useState({
     name: "John Doe",
     email: "john.doe@example.com",
@@ -86,24 +104,32 @@ const UserProfile = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleSaveEdit = () => {
-    const updatedProfile = {
-      ...user,
+  const handleSaveEdit = async () => {
+    const updates = {
       fullName: formData.fullName,
       phone: formData.phone,
       address: formData.address,
       dob: formData.dob,
       avatar: formData.avatar,
     };
-    setProfileData({ ...profileData, ...formData });
-    setUser(updatedProfile);
+
     try {
+      const res = await fetch("/api/users", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: user.id, ...updates }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || data.details || "Failed to save profile");
+
+      const updatedProfile = { ...user, ...updates, ...(data.user || {}) };
+      setProfileData({ ...profileData, ...formData });
       localStorage.setItem("user", JSON.stringify(updatedProfile));
+      window.dispatchEvent(new Event("local-storage-change"));
+      setEditMode(false);
     } catch (e) {
-      console.error("Failed to save user to localStorage", e);
+      console.error("Failed to save user profile", e);
     }
-    setEditMode(false);
-    // Here you would typically make an API call to save the changes server-side
   };
 
   const handleCancel = () => {
@@ -112,7 +138,7 @@ const UserProfile = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("user");
-    setUser(null);
+    window.dispatchEvent(new Event("local-storage-change"));
     router.push("/");
   };
 
@@ -177,7 +203,10 @@ const UserProfile = () => {
               </div>
               <button
                 className={styles.editToggleBtn}
-                onClick={() => setEditMode(!editMode)}
+                onClick={() => {
+                  if (!editMode) setFormData(getFormDataFromUser(user));
+                  setEditMode(!editMode);
+                }}
               >
                 <FaEdit />
                 {editMode ? 'Cancel' : 'Edit Profile'}

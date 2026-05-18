@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  FaAngleLeft,
+  FaAngleRight,
   FaCheckCircle,
   FaClock,
   FaEye,
@@ -12,6 +14,7 @@ import {
   FaTimesCircle,
 } from 'react-icons/fa';
 import styles from './allApplications.module.css';
+import { formatApplicationId } from '@/lib/application-id';
 
 const normalizeStatus = (status) => {
   const value = String(status || 'PENDING').toUpperCase();
@@ -22,12 +25,14 @@ const normalizeStatus = (status) => {
 };
 
 const formatDate = (date) => (date ? new Date(date).toLocaleDateString() : 'N/A');
+const APPLICATIONS_PER_PAGE = 10;
 
 export default function AllApplicationsPage() {
   const router = useRouter();
   const [applications, setApplications] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -44,6 +49,7 @@ export default function AllApplicationsPage() {
         setApplications(
           rows.map((app) => ({
             id: app.id,
+            displayId: formatApplicationId(app.id),
             applicant: app.applicantName || app.user_full_name || app.fullName || app.name || 'Unknown',
             nic: app.applicantNic || app.nic || app.user_nic || 'N/A',
             permitType: app.permit_type || app.permitType || app.permitName || 'Application',
@@ -86,12 +92,18 @@ export default function AllApplicationsPage() {
     const query = searchTerm.toLowerCase();
     const matchesSearch =
       String(app.id || '').toLowerCase().includes(query) ||
+      String(app.displayId || '').toLowerCase().includes(query) ||
       String(app.applicant || '').toLowerCase().includes(query) ||
       String(app.permitType || '').toLowerCase().includes(query) ||
       String(app.nic || '').toLowerCase().includes(query);
     const matchesStatus = statusFilter === 'All' || app.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+  const totalPages = Math.max(1, Math.ceil(filteredApplications.length / APPLICATIONS_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pageStart = (safeCurrentPage - 1) * APPLICATIONS_PER_PAGE;
+  const pageEnd = pageStart + APPLICATIONS_PER_PAGE;
+  const paginatedApplications = filteredApplications.slice(pageStart, pageEnd);
 
   const getStatusClass = (status) => {
     if (status === 'Approved') return styles.statusApproved;
@@ -158,7 +170,10 @@ export default function AllApplicationsPage() {
         <div className={styles.searchBox}>
           <input
             value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
+            onChange={(event) => {
+              setSearchTerm(event.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search by application ID, applicant, NIC, or permit type..."
           />
           <FaSearch />
@@ -171,7 +186,10 @@ export default function AllApplicationsPage() {
               <button
                 key={option.label}
                 className={`${styles.tab} ${statusFilter === option.label ? styles.activeTab : ''}`}
-                onClick={() => setStatusFilter(option.label)}
+                onClick={() => {
+                  setStatusFilter(option.label);
+                  setCurrentPage(1);
+                }}
               >
                 <Icon />
                 {option.label}
@@ -200,9 +218,9 @@ export default function AllApplicationsPage() {
             </tr>
           </thead>
           <tbody>
-            {filteredApplications.map((app) => (
+            {paginatedApplications.map((app) => (
               <tr key={app.id}>
-                <td className={styles.appId}>{app.id}</td>
+                <td className={styles.appId}>{app.displayId}</td>
                 <td>
                   <div className={styles.applicantCell}>
                     <strong>{app.applicant}</strong>
@@ -244,6 +262,38 @@ export default function AllApplicationsPage() {
 
         {!loading && filteredApplications.length === 0 && (
           <div className={styles.emptyState}>No applications found.</div>
+        )}
+
+        {filteredApplications.length > 0 && (
+          <div className={styles.paginationFooter}>
+            <p>
+              Showing {pageStart + 1} to {Math.min(pageEnd, filteredApplications.length)} of {filteredApplications.length} applications
+            </p>
+            <nav className={styles.pagination} aria-label="All applications pagination">
+              <button type="button" onClick={() => setCurrentPage(1)} disabled={safeCurrentPage === 1}>
+                <FaAngleLeft /><FaAngleLeft />
+              </button>
+              <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1}>
+                <FaAngleLeft />
+              </button>
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  className={safeCurrentPage === page ? styles.currentPage : ''}
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </button>
+              ))}
+              <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages}>
+                <FaAngleRight />
+              </button>
+              <button type="button" onClick={() => setCurrentPage(totalPages)} disabled={safeCurrentPage === totalPages}>
+                <FaAngleRight /><FaAngleRight />
+              </button>
+            </nav>
+          </div>
         )}
       </section>
     </main>

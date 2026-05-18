@@ -111,11 +111,27 @@ function ApplicationContent() {
         return;
       }
 
-      const responses = applicationFields.map((field) => ({
-        label: field.label,
-        type: field.type,
-        value: formValues[getFieldKey(field)] || '',
-      }));
+      const responses = applicationFields.map((field) => {
+        const value = formValues[getFieldKey(field)] || '';
+        if (field.type === 'file' && value && typeof value === 'object') {
+          return {
+            label: field.label,
+            type: field.type,
+            value: value.name || '',
+            fileName: value.name || '',
+            fileType: value.type || '',
+            size: value.size || '',
+            uploadedDate: value.uploadedDate || '',
+            dataUrl: value.dataUrl || '',
+          };
+        }
+
+        return {
+          label: field.label,
+          type: field.type,
+          value,
+        };
+      });
 
       const locationField = responses.find((field) =>
         /location|address|property|area/i.test(field.label)
@@ -220,7 +236,22 @@ function ApplicationContent() {
           accept=".pdf,image/*"
           onChange={(event) => {
             const file = event.target.files && event.target.files[0];
-            handleChange(field, file ? file.name : '');
+            if (!file) {
+              handleChange(field, '');
+              return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+              handleChange(field, {
+                name: file.name,
+                type: file.type,
+                size: `${Math.ceil(file.size / 1024)} KB`,
+                uploadedDate: new Date().toLocaleDateString(),
+                dataUrl: String(reader.result || ''),
+              });
+            };
+            reader.readAsDataURL(file);
           }}
         />
       );

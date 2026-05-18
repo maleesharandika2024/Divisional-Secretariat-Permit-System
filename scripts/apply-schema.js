@@ -2,7 +2,27 @@ const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');
 
+function loadEnvFile(fileName) {
+  const envPath = path.join(process.cwd(), fileName);
+  if (!fs.existsSync(envPath)) return;
+
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const equalIndex = trimmed.indexOf('=');
+    if (equalIndex === -1) continue;
+
+    const key = trimmed.slice(0, equalIndex).trim();
+    const value = trimmed.slice(equalIndex + 1).trim().replace(/^["']|["']$/g, '');
+    if (key && process.env[key] === undefined) process.env[key] = value;
+  }
+}
+
 async function apply() {
+  loadEnvFile('.env.local');
+  loadEnvFile('.env');
+
   const sqlPath = path.join(process.cwd(), 'db-schema.sql');
   if (!fs.existsSync(sqlPath)) {
     console.error('db-schema.sql not found at', sqlPath);

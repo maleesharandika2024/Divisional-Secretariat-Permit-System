@@ -4,13 +4,15 @@ import React, { useEffect, useMemo, useSyncExternalStore, useState } from "react
 import { useRouter } from "next/navigation";
 import styles from "./myApplications.module.css";
 import { fetchApplications } from "@/lib/api";
+import { formatApplicationId } from "@/lib/application-id";
 import UserSidebar from "@/app/components/UserSidebar";
 import {
   FaCalendarAlt,
   FaCheckCircle,
   FaClock,
   FaCreditCard,
-  FaDownload,
+  FaAngleLeft,
+  FaAngleRight,
   FaEye,
   FaFileAlt,
   FaHourglassHalf,
@@ -49,6 +51,44 @@ const normalizeStatus = (status) => {
 };
 
 const formatDate = (date) => (date ? new Date(date).toLocaleDateString() : "N/A");
+const APPLICATIONS_PER_PAGE = 5;
+
+const parseApplicationResponses = (description) => {
+  if (Array.isArray(description)) return description;
+  if (typeof description !== "string") return [];
+
+  try {
+    const parsed = JSON.parse(description);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const formatRemarks = (app) => {
+  const directRemark = app.rejection_reason || app.rejectionReason || app.notes || app.remarks;
+  if (directRemark) return directRemark;
+
+  const responses = parseApplicationResponses(app.description);
+  const reasonField = responses.find((field) => (
+    field.type !== "file" &&
+    /reason|description|request|purpose/i.test(field.label || "") &&
+    String(field.value || "").trim()
+  ));
+
+  if (reasonField?.value) return reasonField.value;
+  if (!responses.length && app.description) return app.description;
+  return "No remarks available";
+};
+
+const formatDocument = (document) => {
+  if (typeof document === "string") return document;
+  if (!document || typeof document !== "object") return "Document";
+
+  const label = document.label || document.name || document.type || "Document";
+  const value = document.value || document.fileName || document.filename || document.url || "";
+  return value ? `${label}: ${value}` : label;
+};
 
 export default function MyApplications() {
   const router = useRouter();
@@ -60,6 +100,7 @@ export default function MyApplications() {
   const currentUser = useMemo(() => parseStoredUser(rawUser), [rawUser]);
   const [filterStatus, setFilterStatus] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedApp, setSelectedApp] = useState(null);
   const [applications, setApplications] = useState([]);
 
@@ -83,7 +124,7 @@ export default function MyApplications() {
         const apps = res?.data || (Array.isArray(res) ? res : res?.applications || []);
         const mapped = apps.map((app) => ({
           id: app.id,
-          refNumber: app.id,
+          refNumber: formatApplicationId(app.id),
           permitName: app.permitType || app.permit_name || app.permitName || "Application",
           status: normalizeStatus(app.status),
           submittedDate: app.createdAt || app.created_at || null,
@@ -93,7 +134,7 @@ export default function MyApplications() {
           fee: app.fee || null,
           permitNumber: app.permitNumber || app.permit_number || null,
           documents: app.documents || [],
-          remarks: app.description || app.remarks || "",
+          remarks: formatRemarks(app),
         }));
         setApplications(mapped.reverse());
       } catch (error) {
@@ -103,28 +144,6 @@ export default function MyApplications() {
 
     load();
   }, [currentUser]);
-
-  const handleDownloadPermit = async (appId) => {
-    try {
-      const response = await fetch(`/api/permits/download/${appId}`);
-      if (response.ok) {
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `permit-${appId}.html`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-      } else {
-        alert("Failed to download permit. Please try again.");
-      }
-    } catch (error) {
-      console.error("Download error:", error);
-      alert("An error occurred while downloading the permit.");
-    }
-  };
 
   const statusOptions = [
     { label: "All" },
@@ -142,6 +161,11 @@ export default function MyApplications() {
       String(app.permitName || "").toLowerCase().includes(query);
     return matchesStatus && matchesSearch;
   });
+  const totalPages = Math.max(1, Math.ceil(filteredApplications.length / APPLICATIONS_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pageStart = (safeCurrentPage - 1) * APPLICATIONS_PER_PAGE;
+  const pageEnd = pageStart + APPLICATIONS_PER_PAGE;
+  const paginatedApplications = filteredApplications.slice(pageStart, pageEnd);
 
   const getStatusColor = (status) => {
     if (status === "Approved") return styles.statusApproved;
@@ -181,7 +205,10 @@ export default function MyApplications() {
                 type="text"
                 placeholder="Search by application ID or permit name..."
                 value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
+                onChange={(event) => {
+                  setSearchTerm(event.target.value);
+                  setCurrentPage(1);
+                }}
                 className={styles.searchInput}
               />
               <FaSearch />
@@ -196,7 +223,10 @@ export default function MyApplications() {
                     className={`${styles.statusBtn} ${
                       filterStatus === status.label ? styles.active : ""
                     }`}
-                    onClick={() => setFilterStatus(status.label)}
+                    onClick={() => {
+                      setFilterStatus(status.label);
+                      setCurrentPage(1);
+                    }}
                   >
                     {Icon && <Icon />}
                     {status.label}
@@ -212,7 +242,7 @@ export default function MyApplications() {
 
           {filteredApplications.length > 0 ? (
             <section className={styles.applicationsList}>
-              {filteredApplications.map((app) => (
+              {paginatedApplications.map((app) => (
                 <article key={app.id} className={styles.appCard}>
                   <div className={styles.cardTop}>
                     <div className={`${styles.appIcon} ${getAppIconClass(app.status)}`}>
@@ -292,15 +322,6 @@ export default function MyApplications() {
                       <FaEye />
                       {selectedApp === app.id ? "Hide Details" : "View Full Details"}
                     </button>
-                    {app.status === "Approved" && (
-                      <button
-                        className={styles.downloadBtn}
-                        onClick={() => handleDownloadPermit(app.id)}
-                      >
-                        <FaDownload />
-                        Download Permit
-                      </button>
-                    )}
                     {app.status === "Rejected" && (
                       <button className={styles.reapplyBtn}>Reapply</button>
                     )}
@@ -312,7 +333,7 @@ export default function MyApplications() {
                         <h4>Submitted Documents</h4>
                         <ul>
                           {app.documents.length > 0 ? (
-                            app.documents.map((doc, index) => <li key={index}>{doc}</li>)
+                            app.documents.map((doc, index) => <li key={index}>{formatDocument(doc)}</li>)
                           ) : (
                             <li>No documents listed</li>
                           )}
@@ -326,6 +347,35 @@ export default function MyApplications() {
                   )}
                 </article>
               ))}
+              <div className={styles.paginationFooter}>
+                <p>
+                  Showing {filteredApplications.length ? pageStart + 1 : 0} to {Math.min(pageEnd, filteredApplications.length)} of {filteredApplications.length} applications
+                </p>
+                <nav className={styles.pagination} aria-label="Applications pagination">
+                  <button type="button" onClick={() => setCurrentPage(1)} disabled={safeCurrentPage === 1}>
+                    <FaAngleLeft /><FaAngleLeft />
+                  </button>
+                  <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1}>
+                    <FaAngleLeft />
+                  </button>
+                  {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      className={safeCurrentPage === page ? styles.currentPage : ""}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                  <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages}>
+                    <FaAngleRight />
+                  </button>
+                  <button type="button" onClick={() => setCurrentPage(totalPages)} disabled={safeCurrentPage === totalPages}>
+                    <FaAngleRight /><FaAngleRight />
+                  </button>
+                </nav>
+              </div>
             </section>
           ) : (
             <div className={styles.noResults}>

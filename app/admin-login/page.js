@@ -22,8 +22,8 @@ import styles from './adminLogin.module.css';
 
 export default function AdminLogin() {
   const router = useRouter();
-  const [email, setEmail] = useState('admin@example.com');
-  const [password, setPassword] = useState('password');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -39,7 +39,7 @@ export default function AdminLogin() {
         setLoading(false);
         return;
       }
-      const res = await fetch('/api/staff/auth/login', {
+      const res = await fetch('/api/admin/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -58,13 +58,13 @@ export default function AdminLogin() {
       } else {
         if (json.token) {
           try {
-            document.cookie = `staff_token=${json.token}; path=/;`;
+            document.cookie = `admin_token=${json.token}; path=/;`;
           } catch (e) {
-            console.warn('Unable to set staff token cookie', e);
+            console.warn('Unable to set admin token cookie', e);
           }
         }
-        if (json.staff) localStorage.setItem('user', JSON.stringify(json.staff));
-        const role = json.staff && json.staff.role ? String(json.staff.role).toLowerCase() : 'staff';
+        if (json.admin) localStorage.setItem('admin', JSON.stringify(json.admin));
+        const role = json.admin && json.admin.role ? String(json.admin.role).toLowerCase() : 'staff';
         if (role === 'admin') {
           router.push('/admin/dashboard');
         } else {

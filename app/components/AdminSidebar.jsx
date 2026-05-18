@@ -39,7 +39,7 @@ export default function AdminSidebar({ active = 'dashboard' }) {
   const handleLogout = () => {
     (async () => {
       try {
-        await fetch('/api/staff/auth/logout', { method: 'POST' });
+        await fetch('/api/admin/auth/logout', { method: 'POST' });
       } catch {
         // ignore
       }
@@ -50,6 +50,11 @@ export default function AdminSidebar({ active = 'dashboard' }) {
       }
       try {
         localStorage.removeItem('staff');
+      } catch {
+        // ignore
+      }
+      try {
+        localStorage.removeItem('admin');
       } catch {
         // ignore
       }

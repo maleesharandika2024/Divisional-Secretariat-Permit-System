@@ -60,7 +60,7 @@ const typeLabels = {
   number: 'Text Input',
 };
 
-export default function AddApplication() {
+export default function AddApplication({ openApplicationOnPreviewSubmit = true }) {
   const router = useRouter();
   const [category, setCategory] = useState('Tree Felling');
   const [formTitle, setFormTitle] = useState('Permit Application Form');
@@ -98,7 +98,6 @@ export default function AddApplication() {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadPermitsList();
     try {
       const raw = localStorage.getItem('permit_edit');
@@ -147,9 +146,21 @@ export default function AddApplication() {
     };
 
     try {
-      const result = editingId
-        ? await updatePermit({ id: editingId, ...payload })
-        : await createPermit(payload);
+      let result;
+
+      try {
+        result = editingId
+          ? await updatePermit({ id: editingId, ...payload })
+          : await createPermit(payload);
+      } catch (error) {
+        if (!editingId || !String(error.message || '').includes('Permit not found')) {
+          throw error;
+        }
+
+        setEditingId(null);
+        result = await createPermit(payload);
+      }
+
       const permit = result?.permit || result || {};
       const newForm = {
         id: permit.id || editingId || Date.now(),
@@ -178,7 +189,12 @@ export default function AddApplication() {
     if (!savedForm) return;
 
     localStorage.setItem('selected_permit', JSON.stringify(savedForm));
-    router.push(`/application?permitId=${encodeURIComponent(savedForm.id)}`);
+    if (openApplicationOnPreviewSubmit) {
+      router.push(`/application?permitId=${encodeURIComponent(savedForm.id)}`);
+      return;
+    }
+
+    alert('Form saved successfully!');
   };
 
   const handleEditPermit = (permit) => {
